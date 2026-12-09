@@ -37,3 +37,37 @@ test('failed or rejected downstream probes fail closed without exposing raw erro
   });
  }
 });
+test('overlapping health requests share one probe, but next request gets fresh evidence',async()=>{
+ let calls=0,release!:(value:boolean)=>void;
+ const pending=new Promise<boolean>(resolve=>{release=resolve;});
+ const handler=createHealthHandler(()=>false,()=>{calls++;return calls===1?pending:Promise.resolve(false);});
+ const statuses:number[]=[];
+ const request={url:'/health'} as IncomingMessage;
+ const response=()=>({writeHead(code:number){statuses.push(code);return this;},end(){}} as unknown as ServerResponse);
+ const first=handler(request,response()),second=handler(request,response());
+ await Promise.resolve();
+ try{assert.equal(calls,1,'overlapping requests must not amplify downstream work');}
+ finally{release(true);await Promise.all([first,second]);}
+ assert.deepEqual(statuses,[200,200]);
+ await handler(request,response());assert.equal(calls,2);assert.equal(statuses[2],503);
+});
+test('shared probe rejection settles every waiter and permits a later fresh probe',async()=>{
+ let calls=0,reject!:(error:Error)=>void;
+ const pending=new Promise<boolean>((_,fail)=>{reject=fail;});
+ const handler=createHealthHandler(()=>false,()=>{calls++;return calls===1?pending:Promise.resolve(true);});
+ const statuses:number[]=[];
+ const request={url:'/health'} as IncomingMessage;
+ const response=()=>({writeHead(code:number){statuses.push(code);return this;},end(){}} as unknown as ServerResponse);
+ const first=handler(request,response()),second=handler(request,response());await Promise.resolve();
+ const admitted=calls;reject(new Error('private probe details'));await Promise.all([first,second]);
+ assert.equal(admitted,1);assert.deepEqual(statuses,[503,503]);
+ await handler(request,response());assert.equal(calls,2);assert.equal(statuses[2],200);
+});
+test('shutdown before deferred probe dispatch prevents downstream admission for all waiters',async()=>{
+ let stopping=false,calls=0;const statuses:number[]=[];
+ const handler=createHealthHandler(()=>stopping,async()=>{calls++;return true;});
+ const request={url:'/health'} as IncomingMessage;
+ const response=()=>({writeHead(code:number){statuses.push(code);return this;},end(){}} as unknown as ServerResponse);
+ const first=handler(request,response()),second=handler(request,response());stopping=true;
+ await Promise.all([first,second]);assert.equal(calls,0);assert.deepEqual(statuses,[503,503]);
+});

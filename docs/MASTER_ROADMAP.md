@@ -346,9 +346,17 @@ Vendor import review: staged credential-pattern/local-link checks pass; no depen
 - [ ] Redeploy latest branch commit using sole root Dockerfile. No environment/credential changes required for these missing modules. Broader production, token-transport/auth/logging/recovery and native VC/multi-tenant integration gates remain unresolved.
 
 
-### Current delivery evidence — shutdown-fenced readiness
+### Shutdown-fenced readiness checkpoint
 
 - [x] Preflight detected recreated Git metadata at the initial commit. Compared all 378 remote tracked files byte-for-byte (identical), restored active-branch tracking/history without changing workspace contents, and reviewed all eight Markdown documents. Sole Dockerfile policy, supplied Render URL and source-context regression remain intact.
 - [x] Observed two behavioral RED regressions through actual local HTTP: a blocked healthy probe completed after shutdown but returned 200; rejected probe escaped the handler. Extracted the existing handler into the deployment helper, then fenced before/after await and converted probe failures to sanitized HTTP 503. No caching or late readiness restoration.
 - [x] Four local HTTP tests PASS (controlled downstream promises, not real Telegram/native processes). Root build/typecheck + 179 Node PASS, regular Python 21 PASS / 3 optional-native SKIP; Mongo 9 SKIP without target. No root lint script; inherited upstream lint unchanged. No Python/native rerun for this JS-only increment.
 - [ ] Actual Docker/Nginx/Render/database/Telegram acceptance and full image process-lifecycle/crash tests remain unverified without engine/services. HTTP readiness is not native cleanup, playback confirmation, bot-factory integration or production certification. Existing platform/VC/WebApp/security/recovery scope is retained.
+
+
+### Current delivery evidence — share pending health probes without caching
+
+- [x] Active-branch preflight found recreated initial Git metadata; all 379 remote files matched byte-for-byte before restoring history/tracking. Reviewed all eight Markdown documents. Only root Dockerfile remains; no source or scope discarded.
+- [x] Three observed RED cases: concurrent success/rejection admitted duplicate probes, then shutdown before deferred dispatch still admitted downstream work. Retain one unsettled probe, normalize failures, clear on settlement and fence dispatch/response against shutdown. No completed-result cache, hidden retry, new dependency or environment input.
+- [x] Health handler suite 7 PASS; root build/typecheck + 182 Node PASS; regular Python 21 PASS / 3 optional-native SKIP. Mongo 9 SKIP without target. No root lint script; inherited vendor lint unchanged. Concurrent probe tests use controlled promise/response doubles alongside existing actual loopback HTTP cases.
+- [ ] Full Docker/Nginx/Render/real database/Telegram acceptance, process-tree/native cleanup and broader app security/recovery remain unverified. Sharing pending probes is not rate limiting or production certification. No isolated-native Python rerun for this JS-only change; platform/clone/settings/group/plugin/web scope remains required.

@@ -25,13 +25,23 @@ export async function servicesReady(fetcher=fetch){
 
 /** Shared deployment health handler; probes are injected only by offline tests. */
 export function createHealthHandler(isStopping, check=servicesReady){
+ let pending;
+ function probe(){
+  if(!pending){
+   // Share only unsettled work. Normalize synchronous failures and clear the
+   // slot on both outcomes before admitting the next fresh health request.
+   pending=Promise.resolve().then(()=>isStopping()?false:check()).then(value=>value===true,()=>false)
+    .finally(()=>{pending=undefined;});
+  }
+  return pending;
+ }
  return async(req,res)=>{
   if(req.url!=='/health'){res.writeHead(404).end();return;}
   let ready=false;
   try{
    // A completed probe is not current admission evidence if shutdown began
    // while its HTTP requests were outstanding. Never cache/restore readiness.
-   if(!isStopping())ready=(await check())===true&&!isStopping();
+   if(!isStopping())ready=(await probe())&&!isStopping();
   }catch{ /* Health failures are unready, never raw error responses. */ }
   res.writeHead(ready?200:503,{'Content-Type':'text/plain','Cache-Control':'no-store'}).end(ready?'ok':'not ready');
  };
