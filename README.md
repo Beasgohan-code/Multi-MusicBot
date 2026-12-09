@@ -66,7 +66,7 @@ Your supplied origin is **`https://multi-musicbot.onrender.com`** and BotFather'
 
 ### Dashboard UI
 
-The WebApp home page now provides a responsive dark workspace, Telegram bot entry, room entry for the existing 2D/3D player, setup instructions and a clone-management empty state. Only the validated public bot username is used for the external Telegram link. The overview contains no account counts, live-playback claims or credentials. Clone registration/start/stop/settings remain **not connected** and their connect control is disabled; this is not an authenticated owner dashboard. Open group rooms using their signed Telegram links, not the generic home-page link alone. Original Playeon attribution remains visible.
+The WebApp home page now includes a searchable 11-command Telegram toolkit and expandable troubleshooting, alongside a responsive dark workspace, Telegram bot entry, room entry for the existing 2D/3D player, setup instructions and a clone-management empty state. Only the validated public bot username is used for the external Telegram link. The overview contains no account counts, live-playback claims or credentials. Clone registration/start/stop/settings remain **not connected** and their connect control is disabled; this is not an authenticated owner dashboard. Open group rooms using their signed Telegram links, not the generic home-page link alone. Command search is local-only, never executes playback, and lists commands checked against bot source. Permissions and group prefixes are enforced by the actual bot, not this guide. Original Playeon attribution remains visible.
 
 ## Direct Playeon personal-test copy
 

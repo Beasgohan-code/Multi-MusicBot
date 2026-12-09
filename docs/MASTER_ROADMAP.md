@@ -362,8 +362,15 @@ Vendor import review: staged credential-pattern/local-link checks pass; no depen
 - [ ] Full Docker/Nginx/Render/real database/Telegram acceptance, process-tree/native cleanup and broader app security/recovery remain unverified. Sharing pending probes is not rate limiting or production certification. No isolated-native Python rerun for this JS-only change; platform/clone/settings/group/plugin/web scope remains required.
 
 
-### Current delivery evidence — dashboard presentation
+### Dashboard presentation checkpoint
 
 - [x] User explicitly requests better UI and clone dashboard. Replaced placeholder homepage with responsive independent workspace UI: bot/room links, 2D/3D experiences, setup guide and honest disabled clone-management state. No fake stats/live state/CRUD, token input or secret rendering. Original attribution retained; vendor page patch hash recorded, new CSS isolated.
 - [x] Two missing-content/style RED tests before implementation. Root build/typecheck + 184 Node PASS; regular Python 21 PASS / 3 optional-native SKIP. Actual vendor Next production build PASS, changed page ESLint PASS; unrelated vendor lint issues not claimed fixed. Production server HTTP check confirms heading, configured public bot link, disabled clone state and credits. Preview bound on 0.0.0.0:3000; example bot username is non-secret preview data, not a working bot claim.
 - [ ] Authenticated owner workspace, fleet CRUD/multi-bot quotas, desired/applied clone settings, live dashboard API and full platform/VC/browser acceptance remain unfinished. No screenshot/visual browser QA or Telegram test performed. Real Mongo integration still requires configured target; no new native suite run for UI-only changes. Sole Dockerfile and existing safety requirements preserved.
+
+
+### Current delivery evidence — dashboard command toolkit
+
+- [x] Continue user-requested UI improvement with searchable local command guide, permission/context notes, no-results/reset feedback and native expandable room/access/audio/VC/clone help. Eleven commands verified against actual implementation files; no fake connected state or command execution.
+- [x] Missing-module RED before implementing guide model; literal bounded search covers slash/case/whitespace/no-match and catalogue uniqueness. Root build/typecheck + 186 Node PASS; Python 21 PASS / 3 optional-native SKIP. Actual Next production build and changed page/component/model ESLint PASS. Existing unrelated web lint issues not claimed fixed.
+- [ ] No browser interaction/screenshot, Telegram/media, authenticated clone backend or live Render acceptance. Real Mongo integration remains gated by test target. No new environment, dependency or Dockerfile; full platform scope/safety/licensing unchanged.

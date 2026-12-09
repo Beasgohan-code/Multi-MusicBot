@@ -298,3 +298,8 @@ Three observed RED regressions before fixes: concurrent healthy requests and con
 ### Dashboard presentation evidence
 
 Two root presentation contract tests observed RED before homepage/style implementation. Root build/typecheck + **184 Node PASS**, regular Python **21 PASS / 3 SKIP**. Vendor Next production build PASS; changed homepage ESLint PASS. Actual local production HTTP response includes heading, validated public example bot link, disabled clone-management state and original credits. Preview uses 0.0.0.0; no secrets/tenant records loaded. Static checks and HTTP smoke do not establish visual/browser/accessibility behavior; no screenshot QA, real Telegram, Mongo, native voice or Render acceptance added. Clone controls remain unavailable, not a working owner-authenticated management flow. Broader inherited lint/security/recovery and licensing limits remain.
+
+
+### Dashboard command-help increment
+
+Added independent local-search command catalogue with 11 source-verified bot commands, permission/context explanations, result count/reset/no-result feedback and accessible native disclosure troubleshooting. Missing-module RED preceded implementation. Root build/typecheck + **186 Node PASS**, regular Python **21 PASS / 3 SKIP**. Actual Next build and changed-file lint PASS. Pure search/catalogue tests are not interactive browser, actual authorization or Telegram playback tests. No new dependencies/settings/deployment files; clone lifecycle/auth integration, existing unrelated web lint/security/recovery and real container/Render/media acceptance remain open.

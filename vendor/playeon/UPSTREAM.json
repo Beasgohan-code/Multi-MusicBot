@@ -307,8 +307,8 @@
       "reason": "Use system fonts to eliminate build-time Google Fonts dependency; preserve Playeon branding."
     },
     "playeon-web/src/app/page.tsx": {
-      "sha256": "5e2a3eb00e183596296e42e960606fc9ed1d9bfa793f03b6c99bf2aae248d9a3",
-      "reason": "Replace placeholder home page with independent responsive dashboard; clearly gate unavailable clone management and preserve original attribution."
+      "sha256": "9892ab2aaf87d0b05d21bcd661b601425e458097336f791d26a639f2dad964d4",
+      "reason": "Independent responsive dashboard with command-guide navigation; unavailable clone management and original attribution retained."
     }
   }
 }
