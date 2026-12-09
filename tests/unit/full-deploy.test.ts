@@ -28,7 +28,7 @@ test('readiness requires both live HTTP services, not just a listening gateway',
 test('gateway splits HTTP page and WebSocket room while retaining media/range streaming routes',()=>{
  const nginx=readFileSync('deploy/render/full-nginx.conf','utf8');
  assert.ok(nginx.includes('map $http_upgrade $room_backend'));assert.ok(nginx.includes('~*websocket http://127.0.0.1:3067'));
- assert.ok(nginx.includes('location = /room { proxy_pass $room_backend; }'));
+ assert.match(nginx,/location = \/room \{[\s\S]*?proxy_pass \$room_backend;/);
  assert.ok(nginx.includes('(preview|logo|video|media|avatar)'));assert.ok(nginx.includes('access_log off'));
  assert.ok(nginx.includes('listen __PORT__'));assert.ok(nginx.includes('proxy_http_version 1.1'));
 });

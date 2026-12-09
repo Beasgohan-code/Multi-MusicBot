@@ -303,3 +303,8 @@ Two root presentation contract tests observed RED before homepage/style implemen
 ### Dashboard command-help increment
 
 Added independent local-search command catalogue with 11 source-verified bot commands, permission/context explanations, result count/reset/no-result feedback and accessible native disclosure troubleshooting. Missing-module RED preceded implementation. Root build/typecheck + **186 Node PASS**, regular Python **21 PASS / 3 SKIP**. Actual Next build and changed-file lint PASS. Pure search/catalogue tests are not interactive browser, actual authorization or Telegram playback tests. No new dependencies/settings/deployment files; clone lifecycle/auth integration, existing unrelated web lint/security/recovery and real container/Render/media acceptance remain open.
+
+
+### Gateway privacy and cache controls
+
+Observed two RED gateway-contract cases before adding no-referrer/nosniff, hidden upstream implementation/referrer headers, proxy-cache/storage disable and sensitive room/bot-asset private,no-store response policy. Four config tests PASS including Nginx add_header inheritance preservation and no Telegram frame-denial or range-header suppression. Existing route test now checks multiline exact-room proxy configuration. Root build/typecheck + **190 Node PASS**, regular Python **21 PASS / 3 SKIP**, real Mongo **9 SKIP**. No root lint script or new native suite run. Nginx/image/browser/network behavior NOT RUN: these are static configuration tests, not measured caching/referrer/WebSocket/range behavior. Token-in-URL transport, backend logs, authorization/recovery and production/live Phase 0 remain open. Sole Dockerfile and environment inputs unchanged.

@@ -369,8 +369,16 @@ Vendor import review: staged credential-pattern/local-link checks pass; no depen
 - [ ] Authenticated owner workspace, fleet CRUD/multi-bot quotas, desired/applied clone settings, live dashboard API and full platform/VC/browser acceptance remain unfinished. No screenshot/visual browser QA or Telegram test performed. Real Mongo integration still requires configured target; no new native suite run for UI-only changes. Sole Dockerfile and existing safety requirements preserved.
 
 
-### Current delivery evidence — dashboard command toolkit
+### Dashboard command toolkit checkpoint
 
 - [x] Continue user-requested UI improvement with searchable local command guide, permission/context notes, no-results/reset feedback and native expandable room/access/audio/VC/clone help. Eleven commands verified against actual implementation files; no fake connected state or command execution.
 - [x] Missing-module RED before implementing guide model; literal bounded search covers slash/case/whitespace/no-match and catalogue uniqueness. Root build/typecheck + 186 Node PASS; Python 21 PASS / 3 optional-native SKIP. Actual Next production build and changed page/component/model ESLint PASS. Existing unrelated web lint issues not claimed fixed.
 - [ ] No browser interaction/screenshot, Telegram/media, authenticated clone backend or live Render acceptance. Real Mongo integration remains gated by test target. No new environment, dependency or Dockerfile; full platform scope/safety/licensing unchanged.
+
+
+### Current delivery evidence — gateway privacy/cache hardening
+
+- [x] Reviewed all eight Markdown documents and current single-image gateway configuration. Two RED security-contract cases before implementation: absent no-referrer/nosniff and sensitive-response cache protections. Added four tests for policy, streaming/Telegram embedding/upgrade preservation and explicit location header inheritance.
+- [x] Gateway now sets no-referrer/nosniff even on errors, hides upstream implementation/referrer headers, disables proxy cache/storage and makes room/media/preview/avatar/logo responses private,no-store. Inheritance explicitly handled; ordinary static assets keep upstream cache policy. No CSP/frame-denial added, no source/player/auth rewrite or new deployment/env dependency.
+- [x] Root build/typecheck + 190 Node PASS; regular Python 21 PASS / 3 optional-native SKIP; real Mongo 9 SKIP without target. No root lint script; unrelated vendor lint unchanged. Static config regression evidence only: Docker/Nginx/browser/Telegram/Render execution NOT RUN here.
+- [ ] URL token transport/backend logs/auth revocation/media authorization remain production blockers; headers are not a complete token-leak/security fix. Full native VC, clone lifecycle/auth/settings and prior integration gates remain required. No new isolated-native run for gateway-only changes.
