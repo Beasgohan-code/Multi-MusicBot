@@ -64,6 +64,10 @@ docker run --rm --env-file .env.full -p 10000:10000 \
 
 Your supplied origin is **`https://multi-musicbot.onrender.com`** and BotFather's named Mini App **`room`** should use **`https://multi-musicbot.onrender.com/room`**. The endpoint has not been verified from this workspace. Required bot/API credentials, Mongo/Redis and signing secret are unchanged; see the environment table above. Manual services need their own `ROOM_JWT_SECRET` (Blueprint generates it). `DEPLOY_CONFIG_INVALID` lists invalid field names without values; `PUBLIC_BUILD_CONFIG_INVALID` describes public build inputs. Changing public URL/username requires a rebuild.
 
+### Dashboard UI
+
+The WebApp home page now provides a responsive dark workspace, Telegram bot entry, room entry for the existing 2D/3D player, setup instructions and a clone-management empty state. Only the validated public bot username is used for the external Telegram link. The overview contains no account counts, live-playback claims or credentials. Clone registration/start/stop/settings remain **not connected** and their connect control is disabled; this is not an authenticated owner dashboard. Open group rooms using their signed Telegram links, not the generic home-page link alone. Original Playeon attribution remains visible.
+
 ## Direct Playeon personal-test copy
 
 At your request, [vendor/playeon](vendor/playeon/README.md) now contains the actual **Playeon** source for **personal, non-commercial evaluation**, isolated from MultiMusicBot. **Original author: Sushi <contact@xysushi.in> / Playeon Project.** Original branding, credits and [license](vendor/playeon/LICENSE) are preserved; this is not original MultiMusicBot implementation. Commercial/monetized use requires the copyright holder's written permission. [UPSTREAM.json](vendor/playeon/UPSTREAM.json) records upstream commit `6ec6097bc7f5db19583618c226a5e4c410b90cee`, original file hashes and explicit local patches.

@@ -305,6 +305,10 @@
     "playeon-web/src/app/layout.tsx": {
       "sha256": "a48850396748dc4b830d4df840bda0fd57b6746b0e4e3257d5ce30fd3cc8a6ec",
       "reason": "Use system fonts to eliminate build-time Google Fonts dependency; preserve Playeon branding."
+    },
+    "playeon-web/src/app/page.tsx": {
+      "sha256": "5e2a3eb00e183596296e42e960606fc9ed1d9bfa793f03b6c99bf2aae248d9a3",
+      "reason": "Replace placeholder home page with independent responsive dashboard; clearly gate unavailable clone management and preserve original attribution."
     }
   }
 }

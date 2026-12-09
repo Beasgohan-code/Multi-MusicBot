@@ -354,9 +354,16 @@ Vendor import review: staged credential-pattern/local-link checks pass; no depen
 - [ ] Actual Docker/Nginx/Render/database/Telegram acceptance and full image process-lifecycle/crash tests remain unverified without engine/services. HTTP readiness is not native cleanup, playback confirmation, bot-factory integration or production certification. Existing platform/VC/WebApp/security/recovery scope is retained.
 
 
-### Current delivery evidence — share pending health probes without caching
+### Shared pending health probes checkpoint
 
 - [x] Active-branch preflight found recreated initial Git metadata; all 379 remote files matched byte-for-byte before restoring history/tracking. Reviewed all eight Markdown documents. Only root Dockerfile remains; no source or scope discarded.
 - [x] Three observed RED cases: concurrent success/rejection admitted duplicate probes, then shutdown before deferred dispatch still admitted downstream work. Retain one unsettled probe, normalize failures, clear on settlement and fence dispatch/response against shutdown. No completed-result cache, hidden retry, new dependency or environment input.
 - [x] Health handler suite 7 PASS; root build/typecheck + 182 Node PASS; regular Python 21 PASS / 3 optional-native SKIP. Mongo 9 SKIP without target. No root lint script; inherited vendor lint unchanged. Concurrent probe tests use controlled promise/response doubles alongside existing actual loopback HTTP cases.
 - [ ] Full Docker/Nginx/Render/real database/Telegram acceptance, process-tree/native cleanup and broader app security/recovery remain unverified. Sharing pending probes is not rate limiting or production certification. No isolated-native Python rerun for this JS-only change; platform/clone/settings/group/plugin/web scope remains required.
+
+
+### Current delivery evidence — dashboard presentation
+
+- [x] User explicitly requests better UI and clone dashboard. Replaced placeholder homepage with responsive independent workspace UI: bot/room links, 2D/3D experiences, setup guide and honest disabled clone-management state. No fake stats/live state/CRUD, token input or secret rendering. Original attribution retained; vendor page patch hash recorded, new CSS isolated.
+- [x] Two missing-content/style RED tests before implementation. Root build/typecheck + 184 Node PASS; regular Python 21 PASS / 3 optional-native SKIP. Actual vendor Next production build PASS, changed page ESLint PASS; unrelated vendor lint issues not claimed fixed. Production server HTTP check confirms heading, configured public bot link, disabled clone state and credits. Preview bound on 0.0.0.0:3000; example bot username is non-secret preview data, not a working bot claim.
+- [ ] Authenticated owner workspace, fleet CRUD/multi-bot quotas, desired/applied clone settings, live dashboard API and full platform/VC/browser acceptance remain unfinished. No screenshot/visual browser QA or Telegram test performed. Real Mongo integration still requires configured target; no new native suite run for UI-only changes. Sole Dockerfile and existing safety requirements preserved.
