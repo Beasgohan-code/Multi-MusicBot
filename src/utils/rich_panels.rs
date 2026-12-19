@@ -137,21 +137,36 @@ pub fn next_html(tracks: &[QueuedTrack], autoplay: bool, texts: &PanelTexts) -> 
         }
     } else {
         let next = &tracks[1];
-        let safe_title = escape_html(&next.title);
-        let link = match next.source_url.as_deref() {
-            Some(u) if !u.is_empty() => format!("<a href=\"{}\">{safe_title}</a>", escape_html(u)),
-            _ => safe_title,
-        };
+        let link = track_title_html(&next.title, next.source_url.as_deref());
         texts.fmt(
             "panel_up_next",
             "{0} <b>ᴜᴘ ɴᴇxᴛ :</b> {1}\n⏱ {2}  ·  👤 {3}",
             &[
                 &pe("NEXT_TRACK"),
                 &link,
-                &escape_html(&next.duration_label),
-                &escape_html(&next.requested_by),
+                &escape_html(&compact_text(&next.duration_label, 16)),
+                &escape_html(&compact_text(&next.requested_by, 24)),
             ],
         )
+    }
+}
+
+/// Bound visible metadata by Unicode scalar values before escaping Telegram HTML.
+fn compact_text(text: &str, limit: usize) -> String {
+    let mut chars = text.chars();
+    let head: String = chars.by_ref().take(limit).collect();
+    if chars.next().is_some() { format!("{head}…") } else { head }
+}
+
+/// Only ordinary web links are rendered; invalid/custom-scheme URLs stay plain text.
+fn track_title_html(title: &str, source: Option<&str>) -> String {
+    let title = escape_html(&compact_text(title, 48));
+    match source.filter(|u| u.len() <= 256).and_then(|u| url::Url::parse(u).ok()) {
+        Some(u) if matches!(u.scheme(), "https" | "http")
+            && u.host_str().is_some() && u.username().is_empty() && u.password().is_none() => {
+                format!("<a href=\"{}\">{title}</a>", escape_html(u.as_str()))
+            }
+        _ => title,
     }
 }
 
@@ -162,20 +177,16 @@ pub fn now_playing_body(
     autoplay: bool,
     texts: &PanelTexts,
 ) -> String {
-    let safe_title = escape_html(&track.title);
-    let title_link = match track.source_url.as_deref() {
-        Some(u) if !u.is_empty() => format!("<a href=\"{}\">{safe_title}</a>", escape_html(u)),
-        _ => safe_title,
-    };
-    let dur = escape_html(&track.duration_label);
-    let user = escape_html(&track.requested_by);
+    let title_link = track_title_html(&track.title, track.source_url.as_deref());
+    let dur = escape_html(&compact_text(&track.duration_label, 16));
+    let user = escape_html(&compact_text(&track.requested_by, 24));
     let src = source_label(track.kind, texts);
     let up_next = next_html(tracks, autoplay, texts);
 
     format!(
         "<blockquote>{eq} <b>{started}</b> {notes}\n\n\
          {note} <b>{title_lbl}</b> {title_link}\n\
-         {clk} <b>{dur_lbl}</b> {dur} {minutes}\n\
+         {clk} <b>{dur_lbl}</b> {dur}\n\
          {usr} <b>{req_lbl}</b> {user}\n\
          {bolt} <b>{src_lbl}</b> {src}</blockquote>\n\n\
          {up_next}",
@@ -186,7 +197,6 @@ pub fn now_playing_body(
         title_lbl = texts.get("panel_title_label", "ᴛɪᴛʟᴇ :"),
         clk = pe("CLOCK_DURATION"),
         dur_lbl = texts.get("panel_duration_label", "ᴅᴜʀᴀᴛɪᴏɴ :"),
-        minutes = texts.get("panel_minutes", "ᴍɪɴᴜᴛᴇs"),
         usr = pe("USER"),
         req_lbl = texts.get("panel_requested_by_label", "ʀᴇǫᴜᴇsᴛᴇᴅ ʙʏ :"),
         bolt = pe("BOLT_FAST"),
@@ -228,8 +238,8 @@ pub fn main_rows(
         // Row 2: 4 icon-only controls (BLANK_BTN_TEXT + custom emoji)
         vec![
             pbtn_icon(format!("ADMIN Pp|{chat_id}"), Some(pp_style), pp_emoji),
-            pbtn_icon(format!("ADMIN Replay|{chat_id}"), Some(BtnStyle::Primary), "REPEAT"),
             pbtn_icon(format!("ADMIN Skip|{chat_id}"), Some(BtnStyle::Primary), "NEXT_TRACK"),
+            pbtn_icon(format!("ADMIN Replay|{chat_id}"), Some(BtnStyle::Primary), "REPEAT"),
             pbtn_icon(format!("ADMIN Stop|{chat_id}"), Some(BtnStyle::Danger), "STOP"),
         ],
         // Row 3: Playlist + Autoplay toggle
@@ -247,19 +257,19 @@ pub fn main_rows(
                 Some(auto_emoji),
             ),
         ],
-        // Row 4: Suggest + Menu
+        // Row 4: primary controls menu before discovery, following Fiona's hierarchy.
         vec![
-            pbtn(
-                texts.get("panel_btn_suggest", "sᴜɢɢᴇsᴛ"),
-                format!("GetSuggestions|{chat_id}"),
-                None,
-                Some("SPARKLES_AI"),
-            ),
             pbtn(
                 texts.get("panel_btn_menu", "ᴍᴇɴᴜ"),
                 format!("PanelMarkup {vidid}|{chat_id}"),
                 Some(BtnStyle::Primary),
                 Some("SLIDERS_EQ"),
+            ),
+            pbtn(
+                texts.get("panel_btn_suggest", "sᴜɢɢᴇsᴛ"),
+                format!("GetSuggestions|{chat_id}"),
+                Some(BtnStyle::Primary),
+                Some("SPARKLES_AI"),
             ),
         ],
         // Row 5: Close
@@ -709,8 +719,8 @@ mod tests {
         assert_eq!(rows[1][0].callback_data.as_deref(), Some("ADMIN Pp|-1001"));
         assert_eq!(rows[2][0].text, "ᴘʟᴀʏʟɪsᴛ");
         assert_eq!(rows[2][1].text, "ᴀᴜᴛᴏ : ᴏɴ");
-        assert_eq!(rows[3][0].text, "sᴜɢɢᴇsᴛ");
-        assert_eq!(rows[3][1].text, "ᴍᴇɴᴜ");
+        assert_eq!(rows[3][0].text, "ᴍᴇɴᴜ");
+        assert_eq!(rows[3][1].text, "sᴜɢɢᴇsᴛ");
         assert_eq!(rows[4][0].text, "ᴄʟᴏsᴇ");
 
         let p0 = menu_pages_rows(-1001, "vid123", 0, false, &texts);
@@ -722,6 +732,28 @@ mod tests {
         let p2 = menu_pages_rows(-1001, "vid123", 2, false, &texts);
         assert_eq!(p2[0][0].text, "-10s");
         assert_eq!(p2[1][1].text, "+30s");
+    }
+
+    #[test]
+    fn bounded_titles_escape_markup_and_reject_non_web_links() {
+        assert_eq!(track_title_html("<Song & Artist>", Some("javascript:alert(1)")), "&lt;Song &amp; Artist&gt;");
+        assert_eq!(track_title_html("Track", Some("https://user:pass@example.com")), "Track");
+        assert_eq!(track_title_html("Track", Some("not a url")), "Track");
+        assert!(track_title_html("Song", Some("https://example.com/?a=1&b=2")).contains("a=1&amp;b=2"));
+        let title = "🎵".repeat(100);
+        assert_eq!(compact_text(&title, 48).chars().count(), 49);
+        assert_eq!(compact_text("short", 48), "short");
+    }
+
+    #[test]
+    fn transport_buttons_preserve_actions_and_paused_state() {
+        let texts = PanelTexts::english();
+        let rows = main_rows(-1001, "vid123", "00:00", "LIVE", 0.0, true, false, &texts);
+        assert_eq!(rows[1][0].style, Some(BtnStyle::Success));
+        assert_eq!(rows[1][1].callback_data.as_deref(), Some("ADMIN Skip|-1001"));
+        assert_eq!(rows[1][2].callback_data.as_deref(), Some("ADMIN Replay|-1001"));
+        assert_eq!(rows[1][3].callback_data.as_deref(), Some("ADMIN Stop|-1001"));
+        assert_eq!(rows[4][0].style, Some(BtnStyle::Danger));
     }
 
     #[test]

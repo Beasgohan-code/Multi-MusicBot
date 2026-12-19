@@ -90,3 +90,36 @@ variables before deploying. It never loads .env or contacts external services.
 Its stricter syntax/operator recommendations do not change Rust loader behavior.
 See COMPARISON.md for Python/Rust source findings, exclusions and acceptance
 limits. The offline suite now has 13 passing cases; native/live gates remain open.
+
+## Fiona-inspired player and mobile help polish
+
+Reviewed Beasgohan-code/Fiona at 3a56002f9ed74d209c5ea2e1a4008b29c848a410
+(player panels and card tests). The existing Rust bot already sends a 1280x720
+artwork/avatar photo card with a text fallback, queue preview and live progress
+buttons. This increment refines that implementation rather than adding another
+competing player or importing Fiona's Python/waifu stack. Existing artwork,
+fonts, avatar behavior and thumbnail renderer remain unchanged.
+
+Transport priority is now pause/resume, skip, replay, stop. The primary menu
+precedes discovery; stop/close remain danger-style actions. All callback payloads
+and authorization handlers are preserved. Caption and next-track fields are
+bounded by Unicode characters before HTML escaping, and title links are only
+rendered for HTTP(S) URLs without embedded credentials. Duration labels no longer
+append a misleading “minutes” suffix to formatted timestamps/live labels.
+
+The supplied screenshot is a help-category UI, not a player image: help now uses
+two columns and five rows per page with success-style category buttons. All 21
+existing categories remain, over three pages, retaining previous/next/back/close
+behavior and translations. No unimplemented screenshot categories are advertised.
+Telegram client/version/theme determines actual button color and custom emoji
+appearance; exact screenshot styling cannot be guaranteed by the bot.
+
+Three new static contracts failed before implementation and pass afterward.
+The offline suite now has 16 passing cases. Rust tests were added for escaped,
+bounded/Unicode titles, invalid/custom/credential-bearing links, paused styling
+and transport payload preservation; existing grid/order expectations updated.
+Those Rust tests are NOT RUN locally (Cargo absent), and Telegram visual/live
+interaction acceptance is NOT RUN. The earlier user-provided Render logs prove
+native release/image build for the earlier deployed revision only, not these
+new source changes or successful playback. Mongo TLS connectivity remains a
+separate deployment issue; this UI increment does not resolve it.

@@ -89,8 +89,8 @@
       "reason": "Rebrand visible bot identity; preserve source attribution and external provider identity."
     },
     "src/utils/rich_panels.rs": {
-      "sha256": "e253a68497300d24ce34869c32de6209833eacd5a61c33bd9078fdd7235a754c",
-      "reason": "Rebrand visible bot identity; preserve source attribution and external provider identity."
+      "sha256": "7cf0c5dcc3457de6b033b0815bb8668e85e3bdb49237fb432559bd4191d87e2a",
+      "reason": "Multi MusicBot visible identity; Fiona-inspired transport/discovery ordering, bounded escaped caption metadata and web-only title links; original callbacks retained."
     },
     "src/utils/thumbnails.rs": {
       "sha256": "855b79c5f66c06ccbf199c7ac1a1d58f37a8f56e2573c843b9026dab009ae0b1",
@@ -135,6 +135,19 @@
     ".gitignore": {
       "sha256": "9a49031959d242a0759f3b81a3d8e79c949abbe21bc7b2d46d43696683463a5b",
       "reason": "Exclude generated Python bytecode from optional offline operator tests."
+    },
+    "src/plugins/tools/mod.rs": {
+      "sha256": "713aa3390e4c7d9d6f9b119c20e12f546a77e5f4e9f6821a4bd6d275128ff7fc",
+      "reason": "Mobile two-column five-row success-style help category grid; retain category callbacks and navigation."
     }
+  },
+  "uiReference": {
+    "repository": "https://github.com/Beasgohan-code/Fiona",
+    "commit": "3a56002f9ed74d209c5ea2e1a4008b29c848a410",
+    "paths": [
+      "music/AoiMusic/utils/rich_panels.py",
+      "tests/test_music_player_card.py"
+    ],
+    "usage": "Reviewed player action hierarchy; independently adapted existing Rust panel. No Python runtime, assets or unrelated waifu code imported."
   }
 }

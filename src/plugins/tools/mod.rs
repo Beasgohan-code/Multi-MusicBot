@@ -45,8 +45,8 @@ async fn send_photo_or_text(
     }
 }
 
-const HELP_COLS: usize = 3;
-const HELP_ROWS_PER_PAGE: usize = 4;
+const HELP_COLS: usize = 2;
+const HELP_ROWS_PER_PAGE: usize = 5;
 
 /// 9 Music help categories (exact order from `strings/helpers/en.yml`).
 const MUSIC_HELPER_KEYS: &[&str] = &[
@@ -123,7 +123,7 @@ fn help_emoji_key(label: &str) -> &'static str {
     }
 }
 
-/// Build the exact 3×4 paginated Help keyboard matching `AoiMusic/plugins/bot/help.py:paginate_modules`.
+/// Build a mobile-friendly two-column, five-row category grid.
 pub fn paginate_help_keyboard(state: &AppState, lang: &str, page_n: usize, close: bool) -> RichKeyboard {
     let mut cells: Vec<RichBtn> = Vec::new();
     let close_int = if close { 1 } else { 0 };
@@ -133,7 +133,7 @@ pub fn paginate_help_keyboard(state: &AppState, lang: &str, page_n: usize, close
         cells.push(pbtn(
             short_help_label(state, lang, key),
             format!("help_helper({safe_key},{page_n},{close_int})"),
-            Some(BtnStyle::Primary),
+            Some(BtnStyle::Success),
             Some(help_emoji_key(key)),
         ));
     }
@@ -141,7 +141,7 @@ pub fn paginate_help_keyboard(state: &AppState, lang: &str, page_n: usize, close
         cells.push(pbtn(
             short_help_label(state, lang, mod_name),
             format!("help_module({},{page_n},{close_int})", mod_name.to_ascii_lowercase()),
-            Some(BtnStyle::Primary),
+            Some(BtnStyle::Success),
             Some(help_emoji_key(mod_name)),
         ));
     }
@@ -1886,15 +1886,15 @@ mod tests {
     use super::*;
 
     #[test]
-    fn help_pagination_matches_python_3x4_grid_and_21_categories() {
+    fn help_pagination_uses_mobile_2x5_grid_and_21_categories() {
         // paginate_help_keyboard needs an AppState; test the grid math via
         // the category counts it is built from (9 music + 12 management).
         assert_eq!(MUSIC_HELPER_KEYS.len(), 9);
         assert_eq!(MANAGEMENT_MODULE_NAMES.len(), 12);
         let total = MUSIC_HELPER_KEYS.len() + MANAGEMENT_MODULE_NAMES.len();
         let rows = total.div_ceil(HELP_COLS);
-        assert_eq!(rows, 7);
-        assert_eq!(rows.div_ceil(HELP_ROWS_PER_PAGE), 2);
+        assert_eq!(rows, 11);
+        assert_eq!(rows.div_ceil(HELP_ROWS_PER_PAGE), 3);
     }
 
     #[test]
