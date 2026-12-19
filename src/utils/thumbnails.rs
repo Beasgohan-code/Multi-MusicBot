@@ -349,7 +349,7 @@ pub fn render_now_playing_card(
     };
     let clean_artist = {
         let a = normalize_fancy_telegram_name(artist, 28);
-        if a.is_empty() { "AoiMusic".to_string() } else { a }
+        if a.is_empty() { "Multi MusicBot".to_string() } else { a }
     };
     let clean_req = {
         let r = normalize_fancy_telegram_name(requester, 16);
@@ -555,8 +555,8 @@ pub fn generate_now_playing_thumbnail(
     output_path: &Path,
 ) -> Result<PathBuf> {
     render_now_playing_card(
-        "AoiMusic Track",
-        "AoiMusic",
+        "Multi MusicBot Track",
+        "Multi MusicBot",
         "03:45",
         "User",
         "00:00",

@@ -500,7 +500,7 @@ impl PanelManager {
 
         let card_path = build_now_playing_card(
             &track.title,
-            "AoiMusic",
+            "Multi MusicBot",
             &track.duration_label,
             &track.requested_by,
             &played,

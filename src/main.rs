@@ -23,7 +23,7 @@ use tracing::{info, warn};
 async fn main() -> Result<()> {
     init_logging();
     let started_at = Instant::now();
-    info!("Starting AoiTgMusicBot...");
+    info!("Starting Multi MusicBot...");
 
     let config = AppConfig::from_env()?;
     info!("Loaded configuration: {:?}", config);

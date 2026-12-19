@@ -1,7 +1,7 @@
 {
   "repository": "https://github.com/MrZyro/AoiRustTgMusicBot",
   "commit": "ec4444f3cd65c477fa006688f8546708d8539445",
-  "notes": "All 79 upstream files imported byte-for-byte, including attribution. Cargo package declares MIT; upstream provides no standalone LICENSE. Local additions: Render blueprint, import tests, this manifest and REPLACEMENT.md. No upstream runtime changes.",
+  "notes": "79 upstream files imported at pinned commit. Original hashes retained in files; localChanges records intentional branding patches. Original project attribution and MIT package declaration preserved. Technical identifiers and external service identity remain unchanged.",
   "files": {
     ".dockerignore": "57e88b3c35f312d451f92d1b29d14d186b8ed4943bf3e938ceef5210f3d83b44",
     ".env.example": "bdd5ee8c86e041381b8bdfa594700bdcf1a5acc12bf796ce59d5d8ac98e23a04",
@@ -82,5 +82,55 @@
     "tests/command_inventory.rs": "6b13561aa41fe855fb1da50b5ca927608abe81b1d85f985f61b58600ae64ca1f",
     "tests/i18n_parity.rs": "53202949c4fdd38808e6000b0aa5374c76ac1abadbd695a5ff780c83b47bb2c3",
     "tests/integration_tests.rs": "e599012028c2ef8acfbb9514360a2a0a28b55eede940f3e7ccf84fdb078062c3"
+  },
+  "localChanges": {
+    "src/web/mod.rs": {
+      "sha256": "0541193d613160dd2cd34621f00a51d335e44a9277969174a9c915f08ed949d8",
+      "reason": "Rebrand visible bot identity; preserve source attribution and external provider identity."
+    },
+    "src/utils/rich_panels.rs": {
+      "sha256": "e253a68497300d24ce34869c32de6209833eacd5a61c33bd9078fdd7235a754c",
+      "reason": "Rebrand visible bot identity; preserve source attribution and external provider identity."
+    },
+    "src/utils/thumbnails.rs": {
+      "sha256": "855b79c5f66c06ccbf199c7ac1a1d58f37a8f56e2573c843b9026dab009ae0b1",
+      "reason": "Rebrand visible bot identity; preserve source attribution and external provider identity."
+    },
+    "src/main.rs": {
+      "sha256": "b225831ba307c59eb166036d2cde4cdb755712fbadcedcaae0e2e48ad8f0a55d",
+      "reason": "Rebrand visible bot identity; preserve source attribution and external provider identity."
+    },
+    "README.md": {
+      "sha256": "4630ef08e98ae51ac75d20f508e06cae589c9d64ffd33a7141279ceebe28e8ef",
+      "reason": "Rebrand visible bot identity; preserve source attribution and external provider identity."
+    },
+    "strings/langs/ar.yml": {
+      "sha256": "fa53cbf062efbe1162c5407df0ab55f68b8c95ecc99bc5634d503109771f1434",
+      "reason": "Rebrand visible bot identity; preserve source attribution and external provider identity."
+    },
+    "strings/langs/as.yml": {
+      "sha256": "590e2f15ee37b72f9613d152c201adb2504be9c24b3e09b16246ab03b4e22640",
+      "reason": "Rebrand visible bot identity; preserve source attribution and external provider identity."
+    },
+    "strings/langs/ckb.yml": {
+      "sha256": "98580450f9c0f7384920802cb9e0a30905054af7c4d4cd8f0cd2b172e18a82bb",
+      "reason": "Rebrand visible bot identity; preserve source attribution and external provider identity."
+    },
+    "strings/langs/en.yml": {
+      "sha256": "0f031f040b5b93c121a5a11adc0e95e8c1e44550fa1b56c9da2b48704e79c8b8",
+      "reason": "Rebrand visible bot identity; preserve source attribution and external provider identity."
+    },
+    "strings/langs/hi.yml": {
+      "sha256": "fe2797404483e55f98fddf60f618f0530f246c7a8325da6df7eeef83e73c8194",
+      "reason": "Rebrand visible bot identity; preserve source attribution and external provider identity."
+    },
+    "strings/langs/my.yml": {
+      "sha256": "bc16925b58aa6e300415f326c350b4ca9e09813e9000c674243fc84b4d170293",
+      "reason": "Rebrand visible bot identity; preserve source attribution and external provider identity."
+    },
+    "strings/langs/tr.yml": {
+      "sha256": "d56786d216ff1f5459b25fe29241861161099353213dffc7783fdb32052fe806",
+      "reason": "Rebrand visible bot identity; preserve source attribution and external provider identity."
+    }
   }
 }

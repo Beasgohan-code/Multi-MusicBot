@@ -8,11 +8,20 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 class ImportContracts(unittest.TestCase):
-    def test_upstream_files_unchanged(self):
+    def test_upstream_files_and_documented_patches(self):
         manifest = json.loads((ROOT / 'UPSTREAM.json').read_text())
         for name, digest in manifest['files'].items():
             with self.subTest(path=name):
-                self.assertEqual(hashlib.sha256((ROOT / name).read_bytes()).hexdigest(), digest)
+                expected = manifest.get('localChanges', {}).get(name, {}).get('sha256', digest)
+                self.assertEqual(hashlib.sha256((ROOT / name).read_bytes()).hexdigest(), expected)
+
+    def test_visible_branding(self):
+        self.assertIn('Hello from Multi MusicBot', (ROOT / 'src/web/mod.rs').read_text())
+        for name in ['src/utils/rich_panels.rs', 'src/utils/thumbnails.rs']:
+            self.assertNotIn('"AoiMusic"', (ROOT / name).read_text())
+        for path in (ROOT / 'strings/langs').glob('*.yml'):
+            self.assertNotIn('TeamAoi', path.read_text())
+        self.assertTrue((ROOT / 'README.md').read_text().startswith('# Multi MusicBot'))
 
     def test_render_native_deployment(self):
         config = (ROOT / 'render.yaml').read_text()

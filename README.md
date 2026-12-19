@@ -1,6 +1,6 @@
-# AoiTgMusicBot (Rust)
+# Multi MusicBot (Rust)
 
-100% Rust rewrite of **AoiTgMusicBot** — Telegram Voice Chat Music, Video Streaming & Group Management Bot. Zero Python runtime required in production.
+Rust Telegram music bot based on the upstream project recorded in [UPSTREAM.json](UPSTREAM.json) — Telegram Voice Chat Music, Video Streaming & Group Management Bot. Zero Python runtime required in production.
 
 ## Quick Start
 

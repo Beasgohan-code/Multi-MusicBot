@@ -4,9 +4,10 @@
 
 At the owner's explicit request this project now contains the complete tracked
 source of [MrZyro/AoiRustTgMusicBot](https://github.com/MrZyro/AoiRustTgMusicBot),
-pinned to `ec4444f3cd65c477fa006688f8546708d8539445`. All 79 upstream files
-are byte-for-byte copies, recorded with SHA-256 hashes in `UPSTREAM.json`.
-Original README, comments, names and credits are preserved. Cargo.toml declares
+pinned to `ec4444f3cd65c477fa006688f8546708d8539445`. All 79 upstream files were imported byte-for-byte. Original SHA-256 hashes
+and subsequent intentional branding patches are recorded in `UPSTREAM.json`.
+Upstream attribution and source-origin comments are preserved; visible branding
+is now Multi MusicBot. Cargo.toml declares
 MIT; the pinned repository has no standalone LICENSE. This import does not
 assert licensing rights for every asset/dependency or replace upstream credits.
 
@@ -46,7 +47,7 @@ state. No Redis requirement or old ROOM_JWT_SECRET configuration remains.
 
 ## Verification and acceptance
 
-`python3 scripts/test_import.py`: 3 offline contracts (79 upstream hashes,
+`python3 scripts/test_import.py`: 4 offline contracts (79 upstream/patch hashes,
 Render/native build/wildcard binding, previous app removal). Missing manifest
 and blueprint were observed RED before adding them. These are static tests, not
 Rust compilation or integration substitutes.
@@ -71,3 +72,13 @@ Required on a suitably provisioned runner before claiming readiness:
 The original README's production/feature claims are upstream claims, not new
 acceptance evidence. Tenant isolation, durable queue/recovery, permissions,
 secret/log handling and external media behavior have not been security-audited.
+
+## Local branding changes
+
+Visible health landing text, startup message, panel/thumbnail fallback names,
+README heading and translated moderation actor labels now use Multi MusicBot.
+A branding contract failed before these changes and passes afterward. External
+Aoi API/hosting domains and provider error labels, Cargo binary/module names,
+configuration/session identifiers and source attribution remain unchanged to
+avoid misleading users or breaking compatibility. This is not a license/credit
+erasure or a runtime feature improvement. Cargo/Docker/live tests remain NOT RUN.

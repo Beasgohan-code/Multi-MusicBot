@@ -23,7 +23,7 @@ pub struct WebState {
 
 pub fn build_router(state: Arc<WebState>) -> Router {
     Router::new()
-        .route("/", get(|| async { "Hello from AoiMusic (Rust Edition)" }))
+        .route("/", get(|| async { "Hello from Multi MusicBot (Rust Edition)" }))
         .route("/health", get(health_handler))
         .route("/metrics", get(metrics_handler))
         .with_state(state)
