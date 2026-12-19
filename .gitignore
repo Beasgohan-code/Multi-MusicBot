@@ -1,16 +1,11 @@
-node_modules/
-dist/
-.venv/
-__pycache__/
-*.pyc
+/target
 .env
-.env.*
-!.env.example
+*.log
 *.session
-*.session-journal
-media/
+downloads/
+cache/
+.DS_Store
 
-.venv*/
-
-# Local upstream inspection / generation scratch files
-.cache/
+.aoi-binary-stamp
+/aoitgmusicbot
+/aoitgmusicbot.tmp

@@ -1,0 +1,73 @@
+# AoiRustTgMusicBot replacement
+
+## What changed
+
+At the owner's explicit request this project now contains the complete tracked
+source of [MrZyro/AoiRustTgMusicBot](https://github.com/MrZyro/AoiRustTgMusicBot),
+pinned to `ec4444f3cd65c477fa006688f8546708d8539445`. All 79 upstream files
+are byte-for-byte copies, recorded with SHA-256 hashes in `UPSTREAM.json`.
+Original README, comments, names and credits are preserved. Cargo.toml declares
+MIT; the pinned repository has no standalone LICENSE. This import does not
+assert licensing rights for every asset/dependency or replace upstream credits.
+
+The previous TypeScript/Python platform, Playeon WebApp, dashboard, Nginx gateway,
+legacy acceptance documents and tests are removed from the working tree. They
+remain recoverable in Git history through commit `b7d2c92`. Old test counts and
+security/health fixes do **not** apply to this replacement. There is no clone
+factory or browser music dashboard in this application. Runtime remains Rust;
+the optional Python script is only a source-import verification tool.
+
+## Render setup
+
+`render.yaml` uses the original root Dockerfile, builds the default native voice
+features and launches the compiled Rust binary directly (not the upstream
+`start` helper's optional binary downloads). It binds the upstream Axum server
+on `0.0.0.0:$PORT` and uses `/health`; one instance only. Do not run the former
+service and this replacement concurrently using the same Telegram token/session.
+Stop the previous consumer before starting this one. Blueprint creation/settings
+changes have not been applied to any live service. Review current Render build,
+resource, networking and persistent-storage availability before deploying.
+
+Set runtime secrets privately in Render: API_ID, API_HASH, BOT_TOKEN,
+STRING_SESSIONS (a valid authorized user-account session), MONGO_DB_URI,
+OWNER_ID, LOGGER_ID and MEDIA_API_KEY. See `.env.example` for optional settings.
+Use a separate test Mongo database in the URI; upstream defaults to `queen` and
+hydrates existing state. Do not point a test deployment at production data.
+The default media service is an external upstream dependency: operator access,
+authorization, costs and availability are not verified. Use authorized media
+only. Never commit `.env`, sessions, credentials or real cookie files.
+
+Start the group's voice chat, grant the required bot permissions, and authorize
+an assistant account before testing `/play`. A public `/health` success reports
+process/voice counts and compiled feature presence, **not** proof of assistant
+connectivity, media access, native voice readiness or successful playback.
+Downloads/cache are ephemeral in this blueprint; Mongo holds the upstream DB
+state. No Redis requirement or old ROOM_JWT_SECRET configuration remains.
+
+## Verification and acceptance
+
+`python3 scripts/test_import.py`: 3 offline contracts (79 upstream hashes,
+Render/native build/wildcard binding, previous app removal). Missing manifest
+and blueprint were observed RED before adding them. These are static tests, not
+Rust compilation or integration substitutes.
+
+This sandbox has neither Cargo/rustc nor Docker installed, and outbound access
+does not include crates.io, native build downloads or Telegram. Consequently
+`cargo test`, native release build, Docker build/run and live playback are
+**NOT RUN**. No fake binaries, stubbed native dependencies or mocked playback
+were substituted. Shell syntax of the upstream startup helper is checked only;
+the helper is not executed.
+
+Required on a suitably provisioned runner before claiming readiness:
+
+1. `cargo test --locked` and `cargo build --locked --release --features voice-native`.
+2. `docker build -t multi-musicbot .` and start with private runtime credentials.
+3. Confirm health/metrics access controls, invalid/revoked assistant behavior,
+   Mongo/network failures, stop/restart, and no duplicate consumer ownership.
+4. With authorized media and a test group: confirm actual join, audio/video,
+   queue/skip/end/leave and recovery. Upstream ignored integration tests require
+   credentials; review them before `cargo test -- --ignored` (external effects).
+
+The original README's production/feature claims are upstream claims, not new
+acceptance evidence. Tenant isolation, durable queue/recovery, permissions,
+secret/log handling and external media behavior have not been security-audited.

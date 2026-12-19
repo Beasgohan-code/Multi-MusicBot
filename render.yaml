@@ -1,41 +1,31 @@
-# Full Playeon browser bot + WebApp on ONE Render service and ONE public URL.
-# Paid service/disk; personal non-commercial testing under preserved upstream license.
+# Single bot consumer: do not scale horizontally with the same bot/session credentials.
 services:
   - type: web
     name: multi-musicbot
     runtime: docker
-    plan: starter
-    numInstances: 1
-    autoDeploy: false
     dockerfilePath: ./Dockerfile
     dockerContext: .
     healthCheckPath: /health
-    disk:
-      name: playeon-session
-      mountPath: /var/data
-      sizeGB: 1
+    numInstances: 1
+    autoDeploy: false
     envVars:
-      - key: NODE_ENV
-        value: production
-      - key: PUBLIC_APP_URL
-        value: https://multi-musicbot.onrender.com
-      - key: BOT_USERNAME
-        sync: false
+      - key: PORT
+        value: "10000"
       - key: API_ID
         sync: false
       - key: API_HASH
         sync: false
       - key: BOT_TOKEN
         sync: false
-      - key: DEV_IDS
+      - key: STRING_SESSIONS
         sync: false
-      - key: ROOM_JWT_SECRET
-        generateValue: true
-      - key: MONGO_URI
+      - key: MONGO_DB_URI
         sync: false
-      - key: MONGO_DB
-        value: playeon_test
-      - key: REDIS_URL
+      - key: OWNER_ID
         sync: false
-      - key: SESSION_NAME
-        value: /var/data/playeon-session
+      - key: LOGGER_ID
+        sync: false
+      - key: MEDIA_API_URL
+        value: https://www.aoinetwork.in
+      - key: MEDIA_API_KEY
+        sync: false
