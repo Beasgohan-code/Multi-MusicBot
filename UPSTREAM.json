@@ -137,8 +137,20 @@
       "reason": "Exclude generated Python bytecode from optional offline operator tests."
     },
     "src/plugins/tools/mod.rs": {
-      "sha256": "713aa3390e4c7d9d6f9b119c20e12f546a77e5f4e9f6821a4bd6d275128ff7fc",
-      "reason": "Mobile two-column five-row success-style help category grid; retain category callbacks and navigation."
+      "sha256": "ebe1aa39ddf3f4144f5068340c57a092257e42d4a47079f26c3b2590ba4445b7",
+      "reason": "Mobile help layout and independent help artwork selection; preserve callbacks and text fallbacks."
+    },
+    "src/config/mod.rs": {
+      "sha256": "352d33d1757c634f0feea42e0d95adeafc09428444ad902032202554f43f5ffe",
+      "reason": "Bundled Start/help/stats/ping artwork defaults and optional HELP_IMG_URL override with native config assertions."
+    },
+    "src/utils/rich_msg.rs": {
+      "sha256": "85134e89662079a3c783d99dd955639918c280dd46a99940a15967de709e7e91",
+      "reason": "Fixed embedded banner allowlist, multipart upload and reuse of existing Telegram photo file-ID cache."
+    },
+    ".env.example": {
+      "sha256": "e9519de284a94c49347de3b896fe74affdeec882ea280dd0b2e1e8feb325d72d",
+      "reason": "Document optional built-in banner and HTTPS image overrides."
     }
   },
   "uiReference": {
@@ -149,5 +161,19 @@
       "tests/test_music_player_card.py"
     ],
     "usage": "Reviewed player action hierarchy; independently adapted existing Rust panel. No Python runtime, assets or unrelated waifu code imported."
+  },
+  "generatedArtwork": {
+    "assets/ui/help.png": {
+      "sha256": "c605e192a042f4d958dfa77df6fd412ea82db09377e0d2962ca3845486974bcc",
+      "origin": "Original AI-generated decorative bot UI artwork; no live status data."
+    },
+    "assets/ui/start.png": {
+      "sha256": "56902c932e64bae94b101a33e93de1942d05791bbf51430ec58aff6fd6cf06a2",
+      "origin": "Original AI-generated decorative bot UI artwork; no live status data."
+    },
+    "assets/ui/stats.png": {
+      "sha256": "fd6582f45ae3c38b1908e097fe84a2ab929133202b97c9aafb2fafb5d6ae7492",
+      "origin": "Original AI-generated decorative bot UI artwork; no live status data."
+    }
   }
 }

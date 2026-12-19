@@ -20,6 +20,16 @@ use std::path::Path;
 use std::sync::Arc;
 use tracing::{debug, warn};
 
+/// Fixed embedded assets only: config cannot turn this into an arbitrary file read.
+fn bundled_banner(key: &str) -> Option<&'static [u8]> {
+    match key {
+        "builtin:start" => Some(include_bytes!("../../assets/ui/start.png")),
+        "builtin:help" => Some(include_bytes!("../../assets/ui/help.png")),
+        "builtin:stats" => Some(include_bytes!("../../assets/ui/stats.png")),
+        _ => None,
+    }
+}
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "lowercase")]
 pub enum BtnStyle {
@@ -450,6 +460,20 @@ impl TgRichClient {
                 }
             }
         }
+        // Embedded banners use multipart once, then the same Telegram file-ID cache.
+        if let Some(bytes) = bundled_banner(photo_url) {
+            let (msg_id, file_id) = self.send_photo_bytes(
+                chat_id, bytes.to_vec(), "banner.png", "image/png",
+                caption_html, keyboard, reply_to_message_id,
+            ).await?;
+            if let Some(fid) = file_id {
+                self.photo_file_ids.insert(photo_url.to_string(), fid);
+            }
+            return Ok(msg_id);
+        }
+        if photo_url.starts_with("builtin:") {
+            return Err(anyhow!("unknown bundled banner"));
+        }
         // 2) URL — Telegram fetches it; cache the returned file_id.
         let url_err = match self
             .send_photo_value(chat_id, photo_url, caption_html, keyboard, reply_to_message_id)
@@ -761,6 +785,16 @@ impl TgRichClient {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn bundled_banners_are_png_and_reject_paths_or_unknown_names() {
+        for key in ["builtin:start", "builtin:help", "builtin:stats"] {
+            assert!(bundled_banner(key).unwrap().starts_with(b"\x89PNG\r\n\x1a\n"));
+        }
+        for key in ["builtin:../../.env", "builtin:unknown", "/etc/passwd", "https://example.com"] {
+            assert!(bundled_banner(key).is_none());
+        }
+    }
 
     #[test]
     fn serializes_bot_api_94_style_and_custom_emoji() {

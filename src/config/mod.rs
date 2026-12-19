@@ -110,6 +110,7 @@ pub struct AppConfig {
 
     // --- Default Media Image URLs ---
     pub start_img_url: String,
+    pub help_img_url: String,
     pub ping_img_url: String,
     pub playlist_img_url: String,
     pub global_img_url: String,
@@ -366,11 +367,12 @@ impl AppConfig {
             heroku_app_name: get_opt("HEROKU_APP_NAME"),
             service_name: get_opt("SERVICE_NAME"),
             web_port: get_str("PORT").parse::<u16>().unwrap_or(8080),
+            help_img_url: get_opt("HELP_IMG_URL").unwrap_or_else(|| "builtin:help".to_string()),
             start_img_url: get_opt("START_IMG_URL").unwrap_or_else(|| {
-                "https://i.ibb.co/VrbBW39/file-00000000fc9c8208a9c65e000748c4d3.png".to_string()
+                "builtin:start".to_string()
             }),
             ping_img_url: get_opt("PING_IMG_URL").unwrap_or_else(|| {
-                "https://i.ibb.co/VrbBW39/file-00000000fc9c8208a9c65e000748c4d3.png".to_string()
+                "builtin:stats".to_string()
             }),
             playlist_img_url: get_opt("PLAYLIST_IMG_URL").unwrap_or_else(|| {
                 "https://i.ibb.co/VrbBW39/file-00000000fc9c8208a9c65e000748c4d3.png".to_string()
@@ -379,7 +381,7 @@ impl AppConfig {
                 "https://i.ibb.co/VrbBW39/file-00000000fc9c8208a9c65e000748c4d3.png".to_string()
             }),
             stats_img_url: get_opt("STATS_IMG_URL").unwrap_or_else(|| {
-                "https://i.ibb.co/VrbBW39/file-00000000fc9c8208a9c65e000748c4d3.png".to_string()
+                "builtin:stats".to_string()
             }),
             telegram_audio_url: get_opt("TELEGRAM_AUDIO_URL").unwrap_or_else(|| {
                 "https://te.legra.ph/file/3d130381bf5945c139023.jpg".to_string()
@@ -465,6 +467,13 @@ mod tests {
         assert_eq!(cfg.duration_limit_min, 90);
         assert_eq!(cfg.duration_limit_secs, 5400);
         assert_eq!(cfg.media_api_url, "https://www.aoinetwork.in");
+        assert_eq!(cfg.start_img_url, "builtin:start");
+        assert_eq!(cfg.help_img_url, "builtin:help");
+        assert_eq!(cfg.stats_img_url, "builtin:stats");
+        assert_eq!(cfg.ping_img_url, "builtin:stats");
+        map.insert("HELP_IMG_URL", "https://example.com/help.png");
+        let custom = AppConfig::from_lookup(|k| map.get(k).map(|v| (*v).to_string())).unwrap();
+        assert_eq!(custom.help_img_url, "https://example.com/help.png");
 
         let dbg = format!("{cfg:?}");
         assert!(!dbg.contains("super_secret_hash"));

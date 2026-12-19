@@ -123,3 +123,35 @@ interaction acceptance is NOT RUN. The earlier user-provided Render logs prove
 native release/image build for the earlier deployed revision only, not these
 new source changes or successful playback. Mongo TLS connectivity remains a
 separate deployment issue; this UI increment does not resolve it.
+
+## Bundled rich-screen artwork
+
+Added three original AI-generated, dark navy/mint/violet PNG banners in
+`assets/ui/`: Start (welcome), Command Center (help), and Bot Insights (stats).
+They are decorative identity artwork, not live status displays. They contain no
+fabricated metrics or healthy/online claims. Artwork is not copied from Fiona.
+
+Start, private/help deep links, help, stats and ping now default to their matching
+bundled banners. They use existing rich captions, styled keyboards and callbacks.
+The three fixed built-in assets are embedded in the binary at build time, sent
+via multipart, then cached by Telegram file ID. Unknown builtin keys return an
+error; config cannot request arbitrary local files. Existing HTTP image overrides
+remain supported. HELP_IMG_URL is a new optional independent help override.
+Existing image failures still use the tools layer's text/keyboard fallback.
+No additional service, remote image host, runtime secret or dependency is needed.
+Docker already copies assets before compiling, so include_bytes paths are present.
+
+This is a main-screen pass, not a claim that every moderation/error message has
+been redesigned. Existing short confirmations and errors remain text for clarity;
+player-generated artwork is unchanged. Settings/help callbacks continue editing
+captions normally; they do not replace media every time a category is selected.
+Telegram client support controls styled-button/custom-emoji appearance.
+
+One static wiring contract failed before implementation; 18 offline checks now
+pass, including PNG signature, Telegram image dimensions/size and default-route
+wiring checks. Native tests cover built-in PNG selection, unknown/path rejection,
+config defaults and HELP_IMG_URL override; these are added but NOT RUN locally.
+Shell syntax/diff checks pass. No Rust compiler or Docker is available locally;
+Telegram upload/file-ID invalidation/text fallback and visual acceptance need a
+live test after Mongo connectivity is restored. Prior Render build success applies
+to the earlier revision, not this increment.
