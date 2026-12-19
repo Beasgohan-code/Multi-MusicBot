@@ -548,7 +548,7 @@ sudo_gbanned : "<code>{0}</code> ကို Global ban လုပ်လိုက�
 sudo_github_http_error : "GitHub API HTTP {0} အမှား"
 sudo_latest_release : "နောက်ဆုံး release: <b>{0}</b> (<code>{1}</code>){2}\n{3}\nလက်ရှိ build: <code>v{4}</code>\n♻️ ပြန်လည်စတင်နေပါသည် — hosting start script က binary အသစ်ကို ယူသွားပါမည်။ (Start script က အလိုအလျောက် update မလုပ်လျှင် ပြန်လည်စတင်ရုံသာ ဖြစ်ပါမည်။)"
 sudo_log_empty : "ℹ️ ယခု log buffer ဗလာဖြစ်နေပါသည် (Bot ပြန်လည်စတင်ပြီးကတည်းက log ကြောင်း မဖမ်းမိသေးပါ)။"
-sudo_logger_note : "\nဖွင့်ထားပါက ရှာဖွေသော query များကို log group သို့ ပို့ပေးပါမည်။"
+sudo_logger_note: "\nဖွင့်ထားလျှင် LOGGER_ID သို့ လုပ်ဆောင်မှုကတ်များ ပို့ပါသည်။ သီးသန့်ရှာဖွေမှုနှင့် URL များ မပို့ပါ။ ဖွင့်သည့်အခါ စမ်းသပ်စာ ပို့ရန် ကြိုးစားပါသည်။"
 sudo_maintenance_mode : "ပြုပြင်ထိန်းသိမ်းမှု mode: <b>{0}</b>"
 sudo_more : "\n… နောက်ထပ် {0} ခု ရှိသေးသည်။"
 sudo_no_authorized_chats : "ခွင့်ပြုထားသော chat မရှိပါ (private-bot mode စာရင်း ဗလာဖြစ်နေသည်)။"

@@ -105,32 +105,32 @@
       "reason": "Visible rebrand, corrected port/build instructions, optional offline preflight and explicit verification limits."
     },
     "strings/langs/ar.yml": {
-      "sha256": "fa53cbf062efbe1162c5407df0ab55f68b8c95ecc99bc5634d503109771f1434",
-      "reason": "Rebrand visible bot identity; preserve source attribution and external provider identity."
+      "sha256": "7ac35532e93268b275f5066ae46e3621847a70596b7c4abd0a733636010a457a",
+      "reason": "Rebrand visible bot identity; preserve source attribution and external provider identity. Wire minimal opt-in Telegram activity delivery or accurate logger instructions; no raw query logging."
     },
     "strings/langs/as.yml": {
-      "sha256": "590e2f15ee37b72f9613d152c201adb2504be9c24b3e09b16246ab03b4e22640",
-      "reason": "Rebrand visible bot identity; preserve source attribution and external provider identity."
+      "sha256": "09fd1a596cb6d2ead0582582de80a7447c5ee22682e2c2de6ac48411ae85bec6",
+      "reason": "Rebrand visible bot identity; preserve source attribution and external provider identity. Wire minimal opt-in Telegram activity delivery or accurate logger instructions; no raw query logging."
     },
     "strings/langs/ckb.yml": {
-      "sha256": "98580450f9c0f7384920802cb9e0a30905054af7c4d4cd8f0cd2b172e18a82bb",
-      "reason": "Rebrand visible bot identity; preserve source attribution and external provider identity."
+      "sha256": "8787bb9590c23287e6edfd24bcfe403b43398f008c04a772376440c33bf664c3",
+      "reason": "Rebrand visible bot identity; preserve source attribution and external provider identity. Wire minimal opt-in Telegram activity delivery or accurate logger instructions; no raw query logging."
     },
     "strings/langs/en.yml": {
-      "sha256": "0f031f040b5b93c121a5a11adc0e95e8c1e44550fa1b56c9da2b48704e79c8b8",
-      "reason": "Rebrand visible bot identity; preserve source attribution and external provider identity."
+      "sha256": "55f28d21f342570e36cafcd81ceb810fc7210256b6162e40562b0886c766c0bd",
+      "reason": "Rebrand visible bot identity; preserve source attribution and external provider identity. Wire minimal opt-in Telegram activity delivery or accurate logger instructions; no raw query logging."
     },
     "strings/langs/hi.yml": {
-      "sha256": "fe2797404483e55f98fddf60f618f0530f246c7a8325da6df7eeef83e73c8194",
-      "reason": "Rebrand visible bot identity; preserve source attribution and external provider identity."
+      "sha256": "bd84114dbdaff03ea949a6205aa5485954248bb69a7d86848e166947a995e32d",
+      "reason": "Rebrand visible bot identity; preserve source attribution and external provider identity. Wire minimal opt-in Telegram activity delivery or accurate logger instructions; no raw query logging."
     },
     "strings/langs/my.yml": {
-      "sha256": "bc16925b58aa6e300415f326c350b4ca9e09813e9000c674243fc84b4d170293",
-      "reason": "Rebrand visible bot identity; preserve source attribution and external provider identity."
+      "sha256": "0f1aec5431310ea4724e452ee8d365732db805d4b1e7f9190149d79bad031fef",
+      "reason": "Rebrand visible bot identity; preserve source attribution and external provider identity. Wire minimal opt-in Telegram activity delivery or accurate logger instructions; no raw query logging."
     },
     "strings/langs/tr.yml": {
-      "sha256": "d56786d216ff1f5459b25fe29241861161099353213dffc7783fdb32052fe806",
-      "reason": "Rebrand visible bot identity; preserve source attribution and external provider identity."
+      "sha256": "cbb621a8d875f2866a224696d7ccc1259a0d0477edaaabd48e1ba446ad0c9d34",
+      "reason": "Rebrand visible bot identity; preserve source attribution and external provider identity. Wire minimal opt-in Telegram activity delivery or accurate logger instructions; no raw query logging."
     },
     ".gitignore": {
       "sha256": "9a49031959d242a0759f3b81a3d8e79c949abbe21bc7b2d46d43696683463a5b",
@@ -159,6 +159,22 @@
     "tests/integration_tests.rs": {
       "sha256": "39c215ea5ad73e41f52d216c6de00c89638b2002d53e7a99c82556815dfb6efc",
       "reason": "Check expected rich card output for explicit premium mode versus Unicode default; retain playback failure assertions."
+    },
+    "src/core/bot/mod.rs": {
+      "sha256": "85f21a3a772231180d0319f2411f5d7c7e15b21973ac087f94f74d9f24358733",
+      "reason": "Wire minimal opt-in Telegram activity delivery or accurate logger instructions; no raw query logging."
+    },
+    "src/plugins/play/mod.rs": {
+      "sha256": "ca55b1831f34c3e71c107235e3284f177e63ff054cfec2ae541959336ad47e4e",
+      "reason": "Wire minimal opt-in Telegram activity delivery or accurate logger instructions; no raw query logging."
+    },
+    "src/plugins/sudo/mod.rs": {
+      "sha256": "afa3001b0446c72de642d1cd6015fdec1f1c6c9cade6376ccae94ab8c55af4d2",
+      "reason": "Wire minimal opt-in Telegram activity delivery or accurate logger instructions; no raw query logging."
+    },
+    "src/utils/mod.rs": {
+      "sha256": "567865ff4de2ce3b4e850fc2a423adab9e9591fa20fe31c38f0104728676294a",
+      "reason": "Wire minimal opt-in Telegram activity delivery or accurate logger instructions; no raw query logging."
     }
   },
   "uiReference": {

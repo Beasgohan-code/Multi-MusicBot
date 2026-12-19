@@ -391,6 +391,7 @@ pub async fn run_bot(state: Arc<AppState>) -> anyhow::Result<()> {
         };
     }
     info!("Bot authenticated as @{username} (id={bot_id})");
+    crate::utils::activity_logger::emit(&state, crate::utils::activity_logger::ActivityEvent::Authenticated).await;
 
     if state.config.set_cmds {
         use teloxide::types::BotCommand;

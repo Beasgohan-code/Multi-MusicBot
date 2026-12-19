@@ -1,3 +1,4 @@
+pub mod activity_logger;
 pub mod i18n;
 pub mod inline;
 pub mod logbuf;

@@ -711,6 +711,9 @@ pub async fn handle_sudo_command(
                     state
                         .db
                         .set_setting(0, cmd, if next { "true" } else { "false" });
+                    if cmd == "logger" && next {
+                        crate::utils::activity_logger::emit(state, crate::utils::activity_logger::ActivityEvent::Enabled).await;
+                    }
                     if cmd == "autoend" {
                         // Immediate effect is process me; persisted setting
                         // restart par autoend_fn wiring se lagti hai.

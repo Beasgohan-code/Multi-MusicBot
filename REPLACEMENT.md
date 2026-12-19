@@ -207,3 +207,42 @@ are added but NOT RUN locally (Cargo unavailable); live Telegram delivery and
 Premium eligibility rejection handling remain unverified. Set the flag false
 and restart if custom emoji sending is not supported. This does not rewrite
 arbitrary externally supplied raw tg-emoji HTML outside the central helper.
+
+## LOGGER_ID delivery fix (Fiona comparison)
+
+Root cause: the inherited Rust code loaded LOGGER_ID and persisted /logger state,
+but no sender referenced logger_id outside config. Thus setting an ID, or even
+turning on /logger, could not produce an activity message. Fiona's play_logs has
+an actual sender gated by its logger switch; its /logger toggle alone is not the
+sender. Reviewed Fiona utils/logger.py and plugins/sudo/logger.py at the recorded
+UI reference revision. No code was copied for this sender.
+
+Added minimal rich activity cards for bot authentication, explicit logger-enable
+test delivery, and the three successful queue-enqueue paths. Cards deliberately
+say queue acceptance, never successful playback. Logging stays OFF by default:
+owner/sudo uses `/logger enable` (or `/logger on`), `/logger` to view status, and
+`/logger disable`. Enabling again attempts another test; it is not a claim that
+the destination received it. Existing permissions and Mongo setting storage remain.
+Translated logger notes now describe minimal events, not forwarding private queries.
+
+Set the numeric LOGGER_ID, add the bot to that group/channel, and grant send-message
+permission (channel administrator/post-message permission for channels). Restart
+for env changes. Enable logging as owner/sudo after startup. Missing destination,
+disabled logging and queue events originating in the log chat are suppressed.
+Each send is bounded to 3 seconds, no retry; a timeout leaves delivery unknown.
+Failure emits a fixed console warning, not raw response/URI/token text. Best-effort
+logging can add up to 3 seconds to an enqueue response, does not roll back a queue,
+and is not a durable audit/outbox. No raw queries, requester identities, track/media
+URLs or secrets are forwarded; only fixed event text and numeric chat/position.
+
+If Mongo connection fails during startup, the bot cannot authenticate/run its
+commands and no Telegram startup log is expected; inspect Render console logs.
+No automatic forwarding of console diagnostics, errors or all moderation events
+is added. Startup messages only occur when logging is already enabled.
+
+Two static logger contracts observed RED then PASS; all 23 offline checks pass.
+Native tests added for destination/disabled/self-event suppression and fixed card
+format, NOT RUN locally. Telegram permissions, successful delivery/failure/network
+handling and Mongo persistence NOT RUN live. Earlier Unicode-default fallback is
+unchanged; PREMIUM_EMOJIS=false/unset uses normal emojis for centralized UI. This
+new sender uses ordinary Unicode irrespective of premium mode.
