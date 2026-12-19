@@ -71,3 +71,27 @@ docker run --env-file .env -p 8080:8080 aoitgmusicbot-rust
 - `src/plugins/` — `play`, `admins`, `manage` (full group management), `sudo` (owner/sudo tools), and `tools`.
 - `src/utils/` — All 150 Musiciconis premium emoji IDs, 7-language YAML i18n (`strings/`), pure-Rust thumbnail compositor (`assets/`), system stats, and permissions.
 - `src/web/` — Axum `/`, `/health`, and `/metrics` server.
+
+
+## Status cards and optional health probe
+
+Activity logging uses mobile-friendly heading/key-value cards. The startup card
+reports Telegram connection and runtime, with playback marked **Not checked**
+rather than presenting authentication as proof of audio playback. These are
+standard Telegram HTML fallback layouts, not native Richgram widget tables.
+
+The Rust service already runs its HTTP server on `0.0.0.0:$PORT` with `/health`.
+Do not start another Flask/Python server on that port. From a machine with Python:
+
+```bash
+# Local running Rust service (defaults to port 8080, or respects PORT)
+python3 keep_alive.py
+# Public deployment, if you own/operate this endpoint:
+HEALTH_URL=https://multi-musicbot.onrender.com/health python3 keep_alive.py
+```
+
+The optional standard-library script checks once and exits 0 for a recognized
+Rust process response, 1 otherwise. It does not verify playback or prevent free
+hosting suspension. It is not installed/run in the Rust Docker image. Use a
+permitted external scheduler/monitor if periodic checks are wanted; respect the
+hosting provider's policies. No tokens or database credentials are needed.

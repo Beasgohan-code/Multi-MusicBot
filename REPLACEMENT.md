@@ -329,3 +329,36 @@ literal text, idempotence and localized Start lookup across seven languages.
 They are NOT RUN locally because Cargo is absent; current-revision Rust build,
 actual Telegram custom-emoji rejection and rendered output remain open gates.
 No network speed, full feature parity or production-readiness claim is made.
+
+## Structured activity cards and optional keep_alive.py
+
+Replaced the plain authentication paragraph with a shared escaped heading +
+key/value card: Telegram | Connected, Runtime | Rust, Playback | Not checked.
+Activity-enabled and queue-accepted cards use the same layout. This is an
+independent Rust fallback renderer using bold and blockquotes, NOT native h1/table
+widget support or integration of the Python Richgram/Nextgram SDK. The startup
+signal is still emitted after get_me only; it is not a promise of assistant/voice
+readiness. Fixed event labels currently use English, as the earlier logger did.
+
+Rechecked Nextgram's public README; it shows rich_heading/rich_kv_table helpers,
+but notes compatible-client requirements and unverified live HTTP rich edits.
+Official Telegram formatting page fetch returned HTTP403, so no new Bot API
+support claim was inferred. Existing supported payload paths are preserved.
+
+Added optional standalone keep_alive.py to probe the existing Rust /health endpoint
+once using Python stdlib. It is NOT a second web server, self-ping loop, production
+Python dependency or anti-sleep guarantee. HEALTH_URL selects an operator-provided
+HTTP(S) endpoint; absent it, loopback:$PORT (8080 default) is checked. URL-embedded
+credentials/query/fragment and redirects are rejected. Probe has a 5-second socket
+timeout, bounded 64KiB response and requires HTTP200 with ok=true/runtime=rust.
+It prints fixed messages and does not echo URLs, credentials or server bodies.
+DNS/OS timeouts can exceed socket timeout, so this is not a strict wall-clock SLA.
+Process health is not dependency or playback health; the schema test is not an
+authenticity/security guarantee for an untrusted remote endpoint.
+
+Two heading-card wiring cases observed RED then PASS. 37 offline tests pass,
+including five actual loopback HTTP/CLI probe cases (success, failure status,
+invalid/oversized JSON, wrong schema, redirects and invalid/credential URLs).
+Native escape/layout assertions added and logger expectations updated, but Rust
+build/tests and Telegram visual delivery are NOT RUN locally (Cargo absent).
+Shell syntax/diff checks pass. No Render production settings were changed.

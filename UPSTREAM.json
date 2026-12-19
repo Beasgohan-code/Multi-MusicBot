@@ -101,8 +101,8 @@
       "reason": "Rebrand visible bot identity; preserve source attribution and external provider identity."
     },
     "README.md": {
-      "sha256": "94dce7bb9da6f3ad34c24b9a4b4426beb16e7a9908df3ba72a415883e0108a34",
-      "reason": "Visible rebrand, corrected port/build instructions, optional offline preflight and explicit verification limits."
+      "sha256": "ef6557a112ef9f2f3e9a9658d9f6324d60b143adbc324fe1363b2062992cd053",
+      "reason": "Visible rebrand, corrected port/build instructions, optional offline preflight and explicit verification limits. Document optional process health probe / register shared structured UI card formatter."
     },
     "strings/langs/ar.yml": {
       "sha256": "0df3b7fd9951d5dd2a23539927d62ec40661f1e5a78aa12892b73e31def6c261",
@@ -173,8 +173,8 @@
       "reason": "Wire minimal opt-in Telegram activity delivery or accurate logger instructions; no raw query logging."
     },
     "src/utils/mod.rs": {
-      "sha256": "567865ff4de2ce3b4e850fc2a423adab9e9591fa20fe31c38f0104728676294a",
-      "reason": "Wire minimal opt-in Telegram activity delivery or accurate logger instructions; no raw query logging."
+      "sha256": "883ee4079f660747d1b47bd58d0039392f19f80cddac12e355f14df5081bf947",
+      "reason": "Wire minimal opt-in Telegram activity delivery or accurate logger instructions; no raw query logging. Document optional process health probe / register shared structured UI card formatter."
     },
     "src/utils/inline.rs": {
       "sha256": "34d4cc839a62011e31e393dbb72b8f39570e00ae5851c435cb78da9d2fd33b90",

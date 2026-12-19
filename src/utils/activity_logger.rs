@@ -1,5 +1,6 @@
 //! Minimal owner-enabled Telegram activity cards, never raw console logs/queries.
 use crate::core::AppState;
+use crate::utils::ui_cards::status_card;
 use std::time::Duration;
 
 #[derive(Clone, Copy)]
@@ -11,11 +12,22 @@ pub enum ActivityEvent {
 
 fn event_card(event: ActivityEvent) -> String {
     match event {
-        ActivityEvent::Authenticated => "🤖 <b>Bot authenticated</b>\nTelegram bot identity verified. Playback readiness is not verified.".to_string(),
-        ActivityEvent::Enabled => "✅ <b>Activity logging enabled</b>\nTest delivery to this chat. Queue acceptance is not playback success.".to_string(),
-        ActivityEvent::QueueAccepted { chat_id, position } => format!(
-            "🎵 <b>Queue request accepted</b>\nChat: <code>{chat_id}</code>\nQueue position (zero-based): <code>{position}</code>\nThis is not confirmation of playback."
-        ),
+        ActivityEvent::Authenticated => status_card("🤖 Multi MusicBot · Startup", &[
+            ("Telegram", "Connected"),
+            ("Runtime", "Rust"),
+            ("Playback", "Not checked"),
+        ]),
+        ActivityEvent::Enabled => status_card("✅ Activity Center", &[
+            ("Logging", "Enabled"),
+            ("Delivery", "Test delivery"),
+            ("Privacy", "No queries or media URLs"),
+        ]),
+        ActivityEvent::QueueAccepted { chat_id, position } => status_card("🎵 Queue Activity", &[
+            ("Chat", &chat_id.to_string()),
+            ("Queue index", &position.to_string()),
+            ("Request", "Accepted"),
+            ("Playback", "Not checked · queue acceptance is not confirmation of playback"),
+        ]),
     }
 }
 
@@ -60,10 +72,10 @@ mod tests {
     fn fixed_cards_do_not_claim_playback_or_expose_queries() {
         let card = event_card(ActivityEvent::QueueAccepted { chat_id: -100123, position: 2 });
         assert!(card.contains("-100123"));
-        assert!(card.contains("<code>2</code>"));
+        assert!(card.contains("<b>Queue index</b>  2"));
         assert!(card.contains("not confirmation of playback"));
         assert!(!card.contains("href="));
-        assert!(event_card(ActivityEvent::Authenticated).contains("not verified"));
+        assert!(event_card(ActivityEvent::Authenticated).contains("Not checked"));
         assert!(event_card(ActivityEvent::Enabled).contains("Test delivery"));
     }
 }

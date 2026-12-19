@@ -8,3 +8,4 @@ pub mod rich_msg;
 pub mod rich_panels;
 pub mod sysinfo;
 pub mod thumbnails;
+pub mod ui_cards;
