@@ -393,3 +393,23 @@ replaced to follow the requested behavior change, not to hide a failure. All 38
 offline tests pass; native translation assertions updated for 12 placeholders.
 Shell syntax and diff checks pass. Rust build/tests, pending-update deletion,
 Telegram backlog behavior and live classic image delivery are NOT RUN locally.
+
+## Native PR validation and locked builds
+
+The PR previously ran offline Python contracts only; the inherited native release
+workflow ran on main/manual dispatch, leaving branch Rust changes uncompiled.
+Added a native-rust job to push/PR checks: install the existing native build stack,
+run cargo test --locked --features voice-native in normal-emoji and explicit
+premium modes, then cargo build --locked --release --features voice-native.
+No ignored/live-credential tests, stubbed native dependencies, secrets, automatic
+release or deployment. Failures are not ignored; job has a 35-minute cap and uses
+read-only repository permission. Runner package/network availability remains an
+external dependency. Existing release and Docker builds now also enforce Cargo.lock.
+No crate upgrade or feature disabling was used to make tests pass.
+
+Two native-CI contract cases observed RED then PASS. 40 local Python checks pass;
+startup helper syntax and diff checks pass. Local Cargo/Docker are unavailable.
+Remote native job outcome must be inspected separately; configuring a job is not
+proof of successful native compilation/testing, and even successful tests are
+not a live Telegram/playback/Mongo integration acceptance. These steps do not
+make required branch protection settings automatically.

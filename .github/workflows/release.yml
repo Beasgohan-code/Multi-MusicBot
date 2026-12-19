@@ -27,10 +27,10 @@ jobs:
         uses: Swatinem/rust-cache@v2
 
       - name: Test (voice-native)
-        run: cargo test --features voice-native
+        run: cargo test --features voice-native --locked
 
       - name: Build release binary with native MTProto & TgCalls WebRTC
-        run: cargo build --release --features voice-native
+        run: cargo build --release --features voice-native --locked
 
       - name: Rename binary artifact + checksum
         run: |

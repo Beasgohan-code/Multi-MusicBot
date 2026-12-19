@@ -11,7 +11,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends pkg-config libs
     && rm -rf /var/lib/apt/lists/*
 # voice-native is a default feature; keep the flag explicit so this can
 # never silently regress to a no-voice binary again.
-RUN cargo build --release --features voice-native
+RUN cargo build --release --features voice-native --locked
 
 FROM debian:bookworm-slim AS runtime
 

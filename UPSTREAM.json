@@ -183,6 +183,14 @@
     "src/utils/i18n.rs": {
       "sha256": "1a7f3c15ed5e15c83904bf7a953300e564dc750d16d4a5d32ac18aca0fd0e55a",
       "reason": "Normalize hard-coded custom emoji HTML according to operator mode at translation lookup, preserving text and language fallback."
+    },
+    "Dockerfile": {
+      "sha256": "f48d4f633fcce2f44a1a5733fb56253e847c4c6e8441cb1dc5b1d82f49c5661e",
+      "reason": "Use committed Cargo.lock for native release build; preserve full native voice features and runtime."
+    },
+    ".github/workflows/release.yml": {
+      "sha256": "93c7fc9f646abfde419f9d3a1b6adea3b5f3fff3d3b196c2cbeff6618b39338b",
+      "reason": "Require locked dependencies for existing native release tests/build; release scope unchanged."
     }
   },
   "uiReference": {
