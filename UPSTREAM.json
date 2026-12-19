@@ -101,8 +101,8 @@
       "reason": "Rebrand visible bot identity; preserve source attribution and external provider identity."
     },
     "README.md": {
-      "sha256": "4630ef08e98ae51ac75d20f508e06cae589c9d64ffd33a7141279ceebe28e8ef",
-      "reason": "Rebrand visible bot identity; preserve source attribution and external provider identity."
+      "sha256": "94dce7bb9da6f3ad34c24b9a4b4426beb16e7a9908df3ba72a415883e0108a34",
+      "reason": "Visible rebrand, corrected port/build instructions, optional offline preflight and explicit verification limits."
     },
     "strings/langs/ar.yml": {
       "sha256": "fa53cbf062efbe1162c5407df0ab55f68b8c95ecc99bc5634d503109771f1434",
@@ -131,6 +131,10 @@
     "strings/langs/tr.yml": {
       "sha256": "d56786d216ff1f5459b25fe29241861161099353213dffc7783fdb32052fe806",
       "reason": "Rebrand visible bot identity; preserve source attribution and external provider identity."
+    },
+    ".gitignore": {
+      "sha256": "9a49031959d242a0759f3b81a3d8e79c949abbe21bc7b2d46d43696683463a5b",
+      "reason": "Exclude generated Python bytecode from optional offline operator tests."
     }
   }
 }

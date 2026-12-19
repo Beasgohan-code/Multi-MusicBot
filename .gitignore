@@ -9,3 +9,7 @@ cache/
 .aoi-binary-stamp
 /aoitgmusicbot
 /aoitgmusicbot.tmp
+
+# Optional offline operator tools
+__pycache__/
+*.py[cod]

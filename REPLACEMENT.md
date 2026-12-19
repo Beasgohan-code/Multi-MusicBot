@@ -82,3 +82,11 @@ Aoi API/hosting domains and provider error labels, Cargo binary/module names,
 configuration/session identifiers and source attribution remain unchanged to
 avoid misleading users or breaking compatibility. This is not a license/credit
 erasure or a runtime feature improvement. Cargo/Docker/live tests remain NOT RUN.
+
+## Offline preflight upgrade
+
+Run `python3 scripts/doctor.py` against privately configured runtime environment
+variables before deploying. It never loads .env or contacts external services.
+Its stricter syntax/operator recommendations do not change Rust loader behavior.
+See COMPARISON.md for Python/Rust source findings, exclusions and acceptance
+limits. The offline suite now has 13 passing cases; native/live gates remain open.

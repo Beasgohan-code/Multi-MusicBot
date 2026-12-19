@@ -2,24 +2,41 @@
 
 Rust Telegram music bot based on the upstream project recorded in [UPSTREAM.json](UPSTREAM.json) — Telegram Voice Chat Music, Video Streaming & Group Management Bot. Zero Python runtime required in production.
 
+## Local upgrades and verification
+
+See [source comparison and upgrade limits](COMPARISON.md),
+[Render setup](REPLACEMENT.md), and [upstream provenance](UPSTREAM.json).
+This is a source-based personal test deployment, not certified live playback.
+An offline preflight aggregates setup problems without printing secret values:
+
+```bash
+# Set runtime environment variables privately first. Does not read .env itself.
+python3 scripts/doctor.py
+python3 -m unittest discover -s scripts -p 'test_*.py' -v
+```
+
+Python is optional operator tooling only, not required in the Rust container.
+A successful preflight is **not** a Mongo/Telegram/native-voice readiness check.
+
 ## Quick Start
 
 ```bash
 cp .env.example .env
-# Fill in API_ID, API_HASH, BOT_TOKEN, MONGO_DB_URI, STRING_SESSIONS, MEDIA_API_URL, MEDIA_API_KEY
+# Fill in required values privately, including OWNER_ID and LOGGER_ID.
+# See .env.example and REPLACEMENT.md; never commit the resulting .env.
 
 # Run offline test suite
-cargo test
+cargo test --locked
 
 # Build & run (voice chat is a default feature)
-cargo build --release --features voice-native
+cargo build --locked --release --features voice-native
 ./target/release/aoitgmusicbot
 ```
 
 ### Enable Native MTProto Userbot & Telegram Voice Chat (`tgcalls` / `ferogram`)
 
 ```bash
-cargo build --release --features mtproto,voice-native
+cargo build --locked --release --features mtproto,voice-native
 ```
 
 ### Run Live Integration Tests (Requires `.env` Credentials)
@@ -32,12 +49,14 @@ cargo test -- --ignored
 
 ```bash
 docker build -t aoitgmusicbot-rust .
-docker run --env-file .env -p 8000:8000 aoitgmusicbot-rust
+docker run --env-file .env -p 8080:8080 aoitgmusicbot-rust
 ```
 
-- `Dockerfile`: Multi-stage `rust:1-slim` builder -> minimal `debian:bookworm-slim` + `ffmpeg` runtime (zero Python).
-- `Procfile` & `heroku.yml`: Ready for container deployment.
-- Health endpoint: `GET /health` & `GET /metrics` (Axum HTTP server).
+- `Dockerfile`: Multi-stage `rust:1-bookworm` builder -> minimal `debian:bookworm-slim` + `ffmpeg` runtime (zero Python).
+- `Procfile` & `heroku.yml`: inherited upstream deployment files, not verified here.
+- `GET /health`: process summary, not dependency/playback readiness.
+- `GET /metrics`: disabled unless METRICS_TOKEN is set; requires x-metrics-token header.
+- Docker uses port 8080 unless PORT is overridden; match the published container port.
 
 ## Architecture Overview
 
