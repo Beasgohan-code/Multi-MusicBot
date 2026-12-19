@@ -93,8 +93,8 @@
       "reason": "Multi MusicBot visible identity; Fiona-inspired transport/discovery ordering, bounded escaped caption metadata and web-only title links; original callbacks retained."
     },
     "src/utils/thumbnails.rs": {
-      "sha256": "855b79c5f66c06ccbf199c7ac1a1d58f37a8f56e2573c843b9026dab009ae0b1",
-      "reason": "Rebrand visible bot identity; preserve source attribution and external provider identity."
+      "sha256": "44590c08df911565a524deb358db76b3a009d8177cbeff36f9c1ee98822096a5",
+      "reason": "Adapt actual Fiona procedural player renderer: large cover sleeve, vinyl, blurred artwork atmosphere, right metadata, waveform. Not the obsolete shared base PNG. Multi MusicBot branding; existing Rust image stack."
     },
     "src/main.rs": {
       "sha256": "b225831ba307c59eb166036d2cde4cdb755712fbadcedcaae0e2e48ad8f0a55d",
@@ -158,9 +158,12 @@
     "commit": "3a56002f9ed74d209c5ea2e1a4008b29c848a410",
     "paths": [
       "music/AoiMusic/utils/rich_panels.py",
-      "tests/test_music_player_card.py"
+      "tests/test_music_player_card.py",
+      "music/AoiMusic/utils/thumbnails.py",
+      "music/assets/now_playing_base.png",
+      "licenses/AoiMusic-MIT.txt"
     ],
-    "usage": "Reviewed player action hierarchy; independently adapted existing Rust panel. No Python runtime, assets or unrelated waifu code imported."
+    "usage": "Fetched actual Fiona renderer and base PNG. Base PNG SHA256 is identical to existing Rust asset, but Fiona active renderer no longer uses it. Ported sleeve/vinyl layout to existing Rust renderer without Python dependency; retained MIT attribution in licenses/Fiona-AoiMusic-MIT.txt. Rust port is not pixel-identical."
   },
   "generatedArtwork": {
     "assets/ui/help.png": {

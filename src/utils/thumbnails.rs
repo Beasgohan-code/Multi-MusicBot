@@ -1,11 +1,7 @@
-//! Now Playing thumbnail card generator — 1:1 port of `AoiMusic/utils/thumbnails.py`.
+//! Now Playing poster adapted from Beasgohan-code/Fiona sleeve-and-vinyl renderer.
 //!
-//! Composites `assets/now_playing_base.png` (1280×720) with:
-//! - Left rounded song artwork (182×182, r=18, at (44, 230), lilac 2px outline)
-//! - Right circular bot avatar (350×350, at (824, 122), neon lilac 3px outline; falls back to song artwork)
-//! - Exact dark glass plates covering template placeholder text while preserving icons & divider
-//! - TrueType `assets/font.ttf` (bold) & `assets/font2.ttf` (regular) via `ab_glyph`
-//! - Elapsed & total duration timestamps on the progress bar
+//! Uses large album artwork, a vinyl disc, cover-derived atmosphere and bounded
+//! metadata. Fiona reference and local differences are recorded in UPSTREAM.json.
 
 use ab_glyph::{Font, FontRef, Glyph, PxScale, ScaleFont};
 use anyhow::Result;
@@ -15,7 +11,6 @@ use once_cell::sync::Lazy;
 use regex::Regex;
 use std::path::{Path, PathBuf};
 
-const BASE_TEMPLATE_PATH: &str = "assets/now_playing_base.png";
 const FONT_BOLD_PATH: &str = "assets/font.ttf";
 const FONT_REG_PATH: &str = "assets/font2.ttf";
 pub const BOT_AVATAR_CACHE_PATH: &str = "cache/bot_avatar.jpg";
@@ -286,7 +281,7 @@ fn draw_text(
     caret_x - x
 }
 
-/// Synchronous pixel-identical renderer matching `AoiMusic/utils/thumbnails.py:_render_pillow_card`.
+/// Fiona-style cover-sleeve renderer, implemented with the existing Rust image stack.
 #[allow(clippy::too_many_arguments)]
 pub fn render_now_playing_card(
     title: &str,
@@ -298,113 +293,90 @@ pub fn render_now_playing_card(
     bot_avatar: Option<&DynamicImage>,
     output_path: &Path,
 ) -> Result<PathBuf> {
-    // 1. Load 1280x720 base neon glass template
-    let mut canvas: RgbaImage = if Path::new(BASE_TEMPLATE_PATH).exists() {
-        let base = image::open(BASE_TEMPLATE_PATH)?;
-        base.resize_exact(1280, 720, FilterType::Lanczos3).to_rgba8()
-    } else {
-        ImageBuffer::from_pixel(1280, 720, Rgba([12, 5, 36, 255]))
-    };
-
-    // 2. Left rounded box (Song Thumb) — pos (44, 230), size 182x182, r=18
-    if let Some(img) = song_thumb {
-        let fitted = cover_fit(img, 182, 182);
-        paste_rounded_image_with_outline(
-            &mut canvas,
-            &fitted,
-            44,
-            230,
-            18.0,
-            Rgba([236, 210, 255, 235]),
-            2.0,
-        );
+    // Adapted from Fiona's _render_pillow_card at 3a56002f: sleeve + vinyl,
+    // cover-derived atmosphere, right-side metadata and decorative waveform.
+    // This replaces the old template compositor; the bundled PNG is not Fiona's
+    // active player design (Fiona renders its new layout procedurally).
+    let mut seed: u64 = 0xcbf29ce484222325;
+    for byte in title.bytes().chain(artist.bytes()).chain(requester.bytes()) {
+        seed = (seed ^ u64::from(byte)).wrapping_mul(0x100000001b3);
     }
-
-    // 3. Right neon circle (Bot Avatar, fallback to Song Thumb) — pos (824, 122), size 350x350
-    if let Some(circle_img) = bot_avatar.or(song_thumb) {
-        let fitted = cover_fit(circle_img, 350, 350);
-        paste_circle_image_with_outline(
-            &mut canvas,
-            &fitted,
-            824,
-            122,
-            Rgba([244, 224, 255, 220]),
-            3.0,
-        );
+    let accent = Rgba([100 + (seed % 130) as u8, 100 + ((seed >> 8) % 130) as u8,
+                       100 + ((seed >> 16) % 130) as u8, 255]);
+    let mut fallback = ImageBuffer::from_pixel(520, 520, Rgba([24, 20, 42, 255]));
+    for (x, y, pixel) in fallback.enumerate_pixels_mut() {
+        let band = ((x / 65 + y / 65 + (seed % 8) as u32) % 8) as u8;
+        *pixel = Rgba([accent[0] / 4 + band * 3, accent[1] / 4 + band * 2,
+                       accent[2] / 4 + band * 3, 255]);
     }
+    let fallback = DynamicImage::ImageRgba8(fallback);
+    let source = song_thumb.unwrap_or(&fallback);
+    let mut canvas = image::imageops::blur(&cover_fit(source, 1280, 720), 32.0);
+    for pixel in canvas.pixels_mut() {
+        for channel in 0..3 { pixel[channel] = (f32::from(pixel[channel]) * 0.14 + 6.0) as u8; }
+        pixel[3] = 255;
+    }
+    // Vinyl behind the sleeve, matching Fiona's placement.
+    for y in 169u32..525 {
+        for x in 248u32..604 {
+            let distance = ((x as f32 - 426.0).powi(2) + (y as f32 - 347.0).powi(2)).sqrt();
+            if distance <= 178.0 {
+                let groove = if (distance as u32) % 12 < 2 { 28 } else { 9 };
+                canvas.put_pixel(x, y, if distance < 8.0 { Rgba([12, 14, 22, 255]) }
+                    else if distance < 37.0 { accent } else { Rgba([groove, groove, groove + 5, 255]) });
+            }
+        }
+    }
+    let cover = cover_fit(source, 390, 390);
+    paste_rounded_image_with_outline(&mut canvas, &cover, 92, 177, 24.0, accent, 2.0);
 
-    // 4. Clean dark glass plates hiding template placeholder text while preserving icons & divider
-    fill_rounded_rect(&mut canvas, 318, 236, 710, 328, 8.0, Rgba([9, 3, 31, 255]));
-    fill_rounded_rect(&mut canvas, 318, 342, 710, 414, 8.0, Rgba([11, 4, 37, 255]));
-
-    // 5. Load fonts (`assets/font.ttf` bold, `assets/font2.ttf` regular)
     let bold_bytes = std::fs::read(FONT_BOLD_PATH)?;
     let reg_bytes = std::fs::read(FONT_REG_PATH).unwrap_or_else(|_| bold_bytes.clone());
     let font_bold = FontRef::try_from_slice(&bold_bytes)?;
     let font_reg = FontRef::try_from_slice(&reg_bytes)?;
-
-    let clean_title = {
-        let t = normalize_fancy_telegram_name(title, 21);
-        if t.is_empty() { "Untitled".to_string() } else { t }
+    let white = Rgba([246, 246, 251, 255]);
+    let muted = Rgba([172, 178, 194, 255]);
+    draw_text(&mut canvas, &font_bold, 20.0, 92.0, 60.0, "MULTI MUSICBOT / NOW PLAYING", white);
+    draw_text(&mut canvas, &font_bold, 16.0, 650.0, 163.0, "NOW IN THE ROOM", accent);
+    // Fit two Unicode-safe title lines to the same 560px metadata column.
+    let mut rest = title.chars().peekable();
+    for row in 0..2 {
+        let mut line = String::new();
+        while let Some(&ch) = rest.peek() {
+            let candidate = format!("{line}{ch}");
+            if measure_text_width(&font_bold, 36.0, &candidate) > 525.0 { break; }
+            line.push(ch); rest.next();
+        }
+        if row == 1 && rest.peek().is_some() { line.push('…'); }
+        draw_text(&mut canvas, &font_bold, 36.0, 650.0, 205.0 + row as f32 * 48.0, &line, white);
+    }
+    let fit = |value: &str, size: f32, max_width: f32| -> String {
+        let mut result = String::new();
+        for ch in value.chars() {
+            let candidate = format!("{result}{ch}");
+            if measure_text_width(&font_reg, size, &format!("{candidate}…")) > max_width {
+                result.push('…'); break;
+            }
+            result.push(ch);
+        }
+        result
     };
-    let clean_artist = {
-        let a = normalize_fancy_telegram_name(artist, 28);
-        if a.is_empty() { "Multi MusicBot".to_string() } else { a }
-    };
-    let clean_req = {
-        let r = normalize_fancy_telegram_name(requester, 16);
-        if r.is_empty() { "User".to_string() } else { r }
-    };
-    let dur_text = if duration.trim().is_empty() { "00:00" } else { duration.trim() };
-    let el_text = if elapsed.trim().is_empty() { "00:00" } else { elapsed.trim() };
-
-    // 6. Draw text fields matching exact Python coordinates & colors
-    draw_text(&mut canvas, &font_bold, 33.0, 326.0, 242.0, &clean_title, Rgba([255, 255, 255, 255]));
-    draw_text(&mut canvas, &font_reg, 22.0, 326.0, 292.0, &clean_artist, Rgba([230, 217, 255, 255]));
-    draw_text(
-        &mut canvas,
-        &font_reg,
-        22.0,
-        326.0,
-        348.0,
-        &format!("Duration : {dur_text}"),
-        Rgba([243, 236, 255, 255]),
-    );
-    let prefix = "Requested by : ";
-    let prefix_w = draw_text(
-        &mut canvas,
-        &font_reg,
-        22.0,
-        326.0,
-        383.0,
-        prefix,
-        Rgba([243, 236, 255, 255]),
-    );
-    draw_text(
-        &mut canvas,
-        &font_bold,
-        22.0,
-        326.0 + prefix_w,
-        383.0,
-        &clean_req,
-        Rgba([217, 70, 239, 255]),
-    );
-
-    // 7. Progress bar timestamps
-    fill_rounded_rect(&mut canvas, 34, 468, 126, 502, 0.0, Rgba([6, 2, 26, 255]));
-    draw_text(&mut canvas, &font_bold, 23.0, 34.0, 470.0, el_text, Rgba([255, 255, 255, 255]));
-
-    fill_rounded_rect(&mut canvas, 630, 468, 728, 502, 0.0, Rgba([6, 2, 26, 255]));
-    let dur_w = measure_text_width(&font_bold, 23.0, dur_text);
-    draw_text(
-        &mut canvas,
-        &font_bold,
-        23.0,
-        (726.0 - dur_w).max(630.0),
-        470.0,
-        dur_text,
-        Rgba([255, 255, 255, 255]),
-    );
+    draw_text(&mut canvas, &font_reg, 23.0, 652.0, 315.0, &fit(artist, 23.0, 540.0), muted);
+    fill_rounded_rect(&mut canvas, 650, 365, 952, 413, 17.0, Rgba([12, 15, 25, 255]));
+    // Do not copy Fiona's hard-coded AUDIO chip: this renderer also serves video.
+    draw_text(&mut canvas, &font_reg, 18.0, 667.0, 377.0, &fit(duration, 18.0, 265.0), white);
+    draw_text(&mut canvas, &font_bold, 13.0, 652.0, 440.0, "REQUESTED BY", muted);
+    draw_text(&mut canvas, &font_reg, 20.0, 652.0, 465.0, &fit(requester, 20.0, 540.0), white);
+    // Track-stable decorative waveform, not a playback measurement.
+    for index in 0..46u32 {
+        let level = 12 + ((seed.rotate_left(index % 64) & 255) % 45) as u32;
+        let x = 652 + index as i32 * 12;
+        fill_rounded_rect(&mut canvas, x, 555 - level as i32 / 2, x + 7, 555 + level as i32 / 2, 3.0, accent);
+    }
+    let footer = fit(&format!("MULTI MUSICBOT  /  {elapsed} / {duration}"), 12.0, 540.0);
+    draw_text(&mut canvas, &font_reg, 12.0, 652.0, 616.0, &footer, muted);
+    // Fiona's new sleeve layout does not use a bot-avatar circle.
+    let _ = bot_avatar;
 
     if let Some(parent) = output_path.parent() {
         std::fs::create_dir_all(parent)?;
@@ -569,6 +541,20 @@ pub fn generate_now_playing_thumbnail(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn fiona_fallback_poster_is_deterministic_and_track_specific() {
+        let dir = tempfile::tempdir().unwrap();
+        let a = dir.path().join("a.png");
+        let b = dir.path().join("b.png");
+        let c = dir.path().join("c.png");
+        render_now_playing_card("Track", "Artist", "LIVE", "Listener", "00:00", None, None, &a).unwrap();
+        render_now_playing_card("Track", "Artist", "LIVE", "Listener", "00:00", None, None, &b).unwrap();
+        render_now_playing_card("Other", "Artist", "LIVE", "Listener", "00:00", None, None, &c).unwrap();
+        assert_eq!(image::open(&a).unwrap().dimensions(), (1280, 720));
+        assert_eq!(std::fs::read(&a).unwrap(), std::fs::read(&b).unwrap());
+        assert_ne!(std::fs::read(&a).unwrap(), std::fs::read(&c).unwrap());
+    }
 
     #[test]
     fn normalizes_fancy_telegram_names() {

@@ -155,3 +155,31 @@ Shell syntax/diff checks pass. No Rust compiler or Docker is available locally;
 Telegram upload/file-ID invalidation/text fallback and visual acceptance need a
 live test after Mongo connectivity is restored. Prior Render build success applies
 to the earlier revision, not this increment.
+
+## Correction: actual Fiona player image renderer
+
+The earlier UI change only reordered buttons; it did not deliver Fiona's player
+image. After the user's correction, fetched Fiona's actual thumbnails.py and
+now_playing_base.png at 3a56002f9ed74d209c5ea2e1a4008b29c848a410. The fetched
+PNG SHA256 equals the already bundled PNG (62d5b953b84580fbdf84cb4ded61952eba8e3768c2b2186022db9ecf32d0f1c8).
+Crucially, Fiona's active player no longer draws that PNG: it procedurally renders
+a sleeve-and-vinyl poster. Replacing the identical PNG would change nothing.
+
+The active Rust renderer now adapts that actual layout: 390px album cover on the
+left, vinyl behind it, dark blurred artwork background, right-side two-line title,
+artist, duration chip, requester and decorative waveform. This supersedes earlier
+notes that thumbnail rendering was unchanged. Existing player upload and text
+fallback paths remain. No new AI-generated player banner was substituted.
+
+Differences are explicit: Multi MusicBot branding; Rust image/font primitives
+rather than Pillow; deterministic FNV-based geometric fallback rather than Fiona's
+SHA/HSV fallback; no hard-coded AUDIO label on video; no bot-avatar circle (Fiona's
+new player omits it). Not a pixel-identical port. Preserved fetched MIT notice in
+licenses/Fiona-AoiMusic-MIT.txt. Existing PNG retained for upstream provenance.
+
+One active-renderer static contract observed RED then PASS. All 19 offline checks
+pass. Added native deterministic-fallback/track-specific PNG assertions alongside
+existing 1280x720 render test, but native tests/build/visual output NOT RUN locally
+because Cargo is absent. Must verify this revision's Render build and Telegram
+player before accepting visual parity. The added Start/Help/Stats banners remain
+separate screens, not replacements for album-driven player artwork.
