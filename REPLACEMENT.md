@@ -270,3 +270,29 @@ queues, without taking over the primary ticking panel or adding cross-chat
 transport controls. Queue commands retain their existing UI. Shared image/text
 delivery is reused. No Kafka/Nobara code was imported or new runtime dependency
 introduced. 25 offline tests pass; native/live verification remains open.
+
+## Honest, lightweight /ping
+
+Supersedes the earlier Ping banner behavior: /ping, /alive and /aalive now send
+a small text probe, time its Telegram API send/acknowledgement and edit it into
+a rich text status card. No image upload or host-wide CPU/memory/disk scan is
+performed by this command. Start/Help/Stats banners and /stats remain unchanged;
+PING_IMG_URL is retained for config compatibility but /ping no longer uses it.
+
+The measurement is labeled text API round-trip, not ICMP ping, playback latency,
+callback latency or end-to-end command latency. It excludes update dispatch,
+formatting, final result edit, image delivery and resource scanning. Initial
+connection setup/TLS and Telegram processing may still affect the measured text
+request. We do not promise a smaller result or claim improved network speed.
+Uptime is process time only. The misleading duplicate callback number and
+unscoped resource percentages are removed in all seven status templates.
+If the initial text fails, no invented latency result is produced (fixed console
+warning). If the result edit fails, a separate text send is attempted; failure
+of that send is best effort. No retry of the probe and no new timeout policy.
+
+All three new static contracts observed RED before implementation and PASS after.
+28 offline checks pass; shell syntax and diff checks pass. Native interpolation
+test added for all seven language status templates, NOT RUN locally (Cargo absent).
+Live Telegram latency comparisons, failed edit/probe handling and Render build
+for this revision remain NOT RUN. This is reduced /ping work and more accurate
+reporting, not a fix for slow audio or a general resource/performance benchmark.

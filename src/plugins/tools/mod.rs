@@ -452,62 +452,30 @@ pub async fn handle_bot_and_tools_command(
         }
 
         ("ping", _) | ("alive", _) | ("aalive", _) | (_, "PING_COMMAND") => {
+            let checking = format!("{} <b>{}</b>", pe("WIFI_PING"), t(state, &lang, "ping_check_title"));
+            // Measure only one small text send/ack. No image upload, host scan,
+            // final edit, update queueing delay, or callback timing is included.
             let t0 = std::time::Instant::now();
-            let checking = format!(
-                "{} <b>{}</b>\n\n{}",
-                pe("WIFI_PING"),
-                t(state, &lang, "ping_check_title"),
-                rich_md(&format_lang(
-                    &state.i18n.get(&lang, "ping_1"),
-                    &[&state.bot_mention()]
-                ))
-            );
-            let msg_id = match state
-                .tg_rich
-                .send_photo_cached(
-                    chat_id,
-                    &state.config.ping_img_url,
-                    &checking,
-                    None,
-                    Some(msg.id.0),
-                )
-                .await
-            {
-                Ok(id) => Some(id),
-                Err(_) => state
-                    .tg_rich
-                    .send_message(chat_id, &checking, None, Some(msg.id.0), true)
-                    .await
-                    .ok(),
+            let msg_id = match state.tg_rich
+                .send_message(chat_id, &checking, None, Some(msg.id.0), true).await {
+                Ok(id) => id,
+                Err(_) => {
+                    warn!("Ping probe delivery failed; no latency result available");
+                    return Ok(true);
+                }
             };
-
             let latency_ms = t0.elapsed().as_millis();
-            let sys = collect_snapshot(state.started_at);
             let final_caption = tf(
-                state,
-                &lang,
-                "ping_status_panel",
+                state, &lang, "ping_status_panel",
                 &[
-                    &pe("WIFI_PING"),
-                    &pe("BOLT_FAST"),
-                    &latency_ms.to_string(),
-                    &pe("CLOCK_DURATION"),
-                    &format_uptime(sys.uptime_secs),
-                    &pe("DATABASE"),
-                    &format!("{:.1}", sys.ram_percent),
-                    &pe("CPU_SERVER"),
-                    &format!("{:.1}", sys.cpu_percent),
-                    &pe("FOLDER"),
-                    &format!("{:.1}", sys.disk_percent),
-                    &pe("TIMER"),
+                    &pe("WIFI_PING"), &pe("BOLT_FAST"), &latency_ms.to_string(),
+                    &pe("CLOCK_DURATION"), &format_uptime(state.started_at.elapsed().as_secs()),
                 ],
             );
             let kb = inline::support_group_markup(&state.i18n, &lang, &state.config);
-            if let Some(mid) = msg_id {
-                let _ = state
-                    .tg_rich
-                    .edit_message(chat_id, mid, &final_caption, Some(&kb), None)
-                    .await;
+            if state.tg_rich.edit_message(chat_id, msg_id, &final_caption, Some(&kb), Some(false)).await.is_err() {
+                warn!("Ping status edit failed; attempting a separate text result");
+                let _ = state.tg_rich.send_message(chat_id, &final_caption, Some(&kb), Some(msg.id.0), true).await;
             }
             Ok(true)
         }
@@ -1894,6 +1862,20 @@ pub async fn handle_tools_callback(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn ping_translations_show_one_real_measurement() {
+        let i18n = crate::utils::i18n::I18n::load("strings").unwrap();
+        for lang in ["en", "tr", "hi", "ar", "as", "ckb", "my"] {
+            let template = i18n.get(lang, "ping_status_panel");
+            let rendered = format_lang(&template, &["📡", "⚡", "1234", "🕒", "1m 2s"]);
+            assert_eq!(rendered.matches("1234").count(), 1, "{lang}");
+            assert!(rendered.contains("1m 2s"), "{lang}");
+            for unresolved in ["{0}", "{1}", "{2}", "{3}", "{4}", "{6}", "{8}", "{10}"] {
+                assert!(!rendered.contains(unresolved), "{lang}: {unresolved}");
+            }
+        }
+    }
 
     #[test]
     fn help_pagination_uses_mobile_2x5_grid_and_21_categories() {

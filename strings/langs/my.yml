@@ -918,7 +918,7 @@ settings_admin_only : "🚫 Group Admin များသာ ဆက်တင်မ
 help_menu_title : "အကူအညီ Menu"
 private_chat : "သီးသန့် Chat"
 ping_check_title : "Ping စစ်ဆေးမှု"
-ping_status_panel : "{0} <b>စနစ် အခြေအနေ</b>\n\n<blockquote>{1} <b>Ping :</b> <code>{2} ms</code>\n{3} <b>Uptime :</b> <code>{4}</code>\n{5} <b>RAM :</b> <code>{6}%</code>\n{7} <b>CPU :</b> <code>{8}%</code>\n{9} <b>Disk :</b> <code>{10}%</code>\n{11} <b>CB Latency :</b> <code>{2} ms</code></blockquote>"
+ping_status_panel: "{0} <b>TELEGRAM တုံ့ပြန်မှု</b>\n\n<blockquote>{1} <b>စာသား API အသွားအပြန်:</b> <code>{2} ms</code>\n{3} <b>အလုပ်လုပ်ချိန်:</b> <code>{4}</code></blockquote>\n\n<i>စာတစ်စောင်ပို့ခြင်းနှင့် အတည်ပြုချိန်သာ ဖြစ်သည်။ ပုံပို့ချိန်နှင့် callback အချိန် မပါဝင်ပါ။</i>"
 bot_statistics_title : "Bot စာရင်းအင်း"
 queue_now_panel : "<blockquote>{0} <b>ယခု ဖွင့်နေသည်</b>\n\n{1} <b>ခေါင်းစဉ် :</b> {2}\n{3} <b>ကြာချိန် :</b> <code>{4}</code>\n{5} <b>တောင်းဆိုသူ :</b> {6}\n{7} <b>Queue ထဲတွင် :</b> <code>{8}</code></blockquote>"
 lyrics_admin_only : "🚫 Admin / Auth အသုံးပြုသူများသာ VC စာသားများ ပြောင်းနိုင်ပါသည်။"

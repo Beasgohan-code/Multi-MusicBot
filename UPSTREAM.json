@@ -105,40 +105,40 @@
       "reason": "Visible rebrand, corrected port/build instructions, optional offline preflight and explicit verification limits."
     },
     "strings/langs/ar.yml": {
-      "sha256": "7ac35532e93268b275f5066ae46e3621847a70596b7c4abd0a733636010a457a",
-      "reason": "Rebrand visible bot identity; preserve source attribution and external provider identity. Wire minimal opt-in Telegram activity delivery or accurate logger instructions; no raw query logging."
+      "sha256": "0df3b7fd9951d5dd2a23539927d62ec40661f1e5a78aa12892b73e31def6c261",
+      "reason": "Rebrand visible bot identity; preserve source attribution and external provider identity. Wire minimal opt-in Telegram activity delivery or accurate logger instructions; no raw query logging. Replace image-based ping with small text send timing; label one actual measurement and remove misleading callback/resource values."
     },
     "strings/langs/as.yml": {
-      "sha256": "09fd1a596cb6d2ead0582582de80a7447c5ee22682e2c2de6ac48411ae85bec6",
-      "reason": "Rebrand visible bot identity; preserve source attribution and external provider identity. Wire minimal opt-in Telegram activity delivery or accurate logger instructions; no raw query logging."
+      "sha256": "6586de320111f6a96f78ce5fe73da760beccdbf3e1b40b1ba59a29ee8587aed7",
+      "reason": "Rebrand visible bot identity; preserve source attribution and external provider identity. Wire minimal opt-in Telegram activity delivery or accurate logger instructions; no raw query logging. Replace image-based ping with small text send timing; label one actual measurement and remove misleading callback/resource values."
     },
     "strings/langs/ckb.yml": {
-      "sha256": "8787bb9590c23287e6edfd24bcfe403b43398f008c04a772376440c33bf664c3",
-      "reason": "Rebrand visible bot identity; preserve source attribution and external provider identity. Wire minimal opt-in Telegram activity delivery or accurate logger instructions; no raw query logging."
+      "sha256": "b6b29bd80a9d505cfb4730641d67e3bf2b47386b110053742a1be796fd07183d",
+      "reason": "Rebrand visible bot identity; preserve source attribution and external provider identity. Wire minimal opt-in Telegram activity delivery or accurate logger instructions; no raw query logging. Replace image-based ping with small text send timing; label one actual measurement and remove misleading callback/resource values."
     },
     "strings/langs/en.yml": {
-      "sha256": "55f28d21f342570e36cafcd81ceb810fc7210256b6162e40562b0886c766c0bd",
-      "reason": "Rebrand visible bot identity; preserve source attribution and external provider identity. Wire minimal opt-in Telegram activity delivery or accurate logger instructions; no raw query logging."
+      "sha256": "e6f6988080c4e40bdb8d2361609d5ededc691dfc224f7c6bed80a6f664bb82b2",
+      "reason": "Rebrand visible bot identity; preserve source attribution and external provider identity. Wire minimal opt-in Telegram activity delivery or accurate logger instructions; no raw query logging. Replace image-based ping with small text send timing; label one actual measurement and remove misleading callback/resource values."
     },
     "strings/langs/hi.yml": {
-      "sha256": "bd84114dbdaff03ea949a6205aa5485954248bb69a7d86848e166947a995e32d",
-      "reason": "Rebrand visible bot identity; preserve source attribution and external provider identity. Wire minimal opt-in Telegram activity delivery or accurate logger instructions; no raw query logging."
+      "sha256": "999e47a6c3403293118307b74e62c199b0ac10cbc87a47eef3e0e1114a08f226",
+      "reason": "Rebrand visible bot identity; preserve source attribution and external provider identity. Wire minimal opt-in Telegram activity delivery or accurate logger instructions; no raw query logging. Replace image-based ping with small text send timing; label one actual measurement and remove misleading callback/resource values."
     },
     "strings/langs/my.yml": {
-      "sha256": "0f1aec5431310ea4724e452ee8d365732db805d4b1e7f9190149d79bad031fef",
-      "reason": "Rebrand visible bot identity; preserve source attribution and external provider identity. Wire minimal opt-in Telegram activity delivery or accurate logger instructions; no raw query logging."
+      "sha256": "5b950fe5d795e35b42af3e5ea321b0b054adc12cd330fea0f881a0c2ee1253b3",
+      "reason": "Rebrand visible bot identity; preserve source attribution and external provider identity. Wire minimal opt-in Telegram activity delivery or accurate logger instructions; no raw query logging. Replace image-based ping with small text send timing; label one actual measurement and remove misleading callback/resource values."
     },
     "strings/langs/tr.yml": {
-      "sha256": "cbb621a8d875f2866a224696d7ccc1259a0d0477edaaabd48e1ba446ad0c9d34",
-      "reason": "Rebrand visible bot identity; preserve source attribution and external provider identity. Wire minimal opt-in Telegram activity delivery or accurate logger instructions; no raw query logging."
+      "sha256": "92664276e936225da4288efde4752abc054cac1f83dbfe0b3d210b0604b83a4b",
+      "reason": "Rebrand visible bot identity; preserve source attribution and external provider identity. Wire minimal opt-in Telegram activity delivery or accurate logger instructions; no raw query logging. Replace image-based ping with small text send timing; label one actual measurement and remove misleading callback/resource values."
     },
     ".gitignore": {
       "sha256": "9a49031959d242a0759f3b81a3d8e79c949abbe21bc7b2d46d43696683463a5b",
       "reason": "Exclude generated Python bytecode from optional offline operator tests."
     },
     "src/plugins/tools/mod.rs": {
-      "sha256": "2c80e877c194d40c1fc6bff5aff8adb9eafe3bd1773efcb05e479bb5b11f6c87",
-      "reason": "Mobile help layout and independent help artwork selection; preserve callbacks and text fallbacks. Add read-only image snapshots for player aliases without replacing the ticking panel; share existing photo/text delivery."
+      "sha256": "aa29c42af4a42888b04cd3c1629b285e52dce3a85f3d718c992619c3e160b740",
+      "reason": "Mobile help layout and independent help artwork selection; preserve callbacks and text fallbacks. Add read-only image snapshots for player aliases without replacing the ticking panel; share existing photo/text delivery. Replace image-based ping with small text send timing; label one actual measurement and remove misleading callback/resource values."
     },
     "src/config/mod.rs": {
       "sha256": "352d33d1757c634f0feea42e0d95adeafc09428444ad902032202554f43f5ffe",
