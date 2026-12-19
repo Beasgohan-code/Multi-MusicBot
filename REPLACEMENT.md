@@ -183,3 +183,27 @@ existing 1280x720 render test, but native tests/build/visual output NOT RUN loca
 because Cargo is absent. Must verify this revision's Render build and Telegram
 player before accepting visual parity. The added Start/Help/Stats banners remain
 separate screens, not replacements for album-driven player artwork.
+
+## Normal emoji compatibility fallback
+
+Normal Unicode emojis are now the default. Set PREMIUM_EMOJIS=true explicitly
+only if the bot is eligible for custom emojis. This is operator-selected mode,
+not automatic per-viewer Premium detection or automatic retry on Telegram API
+rejection. A viewer not having Premium is not itself proof the bot cannot send
+custom emoji. Eligibility and client rendering must be tested separately.
+
+Central pe() rendering returns plain Unicode by default; custom mode retains the
+original IDs and HTML fallback text. Shared keyboard serialization replaces
+custom icons with visible Unicode text, removes icon_custom_emoji_id and preserves
+callbacks, URLs and button style. Icon-only player buttons no longer serialize
+as invisible text in normal mode. The source keyboard is not mutated; repeated
+serialization does not stack prefixes. Unknown custom IDs use a music-note
+fallback. Styles are independent of emoji mode and remain Telegram-client dependent.
+
+Two static wiring checks observed RED then PASS. All 21 offline checks pass.
+Native tests cover normal/custom body rendering and serialization, nonempty
+registry fallbacks, action/style/URL preservation and non-mutation. Native tests
+are added but NOT RUN locally (Cargo unavailable); live Telegram delivery and
+Premium eligibility rejection handling remain unverified. Set the flag false
+and restart if custom emoji sending is not supported. This does not rewrite
+arbitrary externally supplied raw tg-emoji HTML outside the central helper.

@@ -165,13 +165,29 @@ pub static PREMIUM_EMOJIS: Lazy<HashMap<&'static str, (&'static str, &'static st
     m
 });
 
-/// Render a Telegram HTML `<tg-emoji emoji-id="...">fallback</tg-emoji>` tag.
-pub fn pe(key: &str) -> String {
-    if let Some((id, fallback)) = PREMIUM_EMOJIS.get(key) {
-        format!("<tg-emoji emoji-id=\"{id}\">{fallback}</tg-emoji>")
-    } else {
-        "🎵".to_string()
+/// Custom emoji use is explicit opt-in, not inferred from the viewer's account.
+pub fn premium_enabled() -> bool {
+    std::env::var("PREMIUM_EMOJIS")
+        .map(|v| matches!(v.trim().to_ascii_lowercase().as_str(), "true" | "1" | "yes" | "on"))
+        .unwrap_or(false)
+}
+
+pub fn fallback_for_id(id: &str) -> &'static str {
+    PREMIUM_EMOJIS.values().find(|(known, _)| *known == id)
+        .map(|(_, fallback)| *fallback).unwrap_or("🎵")
+}
+
+fn render_emoji(key: &str, premium: bool) -> String {
+    match PREMIUM_EMOJIS.get(key) {
+        Some((id, fallback)) if premium => format!("<tg-emoji emoji-id=\"{id}\">{fallback}</tg-emoji>"),
+        Some((_, fallback)) => fallback.to_string(),
+        None => "🎵".to_string(),
     }
+}
+
+/// Render normal Unicode by default; opt-in custom HTML retains fallback text.
+pub fn pe(key: &str) -> String {
+    render_emoji(key, premium_enabled())
 }
 
 /// Return the raw custom emoji ID for Bot API 9.4+ `icon_custom_emoji_id` buttons.
@@ -261,7 +277,13 @@ mod tests {
     fn preserves_all_150_premium_emojis() {
         assert_eq!(PREMIUM_EMOJIS.len(), 150);
         assert_eq!(emoji_id("PLAY"), Some("6066663132623807248"));
-        assert!(pe("PAUSE").contains("6066418362437608659"));
+        assert!(render_emoji("PAUSE", true).contains("6066418362437608659"));
+        assert_eq!(render_emoji("PAUSE", false), "⏸️");
+        assert_eq!(render_emoji("unknown", false), "🎵");
+        for (_, (id, fallback)) in PREMIUM_EMOJIS.iter() {
+            assert!(!fallback.trim().is_empty());
+            assert!(!fallback_for_id(id).trim().is_empty());
+        }
     }
 
     #[test]

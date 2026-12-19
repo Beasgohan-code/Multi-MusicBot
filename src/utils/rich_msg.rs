@@ -8,7 +8,7 @@
 //!   `editMessageCaption`, `editMessageReplyMarkup`, `deleteMessage`, `answerCallbackQuery`,
 //!   and `getUserProfilePhotos`/`getFile` for caching the bot's own avatar.
 
-use crate::utils::premium_emoji::{emoji_id, BLANK_BTN_TEXT};
+use crate::utils::premium_emoji::{emoji_id, fallback_for_id, premium_enabled, BLANK_BTN_TEXT};
 use anyhow::{anyhow, Result};
 use dashmap::DashMap;
 use once_cell::sync::Lazy;
@@ -115,9 +115,29 @@ pub fn pbtn_user(
 
 /// Convert a `RichKeyboard` into a Telegram Bot API `reply_markup` JSON object.
 pub fn keyboard_to_json(rows: &RichKeyboard) -> Value {
-    json!({
-        "inline_keyboard": rows
-    })
+    keyboard_to_json_mode(rows, premium_enabled())
+}
+
+fn keyboard_to_json_mode(rows: &RichKeyboard, premium: bool) -> Value {
+    let mut rows = rows.clone();
+    if !premium {
+        for row in &mut rows {
+            for button in row {
+                if let Some(id) = button.icon_custom_emoji_id.as_deref() {
+                    let fallback = fallback_for_id(id);
+                    button.text = if button.text.trim().is_empty() || button.text == BLANK_BTN_TEXT {
+                        fallback.to_string()
+                    } else {
+                        format!("{fallback} {}", button.text)
+                    };
+                } else if button.text.trim().is_empty() || button.text == BLANK_BTN_TEXT {
+                    button.text = "🎵".to_string();
+                }
+                button.icon_custom_emoji_id = None;
+            }
+        }
+    }
+    json!({ "inline_keyboard": rows })
 }
 
 /// Format a Python-style `{0}`, `{1}`, `{}` template string from `strings/langs/*.yml`.
@@ -802,7 +822,7 @@ mod tests {
             vec![pbtn_icon("ADMIN Pp|-1001", Some(BtnStyle::Primary), "PAUSE")],
             vec![pbtn("ᴄʟᴏsᴇ", "close", Some(BtnStyle::Danger), Some("CLOSE"))],
         ];
-        let v = keyboard_to_json(&kb);
+        let v = keyboard_to_json_mode(&kb, true);
         let row0 = &v["inline_keyboard"][0][0];
         assert_eq!(row0["text"], BLANK_BTN_TEXT);
         assert_eq!(row0["style"], "primary");
@@ -811,6 +831,25 @@ mod tests {
         assert_eq!(row1["text"], "ᴄʟᴏsᴇ");
         assert_eq!(row1["style"], "danger");
         assert_eq!(row1["icon_custom_emoji_id"], "6066466053754463286");
+    }
+
+    #[test]
+    fn normal_emoji_keyboard_is_visible_and_keeps_actions() {
+        let kb = vec![vec![
+            pbtn_icon("ADMIN Pp|-1001", Some(BtnStyle::Primary), "PAUSE"),
+            pbtn("Close", "close", Some(BtnStyle::Danger), Some("CLOSE")),
+            pbtn_url("Help", "https://example.com", None, Some("HELP_SUPPORT")),
+        ]];
+        let plain = keyboard_to_json_mode(&kb, false);
+        assert_eq!(plain["inline_keyboard"][0][0]["text"], "⏸️");
+        assert_eq!(plain["inline_keyboard"][0][0]["callback_data"], "ADMIN Pp|-1001");
+        assert_eq!(plain["inline_keyboard"][0][1]["text"], "❌ Close");
+        assert_eq!(plain["inline_keyboard"][0][1]["style"], "danger");
+        assert_eq!(plain["inline_keyboard"][0][2]["url"], "https://example.com");
+        assert!(!plain.to_string().contains("icon_custom_emoji_id"));
+        // Serialization does not mutate the original premium keyboard.
+        assert!(kb[0][0].icon_custom_emoji_id.is_some());
+        assert!(keyboard_to_json_mode(&kb, true).to_string().contains("icon_custom_emoji_id"));
     }
 
     #[test]

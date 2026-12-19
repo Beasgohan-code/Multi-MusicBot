@@ -145,12 +145,16 @@
       "reason": "Bundled Start/help/stats/ping artwork defaults and optional HELP_IMG_URL override with native config assertions."
     },
     "src/utils/rich_msg.rs": {
-      "sha256": "85134e89662079a3c783d99dd955639918c280dd46a99940a15967de709e7e91",
-      "reason": "Fixed embedded banner allowlist, multipart upload and reuse of existing Telegram photo file-ID cache."
+      "sha256": "60346b8c953ff164e970b53d1af6e544fac220fdb3d22fc2747e3559191a41b1",
+      "reason": "Embedded banner transport and shared non-mutating Unicode keyboard fallback serialization; preserve callback/URL/style."
     },
     ".env.example": {
-      "sha256": "e9519de284a94c49347de3b896fe74affdeec882ea280dd0b2e1e8feb325d72d",
-      "reason": "Document optional built-in banner and HTTPS image overrides."
+      "sha256": "16f3afabd665344152538aef47128d9100176b6a0bad4a99aeffe74d0575c884",
+      "reason": "Document banner overrides and Unicode-default PREMIUM_EMOJIS setting."
+    },
+    "src/utils/premium_emoji.rs": {
+      "sha256": "25340c393ace668ab81ad20ef97707543127582ee0bb51a61b3efe1f268766b1",
+      "reason": "Preserve all custom IDs; Unicode-default body rendering with explicit PREMIUM_EMOJIS opt-in and registry fallback lookup."
     }
   },
   "uiReference": {
