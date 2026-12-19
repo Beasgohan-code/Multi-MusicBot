@@ -918,7 +918,7 @@ settings_admin_only : "🚫 تەنها ئەدمینەکانی گرووپ دەت�
 help_menu_title : "مینوی یارمەتی"
 private_chat : "چاتی تایبەت"
 ping_check_title : "پشکنینی پینگ"
-ping_status_panel: "{0} <b>وەڵامی TELEGRAM</b>\n\n<blockquote>{1} <b>کاتی ناردن و وەڵامی دەق:</b> <code>{2} ms</code>\n{3} <b>کاتی کارکردن:</b> <code>{4}</code></blockquote>\n\n<i>ناردنی یەک دەق و پشتڕاستکردنەوەی؛ وێنە و کاتی callback ناگرێتەوە.</i>"
+ping_status_panel: "{0} <b>دۆخی سیستەم</b>\n\n<blockquote>{1} <b>گەیاندنی نامە (لەگەڵ وێنە) :</b> <code>{2} ms</code>\n{3} <b>کاتی کارکردن :</b> <code>{4}</code>\n{5} <b>RAM :</b> <code>{6}%</code>\n{7} <b>CPU :</b> <code>{8}%</code>\n{9} <b>دیسک :</b> <code>{10}%</code>\n{11} <b>دواکەوتنی CB :</b> <code>نەپێوراوە</code></blockquote>\n\n<i>سەرچاوەی سیستەم؛ CPU خەمڵاندنی ساتەوەختە، نە بەکارهێنانی پرۆسەی بۆت.</i>"
 bot_statistics_title : "ئامارەکانی بۆت"
 queue_now_panel : "<blockquote>{0} <b>ئێستا پەخش دەکرێت</b>\n\n{1} <b>ناونیشان :</b> {2}\n{3} <b>ماوە :</b> <code>{4}</code>\n{5} <b>داواکراوە لەلایەن :</b> {6}\n{7} <b>ڕیزکراوە :</b> <code>{8}</code></blockquote>"
 lyrics_admin_only : "🚫 تەنها ئەدمین / بەکارهێنەرە ڕێگەپێدراوەکان دەتوانن دەقی گۆرانی VC بگۆڕن."

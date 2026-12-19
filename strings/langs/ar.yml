@@ -919,7 +919,7 @@ settings_admin_only : "🚫 يمكن لمشرفي المجموعة فقط تغي
 help_menu_title : "قائمة المساعدة"
 private_chat : "دردشة خاصة"
 ping_check_title : "فحص الاستجابة"
-ping_status_panel: "{0} <b>استجابة TELEGRAM</b>\n\n<blockquote>{1} <b>زمن طلب النص والرد:</b> <code>{2} ms</code>\n{3} <b>مدة التشغيل:</b> <code>{4}</code></blockquote>\n\n<i>إرسال نص واحد وتأكيده؛ لا يشمل إرسال الصور أو توقيت callback.</i>"
+ping_status_panel: "{0} <b>حالة النظام</b>\n\n<blockquote>{1} <b>تسليم الرسالة (يشمل الصورة) :</b> <code>{2} ms</code>\n{3} <b>مدة التشغيل :</b> <code>{4}</code>\n{5} <b>RAM :</b> <code>{6}%</code>\n{7} <b>CPU :</b> <code>{8}%</code>\n{9} <b>القرص :</b> <code>{10}%</code>\n{11} <b>زمن استجابة CB :</b> <code>غير مقاس</code></blockquote>\n\n<i>موارد النظام المرئية؛ CPU تقدير لحظي وليس استخدام عملية البوت.</i>"
 bot_statistics_title : "إحصائيات البوت"
 queue_now_panel : "<blockquote>{0} <b>قيد التشغيل الآن</b>\n\n{1} <b>العنوان :</b> {2}\n{3} <b>المدة :</b> <code>{4}</code>\n{5} <b>طلبها :</b> {6}\n{7} <b>في قائمة الانتظار :</b> <code>{8}</code></blockquote>"
 lyrics_admin_only : "🚫 يمكن للمشرفين / المستخدمين المصرح لهم فقط تغيير كلمات الدردشة الصوتية."

@@ -101,44 +101,44 @@
       "reason": "Rebrand visible bot identity; preserve source attribution and external provider identity."
     },
     "README.md": {
-      "sha256": "ef6557a112ef9f2f3e9a9658d9f6324d60b143adbc324fe1363b2062992cd053",
-      "reason": "Visible rebrand, corrected port/build instructions, optional offline preflight and explicit verification limits. Document optional process health probe / register shared structured UI card formatter."
+      "sha256": "fc7fa22c6b0d084adfe6a40b5a98e673fe21913a6224fb230133f258417fe75d",
+      "reason": "Visible rebrand, corrected port/build instructions, optional offline preflight and explicit verification limits. Document optional process health probe / register shared structured UI card formatter. Fresh startup clears offline pending updates; classic rich ping restored on request with accurate timing/resource labels."
     },
     "strings/langs/ar.yml": {
-      "sha256": "0df3b7fd9951d5dd2a23539927d62ec40661f1e5a78aa12892b73e31def6c261",
-      "reason": "Rebrand visible bot identity; preserve source attribution and external provider identity. Wire minimal opt-in Telegram activity delivery or accurate logger instructions; no raw query logging. Replace image-based ping with small text send timing; label one actual measurement and remove misleading callback/resource values."
+      "sha256": "783c9b2733d38c84f5c25c867f5d915395de6a718298672eb2b67e73e8176d02",
+      "reason": "Rebrand visible bot identity; preserve source attribution and external provider identity. Wire minimal opt-in Telegram activity delivery or accurate logger instructions; no raw query logging. Replace image-based ping with small text send timing; label one actual measurement and remove misleading callback/resource values. Fresh startup clears offline pending updates; classic rich ping restored on request with accurate timing/resource labels."
     },
     "strings/langs/as.yml": {
-      "sha256": "6586de320111f6a96f78ce5fe73da760beccdbf3e1b40b1ba59a29ee8587aed7",
-      "reason": "Rebrand visible bot identity; preserve source attribution and external provider identity. Wire minimal opt-in Telegram activity delivery or accurate logger instructions; no raw query logging. Replace image-based ping with small text send timing; label one actual measurement and remove misleading callback/resource values."
+      "sha256": "ed5cfa6378b26cf30c3088a113aff1a901045f6da093c095467f4b7149b04eaf",
+      "reason": "Rebrand visible bot identity; preserve source attribution and external provider identity. Wire minimal opt-in Telegram activity delivery or accurate logger instructions; no raw query logging. Replace image-based ping with small text send timing; label one actual measurement and remove misleading callback/resource values. Fresh startup clears offline pending updates; classic rich ping restored on request with accurate timing/resource labels."
     },
     "strings/langs/ckb.yml": {
-      "sha256": "b6b29bd80a9d505cfb4730641d67e3bf2b47386b110053742a1be796fd07183d",
-      "reason": "Rebrand visible bot identity; preserve source attribution and external provider identity. Wire minimal opt-in Telegram activity delivery or accurate logger instructions; no raw query logging. Replace image-based ping with small text send timing; label one actual measurement and remove misleading callback/resource values."
+      "sha256": "f5a8fe0c17f68e15f7a20225a15fb0b5fceab78fdedf633975a43ec6b076ff76",
+      "reason": "Rebrand visible bot identity; preserve source attribution and external provider identity. Wire minimal opt-in Telegram activity delivery or accurate logger instructions; no raw query logging. Replace image-based ping with small text send timing; label one actual measurement and remove misleading callback/resource values. Fresh startup clears offline pending updates; classic rich ping restored on request with accurate timing/resource labels."
     },
     "strings/langs/en.yml": {
-      "sha256": "e6f6988080c4e40bdb8d2361609d5ededc691dfc224f7c6bed80a6f664bb82b2",
-      "reason": "Rebrand visible bot identity; preserve source attribution and external provider identity. Wire minimal opt-in Telegram activity delivery or accurate logger instructions; no raw query logging. Replace image-based ping with small text send timing; label one actual measurement and remove misleading callback/resource values."
+      "sha256": "35c301083b709d16171c4b61f2bf6d0d118719bc4458e7c4ba161b0e5c0d302d",
+      "reason": "Rebrand visible bot identity; preserve source attribution and external provider identity. Wire minimal opt-in Telegram activity delivery or accurate logger instructions; no raw query logging. Replace image-based ping with small text send timing; label one actual measurement and remove misleading callback/resource values. Fresh startup clears offline pending updates; classic rich ping restored on request with accurate timing/resource labels."
     },
     "strings/langs/hi.yml": {
-      "sha256": "999e47a6c3403293118307b74e62c199b0ac10cbc87a47eef3e0e1114a08f226",
-      "reason": "Rebrand visible bot identity; preserve source attribution and external provider identity. Wire minimal opt-in Telegram activity delivery or accurate logger instructions; no raw query logging. Replace image-based ping with small text send timing; label one actual measurement and remove misleading callback/resource values."
+      "sha256": "8c2879bb34bba03c4686298a20e8d7537d18a9115af54618f60b4f86dc5628b0",
+      "reason": "Rebrand visible bot identity; preserve source attribution and external provider identity. Wire minimal opt-in Telegram activity delivery or accurate logger instructions; no raw query logging. Replace image-based ping with small text send timing; label one actual measurement and remove misleading callback/resource values. Fresh startup clears offline pending updates; classic rich ping restored on request with accurate timing/resource labels."
     },
     "strings/langs/my.yml": {
-      "sha256": "5b950fe5d795e35b42af3e5ea321b0b054adc12cd330fea0f881a0c2ee1253b3",
-      "reason": "Rebrand visible bot identity; preserve source attribution and external provider identity. Wire minimal opt-in Telegram activity delivery or accurate logger instructions; no raw query logging. Replace image-based ping with small text send timing; label one actual measurement and remove misleading callback/resource values."
+      "sha256": "c8cbabf4dc4e47296bd8d8705d6c7f45f679261a9b6e69b392e1d010cfc3573a",
+      "reason": "Rebrand visible bot identity; preserve source attribution and external provider identity. Wire minimal opt-in Telegram activity delivery or accurate logger instructions; no raw query logging. Replace image-based ping with small text send timing; label one actual measurement and remove misleading callback/resource values. Fresh startup clears offline pending updates; classic rich ping restored on request with accurate timing/resource labels."
     },
     "strings/langs/tr.yml": {
-      "sha256": "92664276e936225da4288efde4752abc054cac1f83dbfe0b3d210b0604b83a4b",
-      "reason": "Rebrand visible bot identity; preserve source attribution and external provider identity. Wire minimal opt-in Telegram activity delivery or accurate logger instructions; no raw query logging. Replace image-based ping with small text send timing; label one actual measurement and remove misleading callback/resource values."
+      "sha256": "dc7ee4eeb0879da0a30d03ba2928f12c1968784ced134b2fdcc0dd470ca4cdf0",
+      "reason": "Rebrand visible bot identity; preserve source attribution and external provider identity. Wire minimal opt-in Telegram activity delivery or accurate logger instructions; no raw query logging. Replace image-based ping with small text send timing; label one actual measurement and remove misleading callback/resource values. Fresh startup clears offline pending updates; classic rich ping restored on request with accurate timing/resource labels."
     },
     ".gitignore": {
       "sha256": "9a49031959d242a0759f3b81a3d8e79c949abbe21bc7b2d46d43696683463a5b",
       "reason": "Exclude generated Python bytecode from optional offline operator tests."
     },
     "src/plugins/tools/mod.rs": {
-      "sha256": "aa29c42af4a42888b04cd3c1629b285e52dce3a85f3d718c992619c3e160b740",
-      "reason": "Mobile help layout and independent help artwork selection; preserve callbacks and text fallbacks. Add read-only image snapshots for player aliases without replacing the ticking panel; share existing photo/text delivery. Replace image-based ping with small text send timing; label one actual measurement and remove misleading callback/resource values."
+      "sha256": "e65fdf2a8bf59ff9977c6783888ddf57c95435c14c80961fe546389df45739f6",
+      "reason": "Mobile help layout and independent help artwork selection; preserve callbacks and text fallbacks. Add read-only image snapshots for player aliases without replacing the ticking panel; share existing photo/text delivery. Replace image-based ping with small text send timing; label one actual measurement and remove misleading callback/resource values. Fresh startup clears offline pending updates; classic rich ping restored on request with accurate timing/resource labels."
     },
     "src/config/mod.rs": {
       "sha256": "352d33d1757c634f0feea42e0d95adeafc09428444ad902032202554f43f5ffe",
@@ -161,8 +161,8 @@
       "reason": "Check expected rich card output for explicit premium mode versus Unicode default; retain playback failure assertions."
     },
     "src/core/bot/mod.rs": {
-      "sha256": "85f21a3a772231180d0319f2411f5d7c7e15b21973ac087f94f74d9f24358733",
-      "reason": "Wire minimal opt-in Telegram activity delivery or accurate logger instructions; no raw query logging."
+      "sha256": "5a5b931339a130db4c3b13df69e75925702bca5081fc5bdd6ed979de9d965743",
+      "reason": "Wire minimal opt-in Telegram activity delivery or accurate logger instructions; no raw query logging. Fresh startup clears offline pending updates; classic rich ping restored on request with accurate timing/resource labels."
     },
     "src/plugins/play/mod.rs": {
       "sha256": "ca55b1831f34c3e71c107235e3284f177e63ff054cfec2ae541959336ad47e4e",

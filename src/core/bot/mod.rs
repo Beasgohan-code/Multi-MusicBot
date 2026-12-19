@@ -447,6 +447,12 @@ pub async fn run_bot(state: Arc<AppState>) -> anyhow::Result<()> {
         .branch(Update::filter_callback_query().endpoint(handle_callback))
         .branch(Update::filter_inline_query().endpoint(handle_inline_query));
 
+    // A fresh boot intentionally discards offline messages/callbacks and other
+    // queued update types. Do not start polling if this cannot be confirmed.
+    use teloxide::payloads::DeleteWebhookSetters;
+    bot.delete_webhook().drop_pending_updates(true).await
+        .map_err(|_| anyhow::anyhow!("Unable to clear pending Telegram updates; polling not started"))?;
+
     Dispatcher::builder(bot, handler)
         .dependencies(dptree::deps![state])
         .enable_ctrlc_handler()

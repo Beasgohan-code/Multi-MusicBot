@@ -95,3 +95,16 @@ Rust process response, 1 otherwise. It does not verify playback or prevent free
 hosting suspension. It is not installed/run in the Rust Docker image. Use a
 permitted external scheduler/monitor if periodic checks are wanted; respect the
 hosting provider's policies. No tokens or database credentials are needed.
+
+
+## Offline messages and classic ping
+
+On every startup the bot intentionally clears Telegram's pending update queue
+before polling. Commands sent while it was offline will not replay, but pending
+join/moderation/callback events are discarded too. If clearing fails, polling
+stops rather than consuming the backlog. This does not clear every live-process
+network reconnect; run one bot instance only.
+
+`/ping` again uses the classic image/resource card. Its timing includes image
+message delivery, not just network latency; callback latency is not measured.
+Host-visible resource percentages are estimates, not this bot's allocation.

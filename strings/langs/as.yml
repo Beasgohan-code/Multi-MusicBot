@@ -919,7 +919,7 @@ settings_admin_only : "🚫 কেৱল গোটৰ এডমিনেহে �
 help_menu_title : "সহায় মেনু"
 private_chat : "ব্যক্তিগত চেট"
 ping_check_title : "পিং পৰীক্ষা"
-ping_status_panel: "{0} <b>TELEGRAM সঁহাৰি</b>\n\n<blockquote>{1} <b>টেক্সট API ৰাউণ্ড-ট্ৰিপ:</b> <code>{2} ms</code>\n{3} <b>আপটাইম:</b> <code>{4}</code></blockquote>\n\n<i>এটা টেক্সট প্ৰেৰণ আৰু নিশ্চিতকৰণ; ছবি আৰু callback সময় অন্তৰ্ভুক্ত নহয়।</i>"
+ping_status_panel: "{0} <b>ছিষ্টেম অৱস্থা</b>\n\n<blockquote>{1} <b>বাৰ্তা প্ৰেৰণ (ছবিসহ) :</b> <code>{2} ms</code>\n{3} <b>আপটাইম :</b> <code>{4}</code>\n{5} <b>RAM :</b> <code>{6}%</code>\n{7} <b>CPU :</b> <code>{8}%</code>\n{9} <b>Disk :</b> <code>{10}%</code>\n{11} <b>CB লেটেন্সি :</b> <code>জোখা হোৱা নাই</code></blockquote>\n\n<i>হোষ্টৰ সম্পদ; CPU তাৎক্ষণিক অনুমান, বট প্ৰক্ৰিয়াৰ ব্যৱহাৰ নহয়।</i>"
 bot_statistics_title : "বট পৰিসংখ্যা"
 queue_now_panel : "<blockquote>{0} <b>এতিয়া বাজি আছে</b>\n\n{1} <b>শিৰোনাম :</b> {2}\n{3} <b>সময়কাল :</b> <code>{4}</code>\n{5} <b>অনুৰোধ কৰিছে :</b> {6}\n{7} <b>শাৰীত আছে :</b> <code>{8}</code></blockquote>"
 lyrics_admin_only : "🚫 কেৱল এডমিন / অনুমোদিত ব্যৱহাৰকাৰীয়েহে ভইচ চেট লিৰিক্স সলনি কৰিব পাৰে।"

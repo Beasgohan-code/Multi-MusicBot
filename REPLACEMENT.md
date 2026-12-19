@@ -362,3 +362,34 @@ invalid/oversized JSON, wrong schema, redirects and invalid/credential URLs).
 Native escape/layout assertions added and logger expectations updated, but Rust
 build/tests and Telegram visual delivery are NOT RUN locally (Cargo absent).
 Shell syntax/diff checks pass. No Render production settings were changed.
+
+## Offline-update replay fix and classic /ping restoration
+
+User reported commands sent while the bot was off replaying in bulk. Telegram
+holds pending updates; the default polling startup consumed them. Before starting
+the dispatcher we now call deleteWebhook(drop_pending_updates=true) and await
+success. If clearing fails, polling does not start and a fixed error is returned.
+This is a deliberate fresh-start policy: ALL pending update types (including
+moderation events, joins and callbacks) are discarded, not just commands. Updates
+arriving after the clear remain eligible. It runs once per process startup, not
+on every polling reconnect; it does not promise replay suppression during a
+network interruption in an otherwise running process. Restarting frequently can
+lose legitimate queued events. Keep one bot consumer. No production call was made
+from this workspace; deployment applies this policy on the next startup.
+
+Restored classic /ping, /alive, /aalive image + uptime/RAM/CPU/disk card as requested,
+superseding the earlier lightweight text-only change. PING_IMG_URL is used again.
+Photo upload/file-ID caching and text fallback are reused. Resource scans now run
+in spawn_blocking, not on the async worker thread; they still cost time/resources.
+The card labels timing as message delivery including image, and callback latency
+as not measured rather than duplicating the timing. Resource percentages are
+explicitly host-visible/instantaneous CPU estimates, not bot-specific allocation.
+No promise of faster ping/network. Errors still do not invent a measurement;
+failed result edits still attempt a separate text result.
+
+One new startup static contract and two changed classic-ping contracts observed
+RED before implementation, then PASS. The old text-only checks were intentionally
+replaced to follow the requested behavior change, not to hide a failure. All 38
+offline tests pass; native translation assertions updated for 12 placeholders.
+Shell syntax and diff checks pass. Rust build/tests, pending-update deletion,
+Telegram backlog behavior and live classic image delivery are NOT RUN locally.

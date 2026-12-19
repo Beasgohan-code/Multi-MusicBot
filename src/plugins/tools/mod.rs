@@ -453,27 +453,44 @@ pub async fn handle_bot_and_tools_command(
 
         ("ping", _) | ("alive", _) | ("aalive", _) | (_, "PING_COMMAND") => {
             let checking = format!("{} <b>{}</b>", pe("WIFI_PING"), t(state, &lang, "ping_check_title"));
-            // Measure only one small text send/ack. No image upload, host scan,
-            // final edit, update queueing delay, or callback timing is included.
+            // Classic rich card: this measures photo send/ack, including upload
+            // or a failed photo attempt plus text fallback, NOT callback latency.
             let t0 = std::time::Instant::now();
-            let msg_id = match state.tg_rich
-                .send_message(chat_id, &checking, None, Some(msg.id.0), true).await {
-                Ok(id) => id,
-                Err(_) => {
-                    warn!("Ping probe delivery failed; no latency result available");
-                    return Ok(true);
+            let (msg_id, is_photo) = match state.tg_rich.send_photo_cached(
+                chat_id, &state.config.ping_img_url, &checking, None, Some(msg.id.0),
+            ).await {
+                Ok(id) => (id, true),
+                Err(_) => match state.tg_rich.send_message(chat_id, &checking, None, Some(msg.id.0), true).await {
+                    Ok(id) => (id, false),
+                    Err(_) => {
+                        warn!("Ping probe delivery failed; no latency result available");
+                        return Ok(true);
+                    }
                 }
             };
             let latency_ms = t0.elapsed().as_millis();
+            // Host-visible metrics, not container allocation or process usage.
+            // Keep the synchronous sysinfo scan off the async worker thread.
+            let started_at = state.started_at;
+            let sys = match tokio::task::spawn_blocking(move || collect_snapshot(started_at)).await {
+                Ok(snapshot) => snapshot,
+                Err(_) => {
+                    warn!("Ping resource scan failed");
+                    return Ok(true);
+                }
+            };
             let final_caption = tf(
                 state, &lang, "ping_status_panel",
                 &[
                     &pe("WIFI_PING"), &pe("BOLT_FAST"), &latency_ms.to_string(),
-                    &pe("CLOCK_DURATION"), &format_uptime(state.started_at.elapsed().as_secs()),
+                    &pe("CLOCK_DURATION"), &format_uptime(sys.uptime_secs),
+                    &pe("DATABASE"), &format!("{:.1}", sys.ram_percent),
+                    &pe("CPU_SERVER"), &format!("{:.1}", sys.cpu_percent),
+                    &pe("FOLDER"), &format!("{:.1}", sys.disk_percent), &pe("TIMER"),
                 ],
             );
             let kb = inline::support_group_markup(&state.i18n, &lang, &state.config);
-            if state.tg_rich.edit_message(chat_id, msg_id, &final_caption, Some(&kb), Some(false)).await.is_err() {
+            if state.tg_rich.edit_message(chat_id, msg_id, &final_caption, Some(&kb), Some(is_photo)).await.is_err() {
                 warn!("Ping status edit failed; attempting a separate text result");
                 let _ = state.tg_rich.send_message(chat_id, &final_caption, Some(&kb), Some(msg.id.0), true).await;
             }
@@ -1864,11 +1881,11 @@ mod tests {
     use super::*;
 
     #[test]
-    fn ping_translations_show_one_real_measurement() {
+    fn classic_ping_translations_show_one_real_measurement() {
         let i18n = crate::utils::i18n::I18n::load("strings").unwrap();
         for lang in ["en", "tr", "hi", "ar", "as", "ckb", "my"] {
             let template = i18n.get(lang, "ping_status_panel");
-            let rendered = format_lang(&template, &["📡", "⚡", "1234", "🕒", "1m 2s"]);
+            let rendered = format_lang(&template, &["📡", "⚡", "1234", "🕒", "1m 2s", "💾", "12.3", "🖥️", "4.5", "📁", "67.8", "⏱️"]);
             assert_eq!(rendered.matches("1234").count(), 1, "{lang}");
             assert!(rendered.contains("1m 2s"), "{lang}");
             for unresolved in ["{0}", "{1}", "{2}", "{3}", "{4}", "{6}", "{8}", "{10}"] {
