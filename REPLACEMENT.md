@@ -438,3 +438,27 @@ content; short-message truncation expectation updated intentionally. Current
 revision native compilation/rendering and Telegram visual acceptance are not yet
 verified. See GitHub Actions for actual native test/build status, not these static
 contracts. No live production settings were changed.
+
+## Bounded UI-image downloads
+
+Remote banner fallback, bot-avatar download and album-art fetch now share a
+streaming response reader. It rejects non-success statuses and declared oversized
+bodies, checks every received chunk before appending, and stops accumulating
+at the limit even without Content-Length. Photo fallback keeps its 10MiB ceiling;
+avatar and player artwork use 5MiB. Existing HTTP timeouts, image/text fallbacks,
+caption style and callbacks are unchanged. Removed redundant full-buffer checks
+and an extra Vec copy. Errors are fixed messages without URLs or credentials.
+
+This bounds the accumulated download Vec only. Transport chunks/TLS buffers,
+concurrent requests and decoded image memory are not bounded by it; the existing
+thumbnail dimension filter still runs after decode. It is not an SSRF/redirect
+policy change, complete image decompression defense, global memory quota or
+performance benchmark. Embedded local banners do not use HTTP and are unaffected.
+
+Two image-limit static contracts observed RED then PASS. 44 local Python checks
+pass, shell syntax/diff checks pass. Three native real-loopback test functions
+cover exact/empty bodies, declared and chunked oversize, HTTP failure and truncated
+body; added but NOT RUN locally. Native CI for the earlier 6e442ff revision has
+completed both emoji-mode test steps successfully; release build was still in
+progress at inspection. That evidence does not verify these new changes or live
+Telegram uploads. Current revision native/live results must be checked separately.

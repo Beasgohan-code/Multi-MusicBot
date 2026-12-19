@@ -9,3 +9,4 @@ pub mod rich_panels;
 pub mod sysinfo;
 pub mod thumbnails;
 pub mod ui_cards;
+pub mod image_download;

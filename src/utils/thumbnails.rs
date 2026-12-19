@@ -3,6 +3,7 @@
 //! Uses large album artwork, a vinyl disc, cover-derived atmosphere and bounded
 //! metadata. Fiona reference and local differences are recorded in UPSTREAM.json.
 
+use crate::utils::image_download::read_image_response;
 use ab_glyph::{Font, FontRef, Glyph, PxScale, ScaleFont};
 use anyhow::Result;
 use image::imageops::FilterType;
@@ -438,14 +439,10 @@ pub async fn build_now_playing_card(
             if let Some(c) = client {
                 if let Ok(resp) = c.get(url).send().await {
                     if resp.status().is_success() {
-                        if let Ok(bytes) = resp.bytes().await {
-                            if bytes.len() > 5 * 1024 * 1024 {
-                                None
-                            } else {
-                                image::load_from_memory(&bytes)
-                                    .ok()
-                                    .filter(|img| img.width() <= 4096 && img.height() <= 4096)
-                            }
+                        if let Ok(bytes) = read_image_response(resp, 5 * 1024 * 1024).await {
+                            image::load_from_memory(&bytes)
+                                .ok()
+                                .filter(|img| img.width() <= 4096 && img.height() <= 4096)
                         } else {
                             None
                         }

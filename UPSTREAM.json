@@ -93,8 +93,8 @@
       "reason": "Multi MusicBot visible identity; Fiona-inspired transport/discovery ordering, bounded escaped caption metadata and web-only title links; original callbacks retained. Add read-only image snapshots for player aliases without replacing the ticking panel; share existing photo/text delivery."
     },
     "src/utils/thumbnails.rs": {
-      "sha256": "44590c08df911565a524deb358db76b3a009d8177cbeff36f9c1ee98822096a5",
-      "reason": "Adapt actual Fiona procedural player renderer: large cover sleeve, vinyl, blurred artwork atmosphere, right metadata, waveform. Not the obsolete shared base PNG. Multi MusicBot branding; existing Rust image stack."
+      "sha256": "a903540277ae40245cd1adeaaa8ab57b3a14e444e39fc146c1a95a174f0208d5",
+      "reason": "Adapt actual Fiona procedural player renderer: large cover sleeve, vinyl, blurred artwork atmosphere, right metadata, waveform. Not the obsolete shared base PNG. Multi MusicBot branding; existing Rust image stack. Share bounded streaming image downloads to avoid accumulating oversized remote image responses."
     },
     "src/main.rs": {
       "sha256": "b225831ba307c59eb166036d2cde4cdb755712fbadcedcaae0e2e48ad8f0a55d",
@@ -145,8 +145,8 @@
       "reason": "Bundled Start/help/stats/ping artwork defaults and optional HELP_IMG_URL override with native config assertions."
     },
     "src/utils/rich_msg.rs": {
-      "sha256": "c7e2d064efa79deb11aadde2835fcf243366e46efba47de8bd844be8c225eeec",
-      "reason": "Normalize custom emoji wrappers before all rich send/edit truncation and Markdown conversion; retain banner upload and keyboard fallback behavior. Default shared rich text/caption sends and edits to non-nested blockquote layout before truncation."
+      "sha256": "91c346d5d9d44ff8fe54069f57cfb15efbc339b5b5d14469f65be2caf4d8550b",
+      "reason": "Normalize custom emoji wrappers before all rich send/edit truncation and Markdown conversion; retain banner upload and keyboard fallback behavior. Default shared rich text/caption sends and edits to non-nested blockquote layout before truncation. Share bounded streaming image downloads to avoid accumulating oversized remote image responses."
     },
     ".env.example": {
       "sha256": "16f3afabd665344152538aef47128d9100176b6a0bad4a99aeffe74d0575c884",
@@ -173,8 +173,8 @@
       "reason": "Wire minimal opt-in Telegram activity delivery or accurate logger instructions; no raw query logging."
     },
     "src/utils/mod.rs": {
-      "sha256": "883ee4079f660747d1b47bd58d0039392f19f80cddac12e355f14df5081bf947",
-      "reason": "Wire minimal opt-in Telegram activity delivery or accurate logger instructions; no raw query logging. Document optional process health probe / register shared structured UI card formatter."
+      "sha256": "471fba6c911e968e5c690ba5d06d9b510c99f7d057fc224da25f3710c624cc19",
+      "reason": "Wire minimal opt-in Telegram activity delivery or accurate logger instructions; no raw query logging. Document optional process health probe / register shared structured UI card formatter. Share bounded streaming image downloads to avoid accumulating oversized remote image responses."
     },
     "src/utils/inline.rs": {
       "sha256": "34d4cc839a62011e31e393dbb72b8f39570e00ae5851c435cb78da9d2fd33b90",

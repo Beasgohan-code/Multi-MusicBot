@@ -8,6 +8,7 @@
 //!   `editMessageCaption`, `editMessageReplyMarkup`, `deleteMessage`, `answerCallbackQuery`,
 //!   and `getUserProfilePhotos`/`getFile` for caching the bot's own avatar.
 
+use crate::utils::image_download::read_image_response;
 use crate::utils::premium_emoji::{emoji_id, fallback_for_id, normalize_emoji_html, premium_enabled, BLANK_BTN_TEXT};
 use anyhow::{anyhow, Result};
 use dashmap::DashMap;
@@ -561,15 +562,9 @@ impl TgRichClient {
             .unwrap_or("")
             .trim()
             .to_ascii_lowercase();
-        let bytes = resp
-            .bytes()
-            .await
-            .map_err(|e| anyhow!("photo download failed: {}", e.without_url()))?;
+        let bytes = read_image_response(resp, 10 * 1024 * 1024).await?;
         if bytes.len() < 256 {
             return Err(anyhow!("photo download too small ({} bytes)", bytes.len()));
-        }
-        if bytes.len() > 10 * 1024 * 1024 {
-            return Err(anyhow!("photo download too large ({} bytes)", bytes.len()));
         }
         let (ext, mime) = match mime.as_str() {
             "image/png" => ("png", "image/png"),
@@ -577,7 +572,7 @@ impl TgRichClient {
             "image/gif" => ("gif", "image/gif"),
             _ => ("jpg", "image/jpeg"),
         };
-        Ok((bytes.to_vec(), format!("photo.{ext}"), mime.to_string()))
+        Ok((bytes, format!("photo.{ext}"), mime.to_string()))
     }
 
     #[allow(clippy::too_many_arguments)]
@@ -793,7 +788,9 @@ impl TgRichClient {
             return Ok(false);
         };
         let dl_url = format!("{}/{file_path}", self.file_base);
-        let bytes = self.http.get(&dl_url).send().await.map_err(|e| anyhow!("avatar download failed: {}", e.without_url()))?.bytes().await.map_err(|e| anyhow!("avatar download failed: {}", e.without_url()))?;
+        let response = self.http.get(&dl_url).send().await
+            .map_err(|e| anyhow!("avatar download failed: {}", e.without_url()))?;
+        let bytes = read_image_response(response, 5 * 1024 * 1024).await?;
         if bytes.len() < 256 {
             return Ok(false);
         }
