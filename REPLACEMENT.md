@@ -296,3 +296,36 @@ test added for all seven language status templates, NOT RUN locally (Cargo absen
 Live Telegram latency comparisons, failed edit/probe handling and Render build
 for this revision remain NOT RUN. This is reduced /ping work and more accurate
 reporting, not a fix for slow audio or a general resource/performance benchmark.
+
+## Rich UI compatibility upgrade (Rust, not a Python SDK import)
+
+Reviewed Badmunda05/nextgram README at b2e7f2516f5b78e07971dc940c785c13a9714352:
+it installs via pip, requires Python 3.10+/httpx and exposes Python framework
+adapters. Its richer widgets require compatible clients and its README does not
+claim live verification of HTTP rich edits. It is not a Rust Telegram SDK. No
+Nextgram/Richgram package, undocumented widget endpoint or second runtime was
+added; this bot continues using the existing Rust Bot API rich-message client.
+This is not a claim that the Python SDK or all its widgets are integrated.
+
+Fixed a real remaining normal-emoji compatibility gap: localized Start/help and
+other strings contain literal tg-emoji tags, bypassing pe(). Translation lookup,
+legacy Markdown conversion and shared send/edit text/caption truncation now
+remove only custom-emoji wrapper tags when PREMIUM_EMOJIS is false/unset. Inner
+Unicode emoji/entities, bold/blockquote/link formatting and placeholders remain.
+Premium opt-in leaves wrappers/IDs unchanged. Normalization also runs before the
+short-message early return and before length limiting. It is idempotent and is
+not a general HTML sanitizer. No translated strings or custom IDs were deleted.
+
+Direct translated Teloxide messages benefit from lookup normalization; shared
+rich sends/edits additionally normalize their payloads. This does not promise
+rewriting every arbitrary manually assembled external HTML string sent outside
+these paths, auto-detecting viewer capability or retrying Telegram rejections.
+Malformed/empty emoji content cannot be reconstructed from absent fallback text.
+
+Two new static contracts observed RED before implementation and PASS afterward.
+30 offline checks pass; shell syntax and diff checks pass. Native tests added
+for Unicode fallback, premium preservation, uppercase/unknown wrappers, escaped
+literal text, idempotence and localized Start lookup across seven languages.
+They are NOT RUN locally because Cargo is absent; current-revision Rust build,
+actual Telegram custom-emoji rejection and rendered output remain open gates.
+No network speed, full feature parity or production-readiness claim is made.

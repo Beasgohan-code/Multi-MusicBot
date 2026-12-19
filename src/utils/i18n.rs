@@ -118,12 +118,13 @@ impl I18n {
     }
 
     pub fn get(&self, lang: &str, key: &str) -> String {
-        self.langs
+        let text = self.langs
             .get(lang)
             .and_then(|m| m.get(key))
             .or_else(|| self.langs.get("en").and_then(|m| m.get(key)))
-            .cloned()
-            .unwrap_or_else(|| key.to_string())
+            .map(String::as_str)
+            .unwrap_or(key);
+        crate::utils::premium_emoji::normalize_emoji_html(text)
     }
 
     pub fn canonical_command(&self, cmd: &str) -> Option<&str> {
@@ -148,6 +149,21 @@ impl I18n {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn localized_start_preserves_content_and_obeys_emoji_mode() {
+        let i18n = I18n::load("strings").unwrap();
+        for lang in ["en", "hi", "tr", "ar", "as", "ckb", "my"] {
+            let raw = &i18n.langs[lang]["start_1"];
+            let rendered = i18n.get(lang, "start_1");
+            assert_eq!(rendered, crate::utils::premium_emoji::normalize_emoji_html(raw));
+            assert!(rendered.contains("{0}"));
+            if !crate::utils::premium_emoji::premium_enabled() {
+                assert!(!rendered.contains("<tg-emoji"));
+            }
+        }
+        assert_eq!(i18n.get("missing", "missing_key"), "missing_key");
+    }
 
     #[test]
     fn loads_repo_strings_and_command_aliases() {

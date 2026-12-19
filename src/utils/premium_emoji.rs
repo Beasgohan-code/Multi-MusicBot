@@ -190,6 +190,21 @@ pub fn pe(key: &str) -> String {
     render_emoji(key, premium_enabled())
 }
 
+static RE_CUSTOM_EMOJI_TAG: Lazy<regex::Regex> = Lazy::new(|| {
+    regex::Regex::new(r"(?i)</?tg-emoji(?:\s[^<>]*)?>").expect("custom emoji tag pattern")
+});
+
+/// Preserve Unicode/entity contents and all other formatting, not custom wrappers.
+/// This is compatibility normalization, NOT an HTML sanitizer.
+fn normalize_emoji_html_mode(input: &str, premium: bool) -> String {
+    if premium { input.to_string() }
+    else { RE_CUSTOM_EMOJI_TAG.replace_all(input, "").into_owned() }
+}
+
+pub fn normalize_emoji_html(input: &str) -> String {
+    normalize_emoji_html_mode(input, premium_enabled())
+}
+
 /// Return the raw custom emoji ID for Bot API 9.4+ `icon_custom_emoji_id` buttons.
 pub fn emoji_id(key: &str) -> Option<&'static str> {
     PREMIUM_EMOJIS.get(key).map(|(id, _)| *id)
@@ -272,6 +287,18 @@ pub fn format_now_playing_card_labels(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn embedded_custom_markup_honors_normal_mode_without_losing_rich_text() {
+        let html = "<blockquote><b>Hello</b> <tg-emoji emoji-id=\"123\">🎶</tg-emoji> &amp; <i>world</i></blockquote>";
+        let plain = "<blockquote><b>Hello</b> 🎶 &amp; <i>world</i></blockquote>";
+        assert_eq!(normalize_emoji_html_mode(html, false), plain);
+        assert_eq!(normalize_emoji_html_mode(html, true), html);
+        assert_eq!(normalize_emoji_html_mode(&normalize_emoji_html_mode(html, false), false), plain);
+        assert_eq!(normalize_emoji_html_mode("<TG-EMOJI emoji-id='unknown'>▶️</TG-EMOJI>", false), "▶️");
+        assert_eq!(normalize_emoji_html_mode("&lt;tg-emoji&gt; text", false), "&lt;tg-emoji&gt; text");
+        assert_eq!(normalize_emoji_html_mode("<tg-emoji-extra>text</tg-emoji-extra>", false), "<tg-emoji-extra>text</tg-emoji-extra>");
+    }
 
     #[test]
     fn preserves_all_150_premium_emojis() {

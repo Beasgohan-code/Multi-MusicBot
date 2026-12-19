@@ -145,16 +145,16 @@
       "reason": "Bundled Start/help/stats/ping artwork defaults and optional HELP_IMG_URL override with native config assertions."
     },
     "src/utils/rich_msg.rs": {
-      "sha256": "60346b8c953ff164e970b53d1af6e544fac220fdb3d22fc2747e3559191a41b1",
-      "reason": "Embedded banner transport and shared non-mutating Unicode keyboard fallback serialization; preserve callback/URL/style."
+      "sha256": "03d3f7812074f38849b49bf769047d4b1dd36ddf45b15c0fcd44d40177bbd587",
+      "reason": "Normalize custom emoji wrappers before all rich send/edit truncation and Markdown conversion; retain banner upload and keyboard fallback behavior."
     },
     ".env.example": {
       "sha256": "16f3afabd665344152538aef47128d9100176b6a0bad4a99aeffe74d0575c884",
       "reason": "Document banner overrides and Unicode-default PREMIUM_EMOJIS setting."
     },
     "src/utils/premium_emoji.rs": {
-      "sha256": "25340c393ace668ab81ad20ef97707543127582ee0bb51a61b3efe1f268766b1",
-      "reason": "Preserve all custom IDs; Unicode-default body rendering with explicit PREMIUM_EMOJIS opt-in and registry fallback lookup."
+      "sha256": "4ed7dc4d2a929b15dd5b0a4e1f3126794a9a06265d92d318b786faf7d5eb8b75",
+      "reason": "Unicode-default custom emoji wrapper normalization with premium opt-in, preserving registry IDs and fallback glyphs."
     },
     "tests/integration_tests.rs": {
       "sha256": "39c215ea5ad73e41f52d216c6de00c89638b2002d53e7a99c82556815dfb6efc",
@@ -179,6 +179,10 @@
     "src/utils/inline.rs": {
       "sha256": "34d4cc839a62011e31e393dbb72b8f39570e00ae5851c435cb78da9d2fd33b90",
       "reason": "Remove repo advertisement from private /start; preserve commands/support/language/owner; omit empty optional owner row."
+    },
+    "src/utils/i18n.rs": {
+      "sha256": "1a7f3c15ed5e15c83904bf7a953300e564dc750d16d4a5d32ac18aca0fd0e55a",
+      "reason": "Normalize hard-coded custom emoji HTML according to operator mode at translation lookup, preserving text and language fallback."
     }
   },
   "uiReference": {

@@ -8,7 +8,7 @@
 //!   `editMessageCaption`, `editMessageReplyMarkup`, `deleteMessage`, `answerCallbackQuery`,
 //!   and `getUserProfilePhotos`/`getFile` for caching the bot's own avatar.
 
-use crate::utils::premium_emoji::{emoji_id, fallback_for_id, premium_enabled, BLANK_BTN_TEXT};
+use crate::utils::premium_emoji::{emoji_id, fallback_for_id, normalize_emoji_html, premium_enabled, BLANK_BTN_TEXT};
 use anyhow::{anyhow, Result};
 use dashmap::DashMap;
 use once_cell::sync::Lazy;
@@ -172,7 +172,7 @@ pub fn rich_md(input: &str) -> String {
     let s = RE_MD_BOLD.replace_all(&s, "<b>$1</b>");
     let s = RE_MD_ITALIC.replace_all(&s, "<i>$1</i>");
     let s = RE_MD_CODE.replace_all(&s, "<code>$1</code>");
-    s.into_owned()
+    normalize_emoji_html(&s)
 }
 
 /// Truncate HTML to `limit` chars without breaking tags or entities:
@@ -180,6 +180,9 @@ pub fn rich_md(input: &str) -> String {
 /// closing tags plus the ellipsis, so the result is always valid HTML
 /// within the limit (Telegram caption limit is 1024).
 pub fn truncate_html(html: &str, limit: usize) -> String {
+    // Run even for short captions: bundled translations may contain raw tags.
+    let normalized = normalize_emoji_html(html);
+    let html = normalized.as_str();
     if html.chars().count() <= limit {
         return html.to_string();
     }

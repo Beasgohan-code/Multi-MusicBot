@@ -96,3 +96,15 @@ panel coexistence are NOT RUN locally (Cargo/Docker absent). Prior user-provided
 Render logs prove an earlier native release/image build, not this revision.
 Before acceptance: test normal/paused/no-track/stale-queue/channel cases, failing
 photo upload, repeated requests and original-panel ticking/callback permissions.
+
+
+### Richgram / Nextgram compatibility decision
+
+Reviewed [Nextgram README](https://github.com/Badmunda05/nextgram/tree/b2e7f2516f5b78e07971dc940c785c13a9714352):
+Python pip package and framework adapters, not a drop-in Rust dependency. Its
+README requires compatible clients for native rich widgets and notes HTTP rich
+edits are not verified live. We retained the Rust Bot API renderer rather than
+claiming SDK integration or enabling unverified widget endpoints. New shared
+Unicode normalization closes literal tg-emoji tags in localized rich screens,
+while preserving custom-mode IDs and ordinary HTML. See REPLACEMENT.md for scope
+and current evidence: 30 offline checks; native/live tests still not run locally.
