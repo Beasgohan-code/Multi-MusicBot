@@ -48,7 +48,12 @@ async fn end_to_end_offline_music_pipeline() {
     assert_eq!(qm.advance(-100999).unwrap().id, "dQw4w9WgXcQ");
 
     let card = format_now_playing_card("Test Track", "03:32", "Tester", "Audio", None);
-    assert!(card.contains("6066500426377732551"));
+    if aoitgmusicbot::utils::premium_emoji::premium_enabled() {
+        assert!(card.contains("6066500426377732551"));
+    } else {
+        assert!(card.contains("🎶"));
+        assert!(!card.contains("<tg-emoji"));
+    }
 
     let _ = voice.stop_stream(-100999).await;
     assert!(voice.active_voice_chats().is_empty());

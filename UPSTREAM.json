@@ -155,6 +155,10 @@
     "src/utils/premium_emoji.rs": {
       "sha256": "25340c393ace668ab81ad20ef97707543127582ee0bb51a61b3efe1f268766b1",
       "reason": "Preserve all custom IDs; Unicode-default body rendering with explicit PREMIUM_EMOJIS opt-in and registry fallback lookup."
+    },
+    "tests/integration_tests.rs": {
+      "sha256": "39c215ea5ad73e41f52d216c6de00c89638b2002d53e7a99c82556815dfb6efc",
+      "reason": "Check expected rich card output for explicit premium mode versus Unicode default; retain playback failure assertions."
     }
   },
   "uiReference": {
