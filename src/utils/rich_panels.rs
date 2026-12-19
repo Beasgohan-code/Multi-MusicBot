@@ -474,6 +474,73 @@ impl PanelManager {
         }
     }
 
+    /// Shared image/text delivery; neither renderer nor upload changes panel ownership.
+    async fn send_track_card(
+        &self,
+        tg: &TgRichClient,
+        chat_id: i64,
+        track: &QueuedTrack,
+        caption: &str,
+        kb: &RichKeyboard,
+        played: &str,
+    ) -> anyhow::Result<(i32, bool)> {
+        let card_path = build_now_playing_card(
+            &track.title,
+            "Multi MusicBot",
+            &track.duration_label,
+            &track.requested_by,
+            played,
+            track.thumbnail.as_deref(),
+        )
+        .await
+        .ok();
+
+        let (msg_id, is_photo) = if let Some(path) = card_path {
+            match tg
+                .send_photo_file(chat_id, &path, caption, Some(kb), None)
+                .await
+            {
+                Ok(id) => (id, true),
+                Err(_) => {
+                    let id = tg
+                        .send_message(chat_id, caption, Some(kb), None, true)
+                        .await?;
+                    (id, false)
+                }
+            }
+        } else {
+            let id = tg
+                .send_message(chat_id, caption, Some(kb), None, true)
+                .await?;
+            (id, false)
+        };
+
+        Ok((msg_id, is_photo))
+    }
+
+    /// A static mirror: never delete, register, or replace the ticking live panel.
+    pub async fn send_snapshot(
+        &self,
+        tg: &TgRichClient,
+        queue: &QueueManager,
+        destination: i64,
+        source_chat: i64,
+        autoplay: bool,
+    ) -> anyhow::Result<i32> {
+        let tracks = queue.list(source_chat);
+        let track = tracks.first().ok_or_else(|| anyhow::anyhow!("queue changed before snapshot"))?;
+        let texts = self.texts_for(destination).await;
+        let caption = format!("<b>{}</b>\n\n{}",
+            texts.get("panel_snapshot_label", "📸 Player snapshot · not live"),
+            now_playing_body(track, &tracks, autoplay, &texts));
+        let played = fmt_secs(track.position_secs);
+        // Mirrors deliberately have no transport controls: the live panel remains
+        // the sole control surface and callbacks cannot cross channel/chat context.
+        let kb = Vec::new();
+        let (message_id, _) = self.send_track_card(tg, destination, track, &caption, &kb, &played).await?;
+        Ok(message_id)
+    }
+
     /// Generate thumbnail, send Now Playing photo card, replace any old panel, and track it.
     pub async fn spawn_now_playing(
         &self,
@@ -508,36 +575,7 @@ impl PanelManager {
             &texts,
         );
 
-        let card_path = build_now_playing_card(
-            &track.title,
-            "Multi MusicBot",
-            &track.duration_label,
-            &track.requested_by,
-            &played,
-            track.thumbnail.as_deref(),
-        )
-        .await
-        .ok();
-
-        let (msg_id, is_photo) = if let Some(path) = card_path {
-            match tg
-                .send_photo_file(chat_id, &path, &caption, Some(&kb), None)
-                .await
-            {
-                Ok(id) => (id, true),
-                Err(_) => {
-                    let id = tg
-                        .send_message(chat_id, &caption, Some(&kb), None, true)
-                        .await?;
-                    (id, false)
-                }
-            }
-        } else {
-            let id = tg
-                .send_message(chat_id, &caption, Some(&kb), None, true)
-                .await?;
-            (id, false)
-        };
+        let (msg_id, is_photo) = self.send_track_card(tg, chat_id, track, &caption, &kb, &played).await?;
 
         self.active.insert(
             chat_id,
@@ -706,6 +744,20 @@ impl PanelManager {
 mod tests {
     use super::*;
     use crate::utils::premium_emoji::BLANK_BTN_TEXT;
+
+    #[tokio::test]
+    async fn empty_snapshot_does_not_touch_the_live_panel() {
+        let manager = PanelManager::default();
+        manager.active.insert(-1001, ActivePanel {
+            chat_id: -1001, message_id: 77, vidid: "existing".to_string(),
+            menu_page: None, is_photo: true,
+        });
+        let queue = QueueManager::new();
+        let client = TgRichClient::new("unused-no-network".to_string());
+        assert!(manager.send_snapshot(&client, &queue, -1002, -1001, false).await.is_err());
+        assert_eq!(manager.active.len(), 1);
+        assert_eq!(manager.active.get(&-1001).unwrap().message_id, 77);
+    }
 
     #[test]
     fn builds_exact_5_row_main_panel_and_3_page_menu() {

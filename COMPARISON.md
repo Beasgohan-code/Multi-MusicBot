@@ -45,3 +45,54 @@ revoked assistants, concurrent playback/recovery and queue persistence. Only the
 consider missing AI/DJ/recognition features, with separate provider credentials,
 permissions, cost controls and tests. Do not mix Python Telegram namespaces or
 silently add externally executed plugins to chase feature-count parity.
+
+## Fiona / Kafka / Nobara source review
+
+Pinned sources inspected in this increment:
+
+- [Fiona](https://github.com/Beasgohan-code/Fiona/tree/3a56002f9ed74d209c5ea2e1a4008b29c848a410):
+  `music/AoiMusic/utils/rich_panels.py`, player source, logger and tests reviewed
+  across this session. Its panel module includes a mirror path used by `/player`
+  that does not replace the ticking primary panel. Our earlier `/player` alias
+  only emitted queue text even though photo generation already existed.
+- [Kafka master](https://github.com/Eldian-Network/Kafka/tree/79d447fb9ca3d7894154dc6dcebd5bfa598d6965):
+  tree has `Yumeko/modules` (admin, AFK, antiflood, anime, games, chatbot, etc.)
+  and a separate `Yumeko_Music` tree. The inspected `Yumeko/modules/start.py`
+  is commented-out code, not evidence of active startup handlers.
+- [Nobara master](https://github.com/Eldian-Network/Nobara/tree/e711418700d34ef7ea651b483f9f76ac5345853c):
+  tree lists similar management/anime/game modules; the inspected
+  `Nobara/modules/start.py` is also commented out. GitHub reports MIT for Nobara;
+  Kafka has no detected license. No code/assets from either were imported.
+
+These are intentionally scoped source findings. Module filenames do not prove
+working features, safe permissions or performance. There is no basis here to
+claim this Rust bot outperforms those bots, implements every anime/game/AI feature,
+or has full parity. “master” is the default branch of both Kafka and Nobara;
+if it also names a separate requested repository, its exact URL is still needed.
+
+### New Rust feature: player-image snapshots
+
+`/player`, `/playing`, `/cplayer`, `/cplaying` now attempt to send the actual
+album-driven Fiona-style photo when the resolved queue has a track and the voice
+engine reports an active call. `/queue` and `/cqueue` retain their text UI. Shared
+photo/text delivery was extracted from the existing live-panel path rather than
+copying its implementation. The original photo-failure text fallback remains.
+
+Snapshots are explicitly marked **not live**, do not take over the active-panel
+registry, delete the original panel or start another ticker. They intentionally
+omit transport buttons: the primary live panel remains the control surface,
+avoiding new cross-chat/channel callback routing. Source queue/channel selection
+remains the existing handler logic. No AI provider, external API, Python runtime,
+new media source or dependency was added. Engine-active means internal state,
+not new proof that listeners can hear audio. Repeated requests create separate
+snapshots; existing command rate-control behavior is unchanged.
+
+One static snapshot contract observed RED before implementation, then PASS.
+All 25 offline tests pass; shell syntax and diff checks pass. A native no-track
+snapshot test asserts the existing primary panel remains untouched before any
+network request; it is added but NOT RUN here. Rust compilation,
+new native behavior, upload failure handling and live Telegram snapshot/primary
+panel coexistence are NOT RUN locally (Cargo/Docker absent). Prior user-provided
+Render logs prove an earlier native release/image build, not this revision.
+Before acceptance: test normal/paused/no-track/stale-queue/channel cases, failing
+photo upload, repeated requests and original-panel ticking/callback permissions.

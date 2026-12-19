@@ -89,8 +89,8 @@
       "reason": "Rebrand visible bot identity; preserve source attribution and external provider identity."
     },
     "src/utils/rich_panels.rs": {
-      "sha256": "7cf0c5dcc3457de6b033b0815bb8668e85e3bdb49237fb432559bd4191d87e2a",
-      "reason": "Multi MusicBot visible identity; Fiona-inspired transport/discovery ordering, bounded escaped caption metadata and web-only title links; original callbacks retained."
+      "sha256": "84a8c24d0815d4cab7e05252a900417a4bbca3933fee064d2c2a85e78690b9f1",
+      "reason": "Multi MusicBot visible identity; Fiona-inspired transport/discovery ordering, bounded escaped caption metadata and web-only title links; original callbacks retained. Add read-only image snapshots for player aliases without replacing the ticking panel; share existing photo/text delivery."
     },
     "src/utils/thumbnails.rs": {
       "sha256": "44590c08df911565a524deb358db76b3a009d8177cbeff36f9c1ee98822096a5",
@@ -137,8 +137,8 @@
       "reason": "Exclude generated Python bytecode from optional offline operator tests."
     },
     "src/plugins/tools/mod.rs": {
-      "sha256": "ebe1aa39ddf3f4144f5068340c57a092257e42d4a47079f26c3b2590ba4445b7",
-      "reason": "Mobile help layout and independent help artwork selection; preserve callbacks and text fallbacks."
+      "sha256": "2c80e877c194d40c1fc6bff5aff8adb9eafe3bd1773efcb05e479bb5b11f6c87",
+      "reason": "Mobile help layout and independent help artwork selection; preserve callbacks and text fallbacks. Add read-only image snapshots for player aliases without replacing the ticking panel; share existing photo/text delivery."
     },
     "src/config/mod.rs": {
       "sha256": "352d33d1757c634f0feea42e0d95adeafc09428444ad902032202554f43f5ffe",

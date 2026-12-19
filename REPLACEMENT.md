@@ -261,3 +261,12 @@ One static start-panel contract observed RED then PASS; all 24 offline checks
 pass. Native assertions updated for no repository URL, retained owner contact,
 no-owner row omission and Commands callback reachability; native tests and live
 Telegram appearance NOT RUN locally. No new build dependency or runtime setting.
+
+## Player snapshot and reference comparison increment
+
+See COMPARISON.md for pinned Fiona, Kafka master and Nobara master findings.
+Player aliases now offer an explicitly static image snapshot for engine-active
+queues, without taking over the primary ticking panel or adding cross-chat
+transport controls. Queue commands retain their existing UI. Shared image/text
+delivery is reused. No Kafka/Nobara code was imported or new runtime dependency
+introduced. 25 offline tests pass; native/live verification remains open.

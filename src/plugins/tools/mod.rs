@@ -544,6 +544,16 @@ pub async fn handle_bot_and_tools_command(
                     .await;
                 return Ok(true);
             }
+            if matches!(cmd, "player" | "playing" | "cplayer" | "cplaying")
+                && state.voice.is_active(target_chat) {
+                if state.panels.send_snapshot(
+                    &state.tg_rich, &state.queue, chat_id, target_chat,
+                    state.db.is_autoplay(target_chat),
+                ).await.is_ok() {
+                    return Ok(true);
+                }
+                // Keep the existing queue-text response if the snapshot cannot be sent.
+            }
             let cur = &tracks[0];
             let cplay = if channel { "c" } else { "g" };
             let text = playing_now_text(state, &lang, cur, tracks.len().saturating_sub(1));
