@@ -175,6 +175,10 @@
     "src/utils/mod.rs": {
       "sha256": "567865ff4de2ce3b4e850fc2a423adab9e9591fa20fe31c38f0104728676294a",
       "reason": "Wire minimal opt-in Telegram activity delivery or accurate logger instructions; no raw query logging."
+    },
+    "src/utils/inline.rs": {
+      "sha256": "34d4cc839a62011e31e393dbb72b8f39570e00ae5851c435cb78da9d2fd33b90",
+      "reason": "Remove repo advertisement from private /start; preserve commands/support/language/owner; omit empty optional owner row."
     }
   },
   "uiReference": {

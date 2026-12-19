@@ -246,3 +246,18 @@ format, NOT RUN locally. Telegram permissions, successful delivery/failure/netwo
 handling and Mongo persistence NOT RUN live. Earlier Unicode-default fallback is
 unchanged; PREMIUM_EMOJIS=false/unset uses normal emojis for centralized UI. This
 new sender uses ordinary Unicode irrespective of premium mode.
+
+## Start panel cleanup
+
+Removed the repository/source-link button from the private /start keyboard.
+Repository configuration, source history and licensing/provenance files remain
+intact; this is a UI change, not concealment of source origin. Commands, Add to
+Group, support/channel links, language and optional owner contact remain. If no
+owner is configured, no empty owner row is emitted; Commands stays reachable.
+Group /start had no repository button and is unchanged. Existing messages are
+not edited retroactively: send /start again after deployment for the new panel.
+
+One static start-panel contract observed RED then PASS; all 24 offline checks
+pass. Native assertions updated for no repository URL, retained owner contact,
+no-owner row omission and Commands callback reachability; native tests and live
+Telegram appearance NOT RUN locally. No new build dependency or runtime setting.

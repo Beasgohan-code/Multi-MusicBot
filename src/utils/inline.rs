@@ -7,7 +7,7 @@ use crate::config::AppConfig;
 use crate::utils::i18n::I18n;
 use crate::utils::rich_msg::{pbtn, pbtn_url, pbtn_user, BtnStyle, RichBtn, RichKeyboard};
 
-/// Exact 5-row `/start` private panel matching `AoiMusic/utils/inline/start.py:private_panel`.
+/// Private welcome panel; no source-repository advertisement or empty owner row.
 pub fn private_panel(i18n: &I18n, lang: &str, cfg: &AppConfig, bot_username: &str) -> RichKeyboard {
     let owner_id = cfg.owner_ids.first().copied().unwrap_or(0);
     let mut rows: RichKeyboard = vec![
@@ -48,13 +48,9 @@ pub fn private_panel(i18n: &I18n, lang: &str, cfg: &AppConfig, bot_username: &st
             Some("CROWN_OWNER"),
         ));
     }
-    row4.push(pbtn_url(
-        i18n.get(lang, "S_B_6"),
-        &cfg.github_repo,
-        None,
-        Some("LINK"),
-    ));
-    rows.push(row4);
+    if !row4.is_empty() {
+        rows.push(row4);
+    }
 
     rows.push(vec![pbtn(
         i18n.get(lang, "S_B_8"),
@@ -496,7 +492,7 @@ mod tests {
     use super::*;
 
     #[test]
-    fn private_panel_has_exact_5_rows() {
+    fn private_panel_hides_repository_and_omits_empty_owner_row() {
         let i18n = I18n::load("strings").unwrap();
         let cfg = AppConfig::from_lookup(|k| match k {
             "API_ID" => Some("12345".into()),
@@ -512,8 +508,16 @@ mod tests {
         assert!(rows[0][0].url.as_deref().unwrap().contains("startgroup=true"));
         assert_eq!(rows[1].len(), 2);
         assert_eq!(rows[2][0].callback_data.as_deref(), Some("LG"));
-        assert_eq!(rows[3].len(), 2);
+        assert_eq!(rows[3].len(), 1);
         assert_eq!(rows[4][0].callback_data.as_deref(), Some("settings_back_helper"));
+        assert!(rows.iter().flatten().all(|button| button.url.as_deref() != Some(cfg.github_repo.as_str())));
+        assert_eq!(rows[3][0].url.as_deref(), Some("tg://user?id=999999"));
+        let mut without_owner = cfg.clone();
+        without_owner.owner_ids.clear();
+        let rows = private_panel(&i18n, "en", &without_owner, "MultiMusicBot");
+        assert_eq!(rows.len(), 4);
+        assert!(rows.iter().all(|row| !row.is_empty()));
+        assert_eq!(rows[3][0].callback_data.as_deref(), Some("settings_back_helper"));
     }
 
     #[test]
