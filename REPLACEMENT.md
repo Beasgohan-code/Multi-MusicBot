@@ -413,3 +413,28 @@ Remote native job outcome must be inspected separately; configuring a job is not
 proof of successful native compilation/testing, and even successful tests are
 not a live Telegram/playback/Mongo integration acceptance. These steps do not
 make required branch protection settings automatically.
+
+## Default blockquote HTML layout
+
+Shared rich-message text/photo sends and edits now apply blockquote layout before
+Telegram length truncation, including short messages. This wraps already escaped
+HTML without flattening headings, links, emoji or inline code. Existing quote
+cards (including expandable/uppercase quote tags) and preformatted blocks remain
+unchanged, avoiding nested Telegram blockquotes and damaged code/log layouts.
+Empty content remains empty. This is a presentation helper, not an HTML sanitizer;
+callers must still escape untrusted data. Button payloads/permissions and original
+Start/player images, classic /ping and offline-update policy are unchanged.
+
+Coverage is the shared rich client only. Direct Teloxide responses not routed
+through it are not universally rewritten, so this is not a literal every-message
+claim. Existing quote cards with extra text outside remain as authored rather
+than becoming nested. Existing messages require a new send/edit to change style.
+No native heading/table widget or additional Python runtime is introduced.
+
+Two static blockquote contracts observed RED then PASS. 42 offline checks pass;
+shell syntax/diff checks pass. Native tests added for idempotence, ordinary rich
+HTML, escaped text, existing/expandable/uppercase quotes and preformatted/empty
+content; short-message truncation expectation updated intentionally. Current
+revision native compilation/rendering and Telegram visual acceptance are not yet
+verified. See GitHub Actions for actual native test/build status, not these static
+contracts. No live production settings were changed.

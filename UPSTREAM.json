@@ -145,8 +145,8 @@
       "reason": "Bundled Start/help/stats/ping artwork defaults and optional HELP_IMG_URL override with native config assertions."
     },
     "src/utils/rich_msg.rs": {
-      "sha256": "03d3f7812074f38849b49bf769047d4b1dd36ddf45b15c0fcd44d40177bbd587",
-      "reason": "Normalize custom emoji wrappers before all rich send/edit truncation and Markdown conversion; retain banner upload and keyboard fallback behavior."
+      "sha256": "c7e2d064efa79deb11aadde2835fcf243366e46efba47de8bd844be8c225eeec",
+      "reason": "Normalize custom emoji wrappers before all rich send/edit truncation and Markdown conversion; retain banner upload and keyboard fallback behavior. Default shared rich text/caption sends and edits to non-nested blockquote layout before truncation."
     },
     ".env.example": {
       "sha256": "16f3afabd665344152538aef47128d9100176b6a0bad4a99aeffe74d0575c884",

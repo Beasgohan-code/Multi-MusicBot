@@ -182,7 +182,8 @@ pub fn rich_md(input: &str) -> String {
 pub fn truncate_html(html: &str, limit: usize) -> String {
     // Run even for short captions: bundled translations may contain raw tags.
     let normalized = normalize_emoji_html(html);
-    let html = normalized.as_str();
+    let quoted = crate::utils::ui_cards::blockquote_html(&normalized);
+    let html = quoted.as_str();
     if html.chars().count() <= limit {
         return html.to_string();
     }
@@ -866,8 +867,8 @@ mod tests {
         let out2 = truncate_html(&html2, 1024);
         assert!(out2.chars().count() <= 1024);
         assert!(!out2.contains("&am…") && !out2.contains("&…"), "{out2}");
-        // Short input untouched; tg-emoji tags close too.
-        assert_eq!(truncate_html("<b>hi</b>", 1024), "<b>hi</b>");
+        // Short input receives quote layout; tg-emoji tags close too.
+        assert_eq!(truncate_html("<b>hi</b>", 1024), "<blockquote><b>hi</b></blockquote>");
         let html3 = format!("<tg-emoji emoji-id=\"123\">🎵</tg-emoji>{}", "z".repeat(2000));
         let out3 = truncate_html(&html3, 100);
         assert!(out3.chars().count() <= 100);
