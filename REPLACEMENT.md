@@ -953,3 +953,28 @@ to scan rather than exempting /guard or /unpermit. Both native modes, explicit
 real-Mongo test and locked release remain gated on the following CI run; success
 is not inferred from library tests alone. Local80 Python tests pass, shell syntax
 and diff checks pass. Actual Telegram live auth/playback/deletion remains untested.
+
+Further CI gates exposed original-six-language key parity missing the new Guardian
+help key, and the offline pipeline's premium assertion still using the old music-
+note ID. Added real Guardian help translations in ar/as/ckb/hi/my/tr, preserving
+the strict parity tests (no English-copy workaround or exclusions). Added local
+mirrors of core-pack key/placeholder/emoji parity. Updated the exact premium notes
+ID assertion to pinned Fiona5039771357349413873; Unicode/no-fake-voice assertions
+remain.82 local Python checks pass. Both native library emoji modes have passed
+on remote runs; latest full integration/Mongo/release outcome remains pending at
+this point. These edits repair tests/translation omissions, not proof of live
+Telegram playback or production moderation readiness.
+
+### Final remote verification for this repair
+
+GitHub Actions run50619411652 at427cfced21fb08d4e7dc7982b43f91a35f78b7f9
+completed SUCCESS. Confirmed through jobs/step results: full native suite with
+PREMIUM_EMOJIS=false, full suite with true, explicit Guardian isolated REAL Mongo7
+atomic-claim test, locked voice-native release build and offline contracts. The
+ordinary native test invocations retain ignored production Mongo/media API tests;
+the isolated Guardian Mongo test is run separately, not mocked or inferred.
+Earlier pending/failure notes above are historical and superseded for this source.
+Final documentation-only follow-up does not alter the tested Rust source.
+82 local Python checks, bash syntax and diff whitespace checks pass. Actual live
+Telegram authorization, media playback, delivery/emoji appearance and Guardian
+production deletion remain NOT RUN; CI is not deployment or live proof.

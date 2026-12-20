@@ -312,3 +312,10 @@ admin report. `@admin`/`@admins` remain report triggers. Tagging notices, batche
 and shared moderation replies now use the same bounded premium-emoji formatting;
 Unicode mode still works. Full group enumeration requires a functioning assistant;
 the Bot API fallback may tag only admins/auth users, not every member.
+
+### Verified native regression repair
+
+The repaired source at `427cfce` passed GitHub Actions run `50619411652`: native
+Rust suites in both Unicode/premium emoji modes, Guardian's isolated real-MongoDB
+claim test, and the locked native release build. Live Telegram playback and
+production Guardian deletion remain separate acceptance gates—not verified by CI.
