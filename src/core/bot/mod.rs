@@ -454,8 +454,8 @@ pub async fn run_bot(state: Arc<AppState>) -> anyhow::Result<()> {
 
     crate::utils::activity_logger::emit(&state, crate::utils::activity_logger::ActivityEvent::Authenticated).await;
 
-    let mut dispatcher = Dispatcher::builder(bot, handler)
-        .dependencies(dptree::deps![state])
+    let mut dispatcher = Dispatcher::builder(bot.clone(), handler)
+        .dependencies(dptree::deps![state.clone()])
         .enable_ctrlc_handler()
         .build();
     // Render/container termination uses SIGTERM, not necessarily Ctrl+C.
@@ -470,7 +470,11 @@ pub async fn run_bot(state: Arc<AppState>) -> anyhow::Result<()> {
             }
         })
     };
+    let guardian_stop = tokio_util::sync::CancellationToken::new();
+    let guardian_task = tokio::spawn(crate::plugins::guardian::worker(bot.clone(), state.clone(), guardian_stop.clone()));
     dispatcher.dispatch().await;
+    guardian_stop.cancel();
+    let _ = guardian_task.await;
     #[cfg(unix)]
     sigterm_task.abort();
 
@@ -905,6 +909,10 @@ async fn handle_message(bot: Bot, msg: Message, state: Arc<AppState>) -> Respons
             }
             username_cache().insert(username.to_ascii_lowercase(), u.id.0);
         }
+    }
+
+    if crate::plugins::guardian::on_message(&bot, &state, &msg).await {
+        return Ok(());
     }
 
     // Service messages: cleanservice deletes join/leave notices. (The
@@ -1357,6 +1365,7 @@ async fn handle_edited_message(
     if !(msg.chat.is_group() || msg.chat.is_supergroup()) {
         return Ok(());
     }
+    crate::plugins::guardian::on_edit(&bot, &state, &msg).await;
     if !state.db.setting_bool(chat_id, "antiedit", false) {
         return Ok(());
     }

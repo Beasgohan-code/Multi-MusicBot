@@ -354,7 +354,7 @@
         "vidmode_3"
       ],
       "catalogueKeys": 361,
-      "englishKeys": 1081,
+      "englishKeys": 1082,
       "missingKeys": [
         "CLOSEMENU_BUTTON",
         "PL_B_3",
@@ -523,6 +523,7 @@
         "help_mgmt_bans",
         "help_mgmt_blacklists",
         "help_mgmt_group_tools",
+        "help_mgmt_guardian",
         "help_mgmt_locks",
         "help_mgmt_muting",
         "help_mgmt_notes_filters",
@@ -1421,7 +1422,7 @@
         "vidmode_3"
       ],
       "catalogueKeys": 353,
-      "englishKeys": 1081,
+      "englishKeys": 1082,
       "missingKeys": [
         "PL_B_2",
         "PL_B_3",
@@ -1598,6 +1599,7 @@
         "help_mgmt_bans",
         "help_mgmt_blacklists",
         "help_mgmt_group_tools",
+        "help_mgmt_guardian",
         "help_mgmt_locks",
         "help_mgmt_muting",
         "help_mgmt_notes_filters",
@@ -2503,7 +2505,7 @@
         "vidmode_3"
       ],
       "catalogueKeys": 360,
-      "englishKeys": 1081,
+      "englishKeys": 1082,
       "missingKeys": [
         "PL_B_3",
         "PM_B_3",
@@ -2673,6 +2675,7 @@
         "help_mgmt_bans",
         "help_mgmt_blacklists",
         "help_mgmt_group_tools",
+        "help_mgmt_guardian",
         "help_mgmt_locks",
         "help_mgmt_muting",
         "help_mgmt_notes_filters",
@@ -3574,7 +3577,7 @@
         "vidmode_3"
       ],
       "catalogueKeys": 356,
-      "englishKeys": 1081,
+      "englishKeys": 1082,
       "missingKeys": [
         "PL_B_2",
         "PL_B_3",
@@ -3748,6 +3751,7 @@
         "help_mgmt_bans",
         "help_mgmt_blacklists",
         "help_mgmt_group_tools",
+        "help_mgmt_guardian",
         "help_mgmt_locks",
         "help_mgmt_muting",
         "help_mgmt_notes_filters",
@@ -4645,7 +4649,7 @@
         "vidmode_3"
       ],
       "catalogueKeys": 352,
-      "englishKeys": 1081,
+      "englishKeys": 1082,
       "missingKeys": [
         "PL_B_2",
         "PL_B_3",
@@ -4823,6 +4827,7 @@
         "help_mgmt_bans",
         "help_mgmt_blacklists",
         "help_mgmt_group_tools",
+        "help_mgmt_guardian",
         "help_mgmt_locks",
         "help_mgmt_muting",
         "help_mgmt_notes_filters",
@@ -5723,7 +5728,7 @@
         "vidmode_3"
       ],
       "catalogueKeys": 355,
-      "englishKeys": 1081,
+      "englishKeys": 1082,
       "missingKeys": [
         "PL_B_2",
         "PL_B_3",
@@ -5898,6 +5903,7 @@
         "help_mgmt_bans",
         "help_mgmt_blacklists",
         "help_mgmt_group_tools",
+        "help_mgmt_guardian",
         "help_mgmt_locks",
         "help_mgmt_muting",
         "help_mgmt_notes_filters",
@@ -6806,7 +6812,7 @@
         "vidmode_3"
       ],
       "catalogueKeys": 363,
-      "englishKeys": 1081,
+      "englishKeys": 1082,
       "missingKeys": [
         "PL_B_3",
         "PM_B_3",
@@ -6973,6 +6979,7 @@
         "help_mgmt_bans",
         "help_mgmt_blacklists",
         "help_mgmt_group_tools",
+        "help_mgmt_guardian",
         "help_mgmt_locks",
         "help_mgmt_muting",
         "help_mgmt_notes_filters",
@@ -7875,7 +7882,7 @@
         "vidmode_3"
       ],
       "catalogueKeys": 357,
-      "englishKeys": 1081,
+      "englishKeys": 1082,
       "missingKeys": [
         "CLOSEMENU_BUTTON",
         "PL_B_3",
@@ -8048,6 +8055,7 @@
         "help_mgmt_bans",
         "help_mgmt_blacklists",
         "help_mgmt_group_tools",
+        "help_mgmt_guardian",
         "help_mgmt_locks",
         "help_mgmt_muting",
         "help_mgmt_notes_filters",
@@ -8954,7 +8962,7 @@
         "vidmode_3"
       ],
       "catalogueKeys": 361,
-      "englishKeys": 1081,
+      "englishKeys": 1082,
       "missingKeys": [
         "CLOSEMENU_BUTTON",
         "PL_B_3",
@@ -9123,6 +9131,7 @@
         "help_mgmt_bans",
         "help_mgmt_blacklists",
         "help_mgmt_group_tools",
+        "help_mgmt_guardian",
         "help_mgmt_locks",
         "help_mgmt_muting",
         "help_mgmt_notes_filters",
@@ -10027,7 +10036,7 @@
         "vidmode_3"
       ],
       "catalogueKeys": 359,
-      "englishKeys": 1081,
+      "englishKeys": 1082,
       "missingKeys": [
         "CLOSEMENU_BUTTON",
         "PL_B_3",
@@ -10198,6 +10207,7 @@
         "help_mgmt_bans",
         "help_mgmt_blacklists",
         "help_mgmt_group_tools",
+        "help_mgmt_guardian",
         "help_mgmt_locks",
         "help_mgmt_muting",
         "help_mgmt_notes_filters",
@@ -11102,7 +11112,7 @@
         "vidmode_3"
       ],
       "catalogueKeys": 359,
-      "englishKeys": 1081,
+      "englishKeys": 1082,
       "missingKeys": [
         "PL_B_2",
         "PL_B_3",
@@ -11273,6 +11283,7 @@
         "help_mgmt_bans",
         "help_mgmt_blacklists",
         "help_mgmt_group_tools",
+        "help_mgmt_guardian",
         "help_mgmt_locks",
         "help_mgmt_muting",
         "help_mgmt_notes_filters",
@@ -12179,7 +12190,7 @@
         "vidmode_3"
       ],
       "catalogueKeys": 361,
-      "englishKeys": 1081,
+      "englishKeys": 1082,
       "missingKeys": [
         "PL_B_3",
         "PM_B_3",
@@ -12348,6 +12359,7 @@
         "help_mgmt_bans",
         "help_mgmt_blacklists",
         "help_mgmt_group_tools",
+        "help_mgmt_guardian",
         "help_mgmt_locks",
         "help_mgmt_muting",
         "help_mgmt_notes_filters",
@@ -13250,7 +13262,7 @@
         "vidmode_3"
       ],
       "catalogueKeys": 357,
-      "englishKeys": 1081,
+      "englishKeys": 1082,
       "missingKeys": [
         "CLOSEMENU_BUTTON",
         "PL_B_2",
@@ -13423,6 +13435,7 @@
         "help_mgmt_bans",
         "help_mgmt_blacklists",
         "help_mgmt_group_tools",
+        "help_mgmt_guardian",
         "help_mgmt_locks",
         "help_mgmt_muting",
         "help_mgmt_notes_filters",
@@ -14331,7 +14344,7 @@
         "vidmode_3"
       ],
       "catalogueKeys": 363,
-      "englishKeys": 1081,
+      "englishKeys": 1082,
       "missingKeys": [
         "CLOSEMENU_BUTTON",
         "PL_B_3",
@@ -14498,6 +14511,7 @@
         "help_mgmt_bans",
         "help_mgmt_blacklists",
         "help_mgmt_group_tools",
+        "help_mgmt_guardian",
         "help_mgmt_locks",
         "help_mgmt_muting",
         "help_mgmt_notes_filters",
@@ -15405,7 +15419,7 @@
         "vidmode_3"
       ],
       "catalogueKeys": 362,
-      "englishKeys": 1081,
+      "englishKeys": 1082,
       "missingKeys": [
         "CLOSEMENU_BUTTON",
         "PL_B_3",
@@ -15573,6 +15587,7 @@
         "help_mgmt_bans",
         "help_mgmt_blacklists",
         "help_mgmt_group_tools",
+        "help_mgmt_guardian",
         "help_mgmt_locks",
         "help_mgmt_muting",
         "help_mgmt_notes_filters",
@@ -16479,7 +16494,7 @@
         "vidmode_3"
       ],
       "catalogueKeys": 361,
-      "englishKeys": 1081,
+      "englishKeys": 1082,
       "missingKeys": [
         "CLOSEMENU_BUTTON",
         "PL_B_3",
@@ -16648,6 +16663,7 @@
         "help_mgmt_bans",
         "help_mgmt_blacklists",
         "help_mgmt_group_tools",
+        "help_mgmt_guardian",
         "help_mgmt_locks",
         "help_mgmt_muting",
         "help_mgmt_notes_filters",
@@ -17551,7 +17567,7 @@
         "vidmode_3"
       ],
       "catalogueKeys": 358,
-      "englishKeys": 1081,
+      "englishKeys": 1082,
       "missingKeys": [
         "PL_B_3",
         "PM_B_3",
@@ -17723,6 +17739,7 @@
         "help_mgmt_bans",
         "help_mgmt_blacklists",
         "help_mgmt_group_tools",
+        "help_mgmt_guardian",
         "help_mgmt_locks",
         "help_mgmt_muting",
         "help_mgmt_notes_filters",

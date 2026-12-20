@@ -827,3 +827,62 @@ API-description non-disclosure. 70 local Python checks pass; native current
 build/tests and live acceptance remain unverified. Prior native CI failure
 observed but logs inaccessible due outbound results-host restriction; exact
 failure cause unknown, not assumed fixed by this increment. Diff check passes.
+
+## Guardian opt-in media/edit defender
+
+Implemented native module, not docs-only: command interception for / and .,
+normal-message media scheduling, edited-message scheduling and a dispatcher-owned
+Mongo worker. New private collections guardian_settings/guardian_jobs use compound
+bot+chat identity; message jobs additionally include ID, type and settings revision.
+Mongo _id uniqueness plus $setOnInsert deduplicate observed updates; due worker
+find_one_and_update atomically claims pending jobs and scopes every scan by bot.
+No raw content, filenames or user names stored in jobs/permits. Added due index.
+No legacy collection/schema renamed. Settings/permits persist; no memory-only fallback.
+
+Bot owner or fresh getChatMember owner/admin with BOTH restrict+promote rights may
+use every Guardian command. Sudo/auth/approved are not alternative permissions;
+anonymous sender_chat commands and channel identities denied. Reply-only permits
+are per chat, capped at100 IDs; list is numeric IDs, never injected user HTML.
+Default off; timers 60..21600 seconds with explicit units/off and checked overflow.
+Edit-only/media-only setters disable the opposite timer. /guard does not invent a
+timer. Both current bot delete permission and latest durable settings/revision/
+permit state are checked before deletion. Exempt users are only explicit Guardian
+permits; this bot's own messages are not scheduled. Other existing moderation may
+still delete immediately, including anti-edit; permit is not a universal bypass.
+
+Bounded 256 striped per-chat locks serialize config/schedule/delete within the
+supported single consumer. Each configuration/permit mutation increments revision,
+conservatively cancelling ALL prior pending jobs in that chat, not only a target
+user's. New updates use a new job identity after a revision. Repeated edits in one
+revision do not reset the first deadline. Worker starts after dispatcher setup and
+stops/joins when polling ends; cancellation may interrupt an in-flight request,
+leaving its job claimed. One process per bot remains required: this is NOT a full
+multi-instance fencing protocol. Do not operate independent configuration writers.
+
+At-most-once attempts, NOT guaranteed deletion: claimed jobs are never automatically
+reclaimed. Crash after claim, permissions loss, rate limits, database failure or
+ambiguous Telegram response may leave a claimed/failed/cancelled job and an undeleted
+message. Pending jobs recover after restart; configured update backlog dropping
+still intentionally loses unseen updates. Deadline is server observation time,
+not original sent/edit time. 20 due jobs/pass plus2s pause; no exact-time guarantee.
+Success removes same-message jobs only after Telegram acknowledgement. Failed/
+claimed/cancelled records have no TTL/automatic retention cleanup yet; operators
+must monitor collection growth. No raw API errors logged; fixed failure warnings.
+
+Added English Guardian help category (other locales fall back) without changing
+existing buttons/banners. Strict timer/authority/scope/permit/revision tests and
+message-parser/media-shape native tests included. Native isolated real-Mongo test
+is explicitly ignored until GUARDIAN_TEST_MONGO_URI is provided; it checks atomic
+concurrent claims, cross-bot isolation and non-reclaim after worker restart, using
+only a fresh unique guardian_test_* database. No mocked success claimed. Two static
+wiring/persistence contracts observed RED then PASS. 73 local Python checks pass;
+native build/tests, real Mongo integration and Telegram authorization/deletion/
+recovery acceptance NOT RUN locally. Production enablement remains gated on those
+checks, including revoked rights, crashes, network ambiguity and existing rules.
+
+The offline/native CI workflow now provisions an isolated Mongo7 service and
+explicitly runs the ignored real-Mongo Guardian test after native mode tests.
+Mongo binds only runner loopback; no production URI is used. This CI integration
+contract also observed RED then PASS. The CI invocation has not yet completed;
+it is evidence of test wiring, not evidence of passing Mongo behavior. Earlier
+native failures can prevent this step from running until resolved.

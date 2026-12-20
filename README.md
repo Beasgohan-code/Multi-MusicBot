@@ -261,3 +261,39 @@ unsupported composed sequences stay Unicode. `PREMIUM_EMOJIS=false` still strips
 custom wrappers and selects Unicode button icons. This is not a guarantee that
 Telegram accepts custom emoji for your bot. Direct Teloxide sends, native rich
 HTML tables, text inside images and unknown emoji are outside this conversion.
+
+## 🛡️ Guardian — delayed media and edit deletion
+
+Guardian is **off by default**, scoped to this bot and chat, and backed by MongoDB.
+It handles photos, videos, voice notes, audio and documents, plus edited messages.
+
+| Command (also accepts `.` instead of `/`) | Effect |
+| --- | --- |
+| `/setdelay 5m` | Set both edit and media timers |
+| `/editdelay 5m` | Edits only; disable the media timer |
+| `/mediadelay 5m` | Media only; disable the edit timer |
+| `/setdelay off` | Disable both timers |
+| `/guard on` / `/guard off` | Enable/disable Guardian |
+| `/permit` / `/unpermit` | Reply to an identifiable user's message to add/remove a permit |
+| `/permitlist` | Show permitted user IDs for this chat |
+
+Durations require a suffix (`s`, `m`, `h`), from **60 seconds to 6 hours**. Configure
+a timer and then enable Guardian. All commands, including permitlist, require the
+bot owner, chat owner, or an admin with **both Ban users and Add admins rights**.
+Anonymous/channel senders are rejected. Sudo/music-auth/approved status alone does
+not grant access or exemption. Bot requires **Delete messages** rights.
+
+Permits exempt users only from Guardian, not other moderation features. Disable
+existing immediate anti-edit/media locks separately if delayed-only behavior is
+wanted. Every settings/permit change invalidates older pending Guardian jobs in
+that chat. Timers start when the qualifying update is observed; duplicate updates
+and repeated edits do not extend that revision's first deadline. No backfill of
+historical messages or offline updates discarded at startup is possible.
+
+Pending jobs survive process restart. Before execution, current settings, permits,
+revision and bot rights are rechecked. An atomic claim prevents duplicate worker
+attempts; crashes after claim or unknown API results are **not retried**. This
+favors avoiding stale deletion over guaranteed cleanup. At most 20 due jobs are
+processed per two-second pass, so backlog/network delay can make deletion late.
+Use one active bot consumer per token. Live Telegram/Mongo deletion acceptance is
+still pending; do not enable in a production group before isolated testing.

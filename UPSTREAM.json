@@ -101,8 +101,8 @@
       "reason": "Rebrand visible bot identity; preserve source attribution and external provider identity. Best-effort opt-in normal shutdown card and Unix SIGTERM dispatcher stop; no cleanup success claims. Shutdown-aware process health, no-store response headers and nonblocking authorized metrics collection. Integrated Fiona-style bounded native liveness self-ping and lifecycle aliases."
     },
     "README.md": {
-      "sha256": "c39253acf444ea211dd10a0c647850b137e9accb0976c03bb2525f2c3219a9c2",
-      "reason": "Visible rebrand, corrected port/build instructions, optional offline preflight and explicit verification limits. Document optional process health probe / register shared structured UI card formatter. Fresh startup clears offline pending updates; classic rich ping restored on request with accurate timing/resource labels. Real native-rich startup identity table with confirmed-rejection fallback / localized expandable public welcome; accurate runtime state only. Shutdown-aware process health, no-store response headers and nonblocking authorized metrics collection. Integrated Fiona-style bounded native liveness self-ping and lifecycle aliases. Document and verify 40 starter locales and English fallback. Expand 17 starter translation catalogues from pinned MIT Fiona source; missing keys remain explicit. Add and verify pinned translated helper templates for 17 languages. Translate and verify corrected Play and Playlist runtime help in 17 expanded locales. Enable custom emoji preference by default per user request; explicit Unicode override retained. Prefer pinned Fiona supplemental emoji packs and promote shared HTML text glyphs with Unicode compatibility override."
+      "sha256": "fddcbb9d9a2ae2d522daaf99aa87d4e6f11f96888a68522b8cb09f2d99b1d426",
+      "reason": "Visible rebrand, corrected port/build instructions, optional offline preflight and explicit verification limits. Document optional process health probe / register shared structured UI card formatter. Fresh startup clears offline pending updates; classic rich ping restored on request with accurate timing/resource labels. Real native-rich startup identity table with confirmed-rejection fallback / localized expandable public welcome; accurate runtime state only. Shutdown-aware process health, no-store response headers and nonblocking authorized metrics collection. Integrated Fiona-style bounded native liveness self-ping and lifecycle aliases. Document and verify 40 starter locales and English fallback. Expand 17 starter translation catalogues from pinned MIT Fiona source; missing keys remain explicit. Add and verify pinned translated helper templates for 17 languages. Translate and verify corrected Play and Playlist runtime help in 17 expanded locales. Enable custom emoji preference by default per user request; explicit Unicode override retained. Prefer pinned Fiona supplemental emoji packs and promote shared HTML text glyphs with Unicode compatibility override. Integrate opt-in Mongo-backed Guardian media/edit defender with strict command permissions and help."
     },
     "strings/langs/ar.yml": {
       "sha256": "a30742f9755a5e663a7636fbd84cb7ad527fa503d6fae4795b73957461202d13",
@@ -117,8 +117,8 @@
       "reason": "Rebrand visible bot identity; preserve source attribution and external provider identity. Wire minimal opt-in Telegram activity delivery or accurate logger instructions; no raw query logging. Replace image-based ping with small text send timing; label one actual measurement and remove misleading callback/resource values. Fresh startup clears offline pending updates; classic rich ping restored on request with accurate timing/resource labels. Real native-rich startup identity table with confirmed-rejection fallback / localized expandable public welcome; accurate runtime state only."
     },
     "strings/langs/en.yml": {
-      "sha256": "09df00a56cd634ed13586c476e884eaa157cee35936e57a67c14c9d8d8955db8",
-      "reason": "Rebrand visible bot identity; preserve source attribution and external provider identity. Wire minimal opt-in Telegram activity delivery or accurate logger instructions; no raw query logging. Replace image-based ping with small text send timing; label one actual measurement and remove misleading callback/resource values. Fresh startup clears offline pending updates; classic rich ping restored on request with accurate timing/resource labels. Real native-rich startup identity table with confirmed-rejection fallback / localized expandable public welcome; accurate runtime state only. Rename English add-to-group button from Summon me to Add me; URL and other locales unchanged. Match existing small-caps button typography: \u1d00\u1d05\u1d05 \u1d0d\u1d07."
+      "sha256": "456aaf0a0dab7a6fd1701f0a3759245ae844d7e74466ca3c664a519cba915a75",
+      "reason": "Rebrand visible bot identity; preserve source attribution and external provider identity. Wire minimal opt-in Telegram activity delivery or accurate logger instructions; no raw query logging. Replace image-based ping with small text send timing; label one actual measurement and remove misleading callback/resource values. Fresh startup clears offline pending updates; classic rich ping restored on request with accurate timing/resource labels. Real native-rich startup identity table with confirmed-rejection fallback / localized expandable public welcome; accurate runtime state only. Rename English add-to-group button from Summon me to Add me; URL and other locales unchanged. Match existing small-caps button typography: \u1d00\u1d05\u1d05 \u1d0d\u1d07. Integrate opt-in Mongo-backed Guardian media/edit defender with strict command permissions and help."
     },
     "strings/langs/hi.yml": {
       "sha256": "9f33eab303ba7082c361d71008d7ed11a18ec22ee6d1d3786d86e67f7014c836",
@@ -137,8 +137,8 @@
       "reason": "Exclude generated Python bytecode from optional offline operator tests."
     },
     "src/plugins/tools/mod.rs": {
-      "sha256": "b03e0139fb73bcf4d2f2e92d93b03797b370f222aa95215cab57b0aa8978592c",
-      "reason": "Mobile help layout and independent help artwork selection; preserve callbacks and text fallbacks. Add read-only image snapshots for player aliases without replacing the ticking panel; share existing photo/text delivery. Replace image-based ping with small text send timing; label one actual measurement and remove misleading callback/resource values. Fresh startup clears offline pending updates; classic rich ping restored on request with accurate timing/resource labels. Real native-rich startup identity table with confirmed-rejection fallback / localized expandable public welcome; accurate runtime state only."
+      "sha256": "b8e9fa5b210f01a2b5dac0b0d48a170c9bb68d0c54f8698229e576e2de87bab9",
+      "reason": "Mobile help layout and independent help artwork selection; preserve callbacks and text fallbacks. Add read-only image snapshots for player aliases without replacing the ticking panel; share existing photo/text delivery. Replace image-based ping with small text send timing; label one actual measurement and remove misleading callback/resource values. Fresh startup clears offline pending updates; classic rich ping restored on request with accurate timing/resource labels. Real native-rich startup identity table with confirmed-rejection fallback / localized expandable public welcome; accurate runtime state only. Integrate opt-in Mongo-backed Guardian media/edit defender with strict command permissions and help."
     },
     "src/config/mod.rs": {
       "sha256": "352d33d1757c634f0feea42e0d95adeafc09428444ad902032202554f43f5ffe",
@@ -161,8 +161,8 @@
       "reason": "Check expected rich card output for explicit premium mode versus Unicode default; retain playback failure assertions."
     },
     "src/core/bot/mod.rs": {
-      "sha256": "587836725939f79aea9ab60b6edf29444581e14215ebf956b4b615b169151344",
-      "reason": "Wire minimal opt-in Telegram activity delivery or accurate logger instructions; no raw query logging. Fresh startup clears offline pending updates; classic rich ping restored on request with accurate timing/resource labels. Real native-rich startup identity table with confirmed-rejection fallback / localized expandable public welcome; accurate runtime state only. Best-effort opt-in normal shutdown card and Unix SIGTERM dispatcher stop; no cleanup success claims."
+      "sha256": "6b67a72f1c086da9df50a121938c9330b8e7950b7dc20dbdf302ac62b473a7a5",
+      "reason": "Wire minimal opt-in Telegram activity delivery or accurate logger instructions; no raw query logging. Fresh startup clears offline pending updates; classic rich ping restored on request with accurate timing/resource labels. Real native-rich startup identity table with confirmed-rejection fallback / localized expandable public welcome; accurate runtime state only. Best-effort opt-in normal shutdown card and Unix SIGTERM dispatcher stop; no cleanup success claims. Integrate opt-in Mongo-backed Guardian media/edit defender with strict command permissions and help."
     },
     "src/plugins/play/mod.rs": {
       "sha256": "ca55b1831f34c3e71c107235e3284f177e63ff054cfec2ae541959336ad47e4e",
@@ -191,6 +191,10 @@
     ".github/workflows/release.yml": {
       "sha256": "93c7fc9f646abfde419f9d3a1b6adea3b5f3fff3d3b196c2cbeff6618b39338b",
       "reason": "Require locked dependencies for existing native release tests/build; release scope unchanged."
+    },
+    "src/plugins/mod.rs": {
+      "sha256": "538efdad4303e48d88dbd2ecbb2ac9c574edd82d6d8c5f44334a38ca7115c487",
+      "reason": " Integrate opt-in Mongo-backed Guardian media/edit defender with strict command permissions and help."
     }
   },
   "uiReference": {

@@ -53,10 +53,10 @@ const MUSIC_HELPER_KEYS: &[&str] = &[
     "Auth", "Admin", "Active", "Play", "G-cast", "Bot", "P-List", "B-list", "Dev",
 ];
 
-/// 12 Group Management modules (names are callback ids; help texts
+/// 13 Group Management modules (names are callback ids; help texts
 /// are localized via `help_mgmt_*` keys).
 const MANAGEMENT_MODULE_NAMES: &[&str] = &[
-    "Admins", "AFK", "Bans", "Blacklists", "Group Tools", "Locks", "Muting", "Notes & Filters", "Purge", "Security", "Warns", "Welcome",
+    "Admins", "AFK", "Bans", "Blacklists", "Group Tools", "Locks", "Muting", "Notes & Filters", "Purge", "Security", "Warns", "Welcome", "Guardian",
 ];
 
 fn management_modules(state: &AppState, lang: &str) -> Vec<(&'static str, String)> {
@@ -73,6 +73,7 @@ fn management_modules(state: &AppState, lang: &str) -> Vec<(&'static str, String
         ("Security", format!("{} {}", pe("SHIELD_CHECK"), t(state, lang, "help_mgmt_security"))),
         ("Warns", format!("{} {}", pe("WARNING"), t(state, lang, "help_mgmt_warns"))),
         ("Welcome", format!("{} {}", pe("USERS_GROUP"), t(state, lang, "help_mgmt_welcome"))),
+        ("Guardian", format!("{} {}", pe("SHIELD_CHECK"), t(state, lang, "help_mgmt_guardian"))),
     ]
 }
 
@@ -114,7 +115,7 @@ fn help_emoji_key(label: &str) -> &'static str {
         "locks" => "LOCK",
         "purge" => "TRASH_DELETE",
         "blacklists" => "BAN_BLOCK",
-        "security" => "SHIELD_CHECK",
+        "security" | "guardian" => "SHIELD_CHECK",
         "welcome" => "USERS_GROUP",
         "notes & filters" => "DOCUMENT_RULES",
         "group tools" => "SETTINGS",

@@ -21,6 +21,16 @@ jobs:
     name: Native Rust tests and release build
     runs-on: ubuntu-22.04
     timeout-minutes: 35
+    services:
+      guardian-mongo:
+        image: mongo:7
+        ports:
+          - 127.0.0.1:27017:27017
+        options: >-
+          --health-cmd "mongosh --quiet --eval 'db.adminCommand({ping:1})'"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 10
     env:
       PREMIUM_EMOJIS: 'false'
       CARGO_TERM_COLOR: always
@@ -38,5 +48,9 @@ jobs:
         env:
           PREMIUM_EMOJIS: 'true'
         run: cargo test --locked --features voice-native
+      - name: Test Guardian against isolated real MongoDB (not mocked)
+        env:
+          GUARDIAN_TEST_MONGO_URI: mongodb://127.0.0.1:27017
+        run: cargo test --locked --features voice-native real_mongo_atomic_claim_is_scoped_and_durable -- --include-ignored
       - name: Build deployable native release
         run: cargo build --locked --release --features voice-native
