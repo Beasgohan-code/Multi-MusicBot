@@ -930,3 +930,26 @@ Two static routing/format contracts observed RED then PASS. Added native routing
 cases for bare/argument/newline @all and @admin separation.78 Python checks pass;
 native build/tests and live Telegram mention/emoji rendering remain unverified.
 Earlier unresolved native CI failures remain a merge/deployment gate.
+
+## Native CI failure diagnosis and regression repair
+
+Added failure-only bounded cargo log tail annotations because external Actions
+blob/results logs are blocked from this workspace. Pipefail preserves cargo
+failure, tee retains a runner-local log, workflow annotations escape control
+characters and bound size after expansion. Diagnostic tests observed RED then
+PASS. No deployed credentials are used by these CI tests; no environment dumps.
+
+Observed actual native failures via Checks API, not guessed: Guardian video test
+fixture was not recognized, help-grid count still expected12 instead of13 after
+adding Guardian, and fallback test incorrectly expected English for the now-
+translated Bengali general_1. Repaired wire media fixtures with explicit metadata,
+updated category count while asserting Guardian present, and tested fallback via
+an actually absent key while verifying present translated general_1 normalization.
+No media type or fallback requirement removed. All107 library tests passed in
+native Unicode mode at08ce773 (one real-Mongo test ignored in ordinary invocation).
+
+CI then exposed command inventory not scanning guardian.rs: added actual module
+to scan rather than exempting /guard or /unpermit. Both native modes, explicit
+real-Mongo test and locked release remain gated on the following CI run; success
+is not inferred from library tests alone. Local80 Python tests pass, shell syntax
+and diff checks pass. Actual Telegram live auth/playback/deletion remains untested.

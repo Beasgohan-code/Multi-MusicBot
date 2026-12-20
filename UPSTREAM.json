@@ -199,6 +199,10 @@
     "src/plugins/manage/mod.rs": {
       "sha256": "2e954adb20ddf29864f066aaf44d3665345f7fd1d4a547ce9f1672bc85bf5691",
       "reason": " Separate @all tag command from admin-report mentions and promote direct moderation/tag text emoji."
+    },
+    "tests/command_inventory.rs": {
+      "sha256": "0a72e6776e9245079b51c4df76f609d13ea7e3a575cdcba0f51bb7086e2c3b79",
+      "reason": " Include actual Guardian plugin when verifying advertised help commands; do not exempt Guardian commands."
     }
   },
   "uiReference": {
