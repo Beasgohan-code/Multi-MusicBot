@@ -27,7 +27,8 @@ def placeholders(value):
 def main():
     english = yaml.safe_load((ROOT/'strings/langs/en.yml').read_text())
     previous_path = ROOT/'TRANSLATIONS.json'
-    previous = json.loads(previous_path.read_text()).get('locales', {}) if previous_path.exists() else {}
+    previous_report = json.loads(previous_path.read_text()) if previous_path.exists() else {}
+    previous = previous_report.get('locales', {})
     report = {'repository':'https://github.com/Beasgohan-code/Fiona', 'commit':PIN,
               'license':'licenses/Fiona-AoiMusic-MIT.txt', 'locales':{}}
     for code,path,data in ThreadPoolExecutor(max_workers=4).map(fetch,CODES):
@@ -52,6 +53,8 @@ def main():
         report['locales'][code] = {'source':path,'sourceSha256':hashlib.sha256(data).hexdigest(),
             'addedKeys':sorted(set(added) | set(previous.get(code, {}).get('addedKeys', []))),'catalogueKeys':len(current),
             'englishKeys':len(english),'missingKeys':sorted(set(english)-set(current))}
+    if 'localDrafts' in previous_report:
+        report['localDrafts'] = previous_report['localDrafts']
     helper_english = yaml.safe_load((ROOT/'strings/helpers/en.yml').read_text())
     report['helpers'] = {}
     for code,path,data in ThreadPoolExecutor(max_workers=4).map(lambda code: fetch(code, 'helpers'), CODES):

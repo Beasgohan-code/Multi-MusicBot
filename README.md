@@ -234,3 +234,9 @@ checked against English. Seven categories use these helper templates directly.
 Play and Playlist deliberately use corrected runtime message templates instead,
 so those pages and appended Rust-specific help still need translation; their old
 helper templates are retained as source material, not counted as live coverage.
+
+The corrected runtime Play and Playlist help bodies are now translated in those
+17 expanded languages too (34 additional messages). They preserve real command
+identifiers, force-play's immediate-stop warning, channel behavior, autoplay,
+instant streaming, radio and audio/video playlist distinctions. Native-speaker
+review is pending; appended extra help and management help remain incomplete.

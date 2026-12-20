@@ -151,6 +151,26 @@ mod tests {
     use super::*;
 
     #[test]
+    fn corrected_play_help_is_loaded_in_expanded_locales() {
+        let i18n = I18n::load("strings").unwrap();
+        for code in "bn de es fr id it ml ms pa pl pt ru sw ta te uk vi".split_whitespace() {
+            let play = i18n.get(code, "help_play_body");
+            let playlist = i18n.get(code, "help_plist_body");
+            assert_ne!(play, i18n.get("en", "help_play_body"), "{code}");
+            assert_ne!(playlist, i18n.get("en", "help_plist_body"), "{code}");
+            for placeholder in ["{0}", "{1}", "{2}", "{3}"] {
+                assert_eq!(play.matches(placeholder).count(), 1, "{code}");
+            }
+            for command in ["/playforce", "/vplay", "/cplay", "/autoplay", "/instantplay", "/radio"] {
+                assert!(play.contains(command), "{code}:{command}");
+            }
+            for command in ["/playplaylist", "/vplayplaylist"] {
+                assert!(playlist.contains(command), "{code}:{command}");
+            }
+        }
+    }
+
+    #[test]
     fn expanded_helper_catalogues_load_without_english_fallback() {
         let i18n = I18n::load("strings").unwrap();
         for code in "bn de es fr id it ml ms pa pl pt ru sw ta te uk vi".split_whitespace() {

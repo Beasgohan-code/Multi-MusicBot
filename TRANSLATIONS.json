@@ -353,7 +353,7 @@
         "vidmode_2",
         "vidmode_3"
       ],
-      "catalogueKeys": 359,
+      "catalogueKeys": 361,
       "englishKeys": 1081,
       "missingKeys": [
         "CLOSEMENU_BUTTON",
@@ -531,8 +531,6 @@
         "help_mgmt_warns",
         "help_mgmt_welcome",
         "help_next_btn",
-        "help_play_body",
-        "help_plist_body",
         "help_prev_btn",
         "hot_line",
         "hot_no_data",
@@ -1422,7 +1420,7 @@
         "vidmode_2",
         "vidmode_3"
       ],
-      "catalogueKeys": 351,
+      "catalogueKeys": 353,
       "englishKeys": 1081,
       "missingKeys": [
         "PL_B_2",
@@ -1608,8 +1606,6 @@
         "help_mgmt_warns",
         "help_mgmt_welcome",
         "help_next_btn",
-        "help_play_body",
-        "help_plist_body",
         "help_prev_btn",
         "hot_line",
         "hot_no_data",
@@ -2506,7 +2502,7 @@
         "vidmode_2",
         "vidmode_3"
       ],
-      "catalogueKeys": 358,
+      "catalogueKeys": 360,
       "englishKeys": 1081,
       "missingKeys": [
         "PL_B_3",
@@ -2685,8 +2681,6 @@
         "help_mgmt_warns",
         "help_mgmt_welcome",
         "help_next_btn",
-        "help_play_body",
-        "help_plist_body",
         "help_prev_btn",
         "hot_line",
         "hot_no_data",
@@ -3579,7 +3573,7 @@
         "vidmode_2",
         "vidmode_3"
       ],
-      "catalogueKeys": 354,
+      "catalogueKeys": 356,
       "englishKeys": 1081,
       "missingKeys": [
         "PL_B_2",
@@ -3762,8 +3756,6 @@
         "help_mgmt_warns",
         "help_mgmt_welcome",
         "help_next_btn",
-        "help_play_body",
-        "help_plist_body",
         "help_prev_btn",
         "hot_line",
         "hot_no_data",
@@ -4652,7 +4644,7 @@
         "vidmode_2",
         "vidmode_3"
       ],
-      "catalogueKeys": 350,
+      "catalogueKeys": 352,
       "englishKeys": 1081,
       "missingKeys": [
         "PL_B_2",
@@ -4839,8 +4831,6 @@
         "help_mgmt_warns",
         "help_mgmt_welcome",
         "help_next_btn",
-        "help_play_body",
-        "help_plist_body",
         "help_prev_btn",
         "hot_line",
         "hot_no_data",
@@ -5732,7 +5722,7 @@
         "vidmode_2",
         "vidmode_3"
       ],
-      "catalogueKeys": 353,
+      "catalogueKeys": 355,
       "englishKeys": 1081,
       "missingKeys": [
         "PL_B_2",
@@ -5916,8 +5906,6 @@
         "help_mgmt_warns",
         "help_mgmt_welcome",
         "help_next_btn",
-        "help_play_body",
-        "help_plist_body",
         "help_prev_btn",
         "hot_line",
         "hot_no_data",
@@ -6817,7 +6805,7 @@
         "vidmode_2",
         "vidmode_3"
       ],
-      "catalogueKeys": 361,
+      "catalogueKeys": 363,
       "englishKeys": 1081,
       "missingKeys": [
         "PL_B_3",
@@ -6993,8 +6981,6 @@
         "help_mgmt_warns",
         "help_mgmt_welcome",
         "help_next_btn",
-        "help_play_body",
-        "help_plist_body",
         "help_prev_btn",
         "hot_line",
         "hot_no_data",
@@ -7888,7 +7874,7 @@
         "vidmode_2",
         "vidmode_3"
       ],
-      "catalogueKeys": 355,
+      "catalogueKeys": 357,
       "englishKeys": 1081,
       "missingKeys": [
         "CLOSEMENU_BUTTON",
@@ -8070,8 +8056,6 @@
         "help_mgmt_warns",
         "help_mgmt_welcome",
         "help_next_btn",
-        "help_play_body",
-        "help_plist_body",
         "help_prev_btn",
         "hot_line",
         "hot_no_data",
@@ -8969,7 +8953,7 @@
         "vidmode_2",
         "vidmode_3"
       ],
-      "catalogueKeys": 359,
+      "catalogueKeys": 361,
       "englishKeys": 1081,
       "missingKeys": [
         "CLOSEMENU_BUTTON",
@@ -9147,8 +9131,6 @@
         "help_mgmt_warns",
         "help_mgmt_welcome",
         "help_next_btn",
-        "help_play_body",
-        "help_plist_body",
         "help_prev_btn",
         "hot_line",
         "hot_no_data",
@@ -10044,7 +10026,7 @@
         "vidmode_2",
         "vidmode_3"
       ],
-      "catalogueKeys": 357,
+      "catalogueKeys": 359,
       "englishKeys": 1081,
       "missingKeys": [
         "CLOSEMENU_BUTTON",
@@ -10224,8 +10206,6 @@
         "help_mgmt_warns",
         "help_mgmt_welcome",
         "help_next_btn",
-        "help_play_body",
-        "help_plist_body",
         "help_prev_btn",
         "hot_line",
         "hot_no_data",
@@ -11121,7 +11101,7 @@
         "vidmode_2",
         "vidmode_3"
       ],
-      "catalogueKeys": 357,
+      "catalogueKeys": 359,
       "englishKeys": 1081,
       "missingKeys": [
         "PL_B_2",
@@ -11301,8 +11281,6 @@
         "help_mgmt_warns",
         "help_mgmt_welcome",
         "help_next_btn",
-        "help_play_body",
-        "help_plist_body",
         "help_prev_btn",
         "hot_line",
         "hot_no_data",
@@ -12200,7 +12178,7 @@
         "vidmode_2",
         "vidmode_3"
       ],
-      "catalogueKeys": 359,
+      "catalogueKeys": 361,
       "englishKeys": 1081,
       "missingKeys": [
         "PL_B_3",
@@ -12378,8 +12356,6 @@
         "help_mgmt_warns",
         "help_mgmt_welcome",
         "help_next_btn",
-        "help_play_body",
-        "help_plist_body",
         "help_prev_btn",
         "hot_line",
         "hot_no_data",
@@ -13273,7 +13249,7 @@
         "vidmode_2",
         "vidmode_3"
       ],
-      "catalogueKeys": 355,
+      "catalogueKeys": 357,
       "englishKeys": 1081,
       "missingKeys": [
         "CLOSEMENU_BUTTON",
@@ -13455,8 +13431,6 @@
         "help_mgmt_warns",
         "help_mgmt_welcome",
         "help_next_btn",
-        "help_play_body",
-        "help_plist_body",
         "help_prev_btn",
         "hot_line",
         "hot_no_data",
@@ -14356,7 +14330,7 @@
         "vidmode_2",
         "vidmode_3"
       ],
-      "catalogueKeys": 361,
+      "catalogueKeys": 363,
       "englishKeys": 1081,
       "missingKeys": [
         "CLOSEMENU_BUTTON",
@@ -14532,8 +14506,6 @@
         "help_mgmt_warns",
         "help_mgmt_welcome",
         "help_next_btn",
-        "help_play_body",
-        "help_plist_body",
         "help_prev_btn",
         "hot_line",
         "hot_no_data",
@@ -15432,7 +15404,7 @@
         "vidmode_2",
         "vidmode_3"
       ],
-      "catalogueKeys": 360,
+      "catalogueKeys": 362,
       "englishKeys": 1081,
       "missingKeys": [
         "CLOSEMENU_BUTTON",
@@ -15609,8 +15581,6 @@
         "help_mgmt_warns",
         "help_mgmt_welcome",
         "help_next_btn",
-        "help_play_body",
-        "help_plist_body",
         "help_prev_btn",
         "hot_line",
         "hot_no_data",
@@ -16508,7 +16478,7 @@
         "vidmode_2",
         "vidmode_3"
       ],
-      "catalogueKeys": 359,
+      "catalogueKeys": 361,
       "englishKeys": 1081,
       "missingKeys": [
         "CLOSEMENU_BUTTON",
@@ -16686,8 +16656,6 @@
         "help_mgmt_warns",
         "help_mgmt_welcome",
         "help_next_btn",
-        "help_play_body",
-        "help_plist_body",
         "help_prev_btn",
         "hot_line",
         "hot_no_data",
@@ -17582,7 +17550,7 @@
         "vidmode_2",
         "vidmode_3"
       ],
-      "catalogueKeys": 356,
+      "catalogueKeys": 358,
       "englishKeys": 1081,
       "missingKeys": [
         "PL_B_3",
@@ -17763,8 +17731,6 @@
         "help_mgmt_warns",
         "help_mgmt_welcome",
         "help_next_btn",
-        "help_play_body",
-        "help_plist_body",
         "help_prev_btn",
         "hot_line",
         "hot_no_data",
@@ -19912,5 +19878,32 @@
         ]
       }
     }
+  },
+  "localDrafts": {
+    "source": "scripts/translate_corrected_help.py",
+    "keys": [
+      "help_play_body",
+      "help_plist_body"
+    ],
+    "locales": [
+      "bn",
+      "de",
+      "es",
+      "fr",
+      "id",
+      "it",
+      "ml",
+      "ms",
+      "pa",
+      "pl",
+      "pt",
+      "ru",
+      "sw",
+      "ta",
+      "te",
+      "uk",
+      "vi"
+    ],
+    "review": "Initial translations; native-speaker review pending. Not attributed to Fiona."
   }
 }

@@ -739,3 +739,28 @@ placeholder manifests and over-100-fields expansion checks. Added native serde
 parse/loader assertions for all 153 helper entries; native tests not run locally.
 No runtime dependencies or permissions/persistence changes; existing licenses
 retained. Live bot tests and current CI are not claimed as completed.
+
+## Third translation batch: corrected Play and Playlist help
+
+Independently drafted help_play_body and help_plist_body in all 17 expanded
+languages (34 additional messages). These are the actual runtime-selected bodies,
+not the legacy Fiona helper templates. Retained {0}..{3} and {0}..{1} respectively,
+literal command aliases, force-play immediate track interruption warning, channel
+linking, stream URL behavior, autoplay, instant streaming, radio and saved audio/
+video playlist distinctions. Argument syntax tokens remain command identifiers.
+No alias registry or behavior changes. Appended extra and management help still
+fall back to English; remaining 23 starter packs unchanged. Not full completion.
+
+Added deterministic generator scripts/translate_corrected_help.py with initial
+translations explicitly flagged for native-speaker review. No remote translation
+API or credentials used. TRANSLATIONS.json records localDrafts separately from
+upstream imports, removes these fields from missing lists and updates counts.
+The pinned importer now preserves that local-draft attribution on rerun instead
+of discarding it; existing translated fields remain protected by merge policy.
+
+New core-help contract observed RED then PASS. 67 local Python tests pass,
+including numbered placeholder sets, all functional command tokens and prior
+coverage/manifest tests. Added native loader tests asserting actual non-English
+runtime messages and single placeholder instances; native new tests/build and
+live Telegram rendering remain unverified here. No full catalogue or linguistic
+review success claims. Diff whitespace check passes.
