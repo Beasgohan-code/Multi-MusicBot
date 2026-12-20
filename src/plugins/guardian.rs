@@ -243,10 +243,10 @@ mod tests {
         assert!(!media(&message("normal message")));
         for (kind, payload) in [
             ("photo",serde_json::json!([{"file_id":"p","file_unique_id":"u","width":10,"height":10}])),
-            ("video",serde_json::json!({"file_id":"v","file_unique_id":"u","duration":1,"width":10,"height":10})),
-            ("voice",serde_json::json!({"file_id":"v","file_unique_id":"u","duration":1})),
-            ("audio",serde_json::json!({"file_id":"a","file_unique_id":"u","duration":1})),
-            ("document",serde_json::json!({"file_id":"d","file_unique_id":"u"})),
+            ("video",serde_json::json!({"file_id":"v","file_unique_id":"u","duration":1,"width":10,"height":10,"mime_type":"video/mp4"})),
+            ("voice",serde_json::json!({"file_id":"v","file_unique_id":"u","duration":1,"mime_type":"audio/ogg"})),
+            ("audio",serde_json::json!({"file_id":"a","file_unique_id":"u","duration":1,"mime_type":"audio/mpeg"})),
+            ("document",serde_json::json!({"file_id":"d","file_unique_id":"u","mime_type":"application/pdf"})),
         ] {
             // Build a Bot API wire update, not a mutated serialization of
             // another media variant (which can retain variant-specific fields).
