@@ -85,8 +85,8 @@
   },
   "localChanges": {
     "src/web/mod.rs": {
-      "sha256": "0541193d613160dd2cd34621f00a51d335e44a9277969174a9c915f08ed949d8",
-      "reason": "Rebrand visible bot identity; preserve source attribution and external provider identity."
+      "sha256": "48efd773f4c350888101c6aeebd77ab88e2683b3e22ad78f0ca6bff286db4957",
+      "reason": "Rebrand visible bot identity; preserve source attribution and external provider identity. Shutdown-aware process health, no-store response headers and nonblocking authorized metrics collection."
     },
     "src/utils/rich_panels.rs": {
       "sha256": "84a8c24d0815d4cab7e05252a900417a4bbca3933fee064d2c2a85e78690b9f1",
@@ -97,12 +97,12 @@
       "reason": "Adapt actual Fiona procedural player renderer: large cover sleeve, vinyl, blurred artwork atmosphere, right metadata, waveform. Not the obsolete shared base PNG. Multi MusicBot branding; existing Rust image stack. Share bounded streaming image downloads to avoid accumulating oversized remote image responses."
     },
     "src/main.rs": {
-      "sha256": "705b32dd700e1f1520d4b582eaa283b2019a4332ffbd81b499eb12f15c6f1ce4",
-      "reason": "Rebrand visible bot identity; preserve source attribution and external provider identity. Best-effort opt-in normal shutdown card and Unix SIGTERM dispatcher stop; no cleanup success claims."
+      "sha256": "338b9405fe9eea356bcd1bf4cddf8c36d77454c3d7ee11bdc54468d3f722bff8",
+      "reason": "Rebrand visible bot identity; preserve source attribution and external provider identity. Best-effort opt-in normal shutdown card and Unix SIGTERM dispatcher stop; no cleanup success claims. Shutdown-aware process health, no-store response headers and nonblocking authorized metrics collection."
     },
     "README.md": {
-      "sha256": "781fbbe2581edea718564439f454382d9b49a447f42a87c02e72139c23ab2e25",
-      "reason": "Visible rebrand, corrected port/build instructions, optional offline preflight and explicit verification limits. Document optional process health probe / register shared structured UI card formatter. Fresh startup clears offline pending updates; classic rich ping restored on request with accurate timing/resource labels. Real native-rich startup identity table with confirmed-rejection fallback / localized expandable public welcome; accurate runtime state only."
+      "sha256": "42777cbb007e205450601d90762b4aa2a790732b350f864ba5ad1b8836f2ea65",
+      "reason": "Visible rebrand, corrected port/build instructions, optional offline preflight and explicit verification limits. Document optional process health probe / register shared structured UI card formatter. Fresh startup clears offline pending updates; classic rich ping restored on request with accurate timing/resource labels. Real native-rich startup identity table with confirmed-rejection fallback / localized expandable public welcome; accurate runtime state only. Shutdown-aware process health, no-store response headers and nonblocking authorized metrics collection."
     },
     "strings/langs/ar.yml": {
       "sha256": "a30742f9755a5e663a7636fbd84cb7ad527fa503d6fae4795b73957461202d13",

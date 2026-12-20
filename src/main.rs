@@ -132,6 +132,7 @@ async fn main() -> Result<()> {
     let web_state = Arc::new(WebState {
         started_at,
         voice: voice.clone(),
+        shutdown: shutdown.clone(),
     });
     let web_shutdown = shutdown.clone();
     let web_port = config.web_port;

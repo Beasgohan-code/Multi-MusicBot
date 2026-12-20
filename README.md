@@ -121,3 +121,12 @@ also listens for SIGTERM (used by container hosts), alongside Ctrl+C handling.
 Native rich delivery has the same confirmed-rejection HTML fallback as startup.
 A hard kill, crash, network outage, or host grace-period expiry can prevent this
 best-effort message. No clone cleanup or voice teardown success is inferred.
+
+
+### Health during shutdown
+
+`/health` reports process lifecycle (`running` or `stopping`), not playback
+readiness. It returns HTTP503/ok=false when the shutdown token is cancelled;
+during listener draining you may instead see connection failure. Health/metrics
+responses use no-store headers. Metrics scans run on a blocking worker after
+authentication; system percentages remain host-visible estimates.

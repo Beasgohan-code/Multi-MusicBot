@@ -542,3 +542,29 @@ escaped names, identity, uptime and absence of fabricated clone counts, but thes
 new native tests and actual SIGTERM/Ctrl+C/delivery flows are NOT RUN locally.
 Earlier a64f0b3 remote native tests/release build completed successfully; current
 revision needs its own CI and live acceptance. Shell syntax/diff checks pass.
+
+## Shutdown-aware HTTP health and private metrics
+
+WebState now carries the same CancellationToken used by main's HTTP shutdown.
+/health responds 200/ok=true/lifecycle=running while that token is active; when
+cancelled, requests reaching the handler receive 503/ok=false/lifecycle=stopping.
+This remains a process-lifecycle signal, not proof of Mongo/assistant/playback
+readiness. Normal server draining can close the listener instead of returning a
+503 to a new connection; clients must treat connection failure as unavailable too.
+
+Shared response middleware adds Cache-Control:no-store and X-Content-Type-Options:
+nosniff to root/health/metrics responses, including route errors. Metrics retains
+its disabled-by-default METRICS_TOKEN header check before any scan. Authorized
+sysinfo work is moved to spawn_blocking with pre/post cancellation checks, fixed
+503 failures and no result caching. A running blocking scan cannot be cancelled
+mid-call, and concurrent authorized scans are not globally capped. Shutdown time
+can still include draining/handler work. No auth change or performance benchmark
+is claimed. Classic /ping, native activity cards and UI images are unchanged.
+
+Two static health contracts observed RED then PASS. 53 local offline Python tests
+pass; shell syntax/diff checks pass. Native real-loopback HTTP test added for
+running/stopping status, headers and unauthorized metrics; existing health test
+updated for new state. Native tests/build for this revision are not run locally
+(Cargo unavailable). Earlier 339e691 remote native CI completed successfully;
+it does not verify these changes. Actual deployment draining and authorized
+metrics/network-failure integration remain live acceptance gates.
