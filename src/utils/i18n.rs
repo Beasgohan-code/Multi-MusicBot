@@ -151,6 +151,21 @@ mod tests {
     use super::*;
 
     #[test]
+    fn forty_starter_locales_load_and_fall_back_to_english() {
+        let i18n = I18n::load("strings").unwrap();
+        let codes = "bn gu kn ml mr or pa ta te ur ne si fa ps he id ms th vi zh ja ko es fr de it pt ru uk pl nl sv no da fi el ro hu cs sw";
+        assert_eq!(i18n.available_languages().len(), 47);
+        for code in codes.split_whitespace() {
+            let raw = std::fs::read_to_string(format!("strings/langs/{code}.yml")).unwrap();
+            let parsed: HashMap<String, String> = serde_yml::from_str(&raw).unwrap();
+            assert_eq!(parsed.len(), 14, "{code}");
+            assert!(i18n.get(code, "start_1").contains("{0}"), "{code}");
+            assert_ne!(i18n.get(code, "lang_2"), i18n.get("en", "lang_2"), "{code}");
+            assert_eq!(i18n.get(code, "general_1"), i18n.get("en", "general_1"), "{code}");
+        }
+    }
+
+    #[test]
     fn localized_start_preserves_content_and_obeys_emoji_mode() {
         let i18n = I18n::load("strings").unwrap();
         for lang in ["en", "hi", "tr", "ar", "as", "ckb", "my"] {

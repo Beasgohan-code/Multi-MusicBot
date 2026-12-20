@@ -1,0 +1,17 @@
+# Starter translation: welcome, navigation and language flow.
+# Other keys use English fallback. Native-speaker review pending.
+name: "Polski"
+welcome_headline: "🎵 Twoja grupa. Twoja muzyka."
+start_1: "<b>Witaj — {0}</b>\n\nTwoja grupa. Twoja muzyka.\n\n/help · /play · /settings"
+S_B_5: "Dodaj mnie"
+S_B_8: "Polecenia"
+ST_B_6: "Język"
+BACK_BUTTON: "Wstecz"
+CLOSE_BUTTON: "Zamknij"
+lang_1: "🌐 <b>Wybierz język</b>"
+lang_2: "✅ Język zmieniony"
+lang_same: "ℹ️ Ten język jest już wybrany"
+lang_save_failed: "❌ Nie udało się zapisać języka. Spróbuj ponownie."
+lang_invalid: "❌ Ten język jest niedostępny"
+# Classic resource card currently uses English.
+ping_status_panel: "{0} <b>sʏsᴛᴇᴍ sᴛᴀᴛᴜs</b>\n\n<blockquote>{1} <b>Message delivery (includes image) :</b> <code>{2} ms</code>\n{3} <b>ᴜᴘᴛɪᴍᴇ :</b> <code>{4}</code>\n{5} <b>ʀᴀᴍ :</b> <code>{6}%</code>\n{7} <b>ᴄᴘᴜ :</b> <code>{8}%</code>\n{9} <b>ᴅɪsᴋ :</b> <code>{10}%</code>\n{11} <b>ᴄʙ ʟᴀᴛᴇɴᴄʏ :</b> <code>Not measured</code></blockquote>\n\n<i>Host-visible resources; CPU is an instantaneous estimate. Not process usage.</i>"

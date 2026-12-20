@@ -1,0 +1,17 @@
+# Starter translation: welcome, navigation and language flow.
+# Other keys use English fallback. Native-speaker review pending.
+name: "日本語"
+welcome_headline: "🎵 あなたのグループに、あなたの音楽を。"
+start_1: "<b>ようこそ — {0}</b>\n\nあなたのグループに、あなたの音楽を。\n\n/help · /play · /settings"
+S_B_5: "追加する"
+S_B_8: "コマンド"
+ST_B_6: "言語"
+BACK_BUTTON: "戻る"
+CLOSE_BUTTON: "閉じる"
+lang_1: "🌐 <b>言語を選択してください</b>"
+lang_2: "✅ 言語を変更しました"
+lang_same: "ℹ️ この言語は選択済みです"
+lang_save_failed: "❌ 言語を保存できませんでした。再試行してください。"
+lang_invalid: "❌ この言語は利用できません"
+# Classic resource card currently uses English.
+ping_status_panel: "{0} <b>sʏsᴛᴇᴍ sᴛᴀᴛᴜs</b>\n\n<blockquote>{1} <b>Message delivery (includes image) :</b> <code>{2} ms</code>\n{3} <b>ᴜᴘᴛɪᴍᴇ :</b> <code>{4}</code>\n{5} <b>ʀᴀᴍ :</b> <code>{6}%</code>\n{7} <b>ᴄᴘᴜ :</b> <code>{8}%</code>\n{9} <b>ᴅɪsᴋ :</b> <code>{10}%</code>\n{11} <b>ᴄʙ ʟᴀᴛᴇɴᴄʏ :</b> <code>Not measured</code></blockquote>\n\n<i>Host-visible resources; CPU is an instantaneous estimate. Not process usage.</i>"

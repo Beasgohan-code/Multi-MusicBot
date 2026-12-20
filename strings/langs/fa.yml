@@ -1,0 +1,17 @@
+# Starter translation: welcome, navigation and language flow.
+# Other keys use English fallback. Native-speaker review pending.
+name: "فارسی"
+welcome_headline: "🎵 گروه شما. موسیقی شما."
+start_1: "<b>خوش آمدید — {0}</b>\n\nگروه شما. موسیقی شما.\n\n/help · /play · /settings"
+S_B_5: "مرا اضافه کن"
+S_B_8: "دستورها"
+ST_B_6: "زبان"
+BACK_BUTTON: "بازگشت"
+CLOSE_BUTTON: "بستن"
+lang_1: "🌐 <b>زبان خود را انتخاب کنید</b>"
+lang_2: "✅ زبان تغییر کرد"
+lang_same: "ℹ️ این زبان قبلاً انتخاب شده است"
+lang_save_failed: "❌ ذخیره زبان ممکن نشد. دوباره تلاش کنید."
+lang_invalid: "❌ این زبان در دسترس نیست"
+# Classic resource card currently uses English.
+ping_status_panel: "{0} <b>sʏsᴛᴇᴍ sᴛᴀᴛᴜs</b>\n\n<blockquote>{1} <b>Message delivery (includes image) :</b> <code>{2} ms</code>\n{3} <b>ᴜᴘᴛɪᴍᴇ :</b> <code>{4}</code>\n{5} <b>ʀᴀᴍ :</b> <code>{6}%</code>\n{7} <b>ᴄᴘᴜ :</b> <code>{8}%</code>\n{9} <b>ᴅɪsᴋ :</b> <code>{10}%</code>\n{11} <b>ᴄʙ ʟᴀᴛᴇɴᴄʏ :</b> <code>Not measured</code></blockquote>\n\n<i>Host-visible resources; CPU is an instantaneous estimate. Not process usage.</i>"

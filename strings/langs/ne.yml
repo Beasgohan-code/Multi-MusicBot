@@ -1,0 +1,17 @@
+# Starter translation: welcome, navigation and language flow.
+# Other keys use English fallback. Native-speaker review pending.
+name: "नेपाली"
+welcome_headline: "🎵 तपाईंको समूह। तपाईंको सङ्गीत।"
+start_1: "<b>स्वागतम् — {0}</b>\n\nतपाईंको समूह। तपाईंको सङ्गीत।\n\n/help · /play · /settings"
+S_B_5: "मलाई थप्नुहोस्"
+S_B_8: "आदेशहरू"
+ST_B_6: "भाषा"
+BACK_BUTTON: "पछाडि"
+CLOSE_BUTTON: "बन्द गर्नुहोस्"
+lang_1: "🌐 <b>आफ्नो भाषा छान्नुहोस्</b>"
+lang_2: "✅ भाषा परिवर्तन भयो"
+lang_same: "ℹ️ यो भाषा पहिले नै छानिएको छ"
+lang_save_failed: "❌ भाषा सुरक्षित गर्न सकिएन। फेरि प्रयास गर्नुहोस्।"
+lang_invalid: "❌ यो भाषा उपलब्ध छैन"
+# Classic resource card currently uses English.
+ping_status_panel: "{0} <b>sʏsᴛᴇᴍ sᴛᴀᴛᴜs</b>\n\n<blockquote>{1} <b>Message delivery (includes image) :</b> <code>{2} ms</code>\n{3} <b>ᴜᴘᴛɪᴍᴇ :</b> <code>{4}</code>\n{5} <b>ʀᴀᴍ :</b> <code>{6}%</code>\n{7} <b>ᴄᴘᴜ :</b> <code>{8}%</code>\n{9} <b>ᴅɪsᴋ :</b> <code>{10}%</code>\n{11} <b>ᴄʙ ʟᴀᴛᴇɴᴄʏ :</b> <code>Not measured</code></blockquote>\n\n<i>Host-visible resources; CPU is an instantaneous estimate. Not process usage.</i>"

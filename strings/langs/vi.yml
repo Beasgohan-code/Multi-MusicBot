@@ -1,0 +1,17 @@
+# Starter translation: welcome, navigation and language flow.
+# Other keys use English fallback. Native-speaker review pending.
+name: "Tiếng Việt"
+welcome_headline: "🎵 Nhóm của bạn. Âm nhạc của bạn."
+start_1: "<b>Chào mừng — {0}</b>\n\nNhóm của bạn. Âm nhạc của bạn.\n\n/help · /play · /settings"
+S_B_5: "Thêm tôi"
+S_B_8: "Lệnh"
+ST_B_6: "Ngôn ngữ"
+BACK_BUTTON: "Quay lại"
+CLOSE_BUTTON: "Đóng"
+lang_1: "🌐 <b>Chọn ngôn ngữ</b>"
+lang_2: "✅ Đã đổi ngôn ngữ"
+lang_same: "ℹ️ Ngôn ngữ này đã được chọn"
+lang_save_failed: "❌ Không thể lưu ngôn ngữ. Hãy thử lại."
+lang_invalid: "❌ Ngôn ngữ này không khả dụng"
+# Classic resource card currently uses English.
+ping_status_panel: "{0} <b>sʏsᴛᴇᴍ sᴛᴀᴛᴜs</b>\n\n<blockquote>{1} <b>Message delivery (includes image) :</b> <code>{2} ms</code>\n{3} <b>ᴜᴘᴛɪᴍᴇ :</b> <code>{4}</code>\n{5} <b>ʀᴀᴍ :</b> <code>{6}%</code>\n{7} <b>ᴄᴘᴜ :</b> <code>{8}%</code>\n{9} <b>ᴅɪsᴋ :</b> <code>{10}%</code>\n{11} <b>ᴄʙ ʟᴀᴛᴇɴᴄʏ :</b> <code>Not measured</code></blockquote>\n\n<i>Host-visible resources; CPU is an instantaneous estimate. Not process usage.</i>"

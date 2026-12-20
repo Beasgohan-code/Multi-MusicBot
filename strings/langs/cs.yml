@@ -1,0 +1,17 @@
+# Starter translation: welcome, navigation and language flow.
+# Other keys use English fallback. Native-speaker review pending.
+name: "Čeština"
+welcome_headline: "🎵 Vaše skupina. Vaše hudba."
+start_1: "<b>Vítejte — {0}</b>\n\nVaše skupina. Vaše hudba.\n\n/help · /play · /settings"
+S_B_5: "Přidat mě"
+S_B_8: "Příkazy"
+ST_B_6: "Jazyk"
+BACK_BUTTON: "Zpět"
+CLOSE_BUTTON: "Zavřít"
+lang_1: "🌐 <b>Vyberte jazyk</b>"
+lang_2: "✅ Jazyk byl změněn"
+lang_same: "ℹ️ Tento jazyk je již vybrán"
+lang_save_failed: "❌ Jazyk se nepodařilo uložit. Zkuste to znovu."
+lang_invalid: "❌ Tento jazyk není dostupný"
+# Classic resource card currently uses English.
+ping_status_panel: "{0} <b>sʏsᴛᴇᴍ sᴛᴀᴛᴜs</b>\n\n<blockquote>{1} <b>Message delivery (includes image) :</b> <code>{2} ms</code>\n{3} <b>ᴜᴘᴛɪᴍᴇ :</b> <code>{4}</code>\n{5} <b>ʀᴀᴍ :</b> <code>{6}%</code>\n{7} <b>ᴄᴘᴜ :</b> <code>{8}%</code>\n{9} <b>ᴅɪsᴋ :</b> <code>{10}%</code>\n{11} <b>ᴄʙ ʟᴀᴛᴇɴᴄʏ :</b> <code>Not measured</code></blockquote>\n\n<i>Host-visible resources; CPU is an instantaneous estimate. Not process usage.</i>"

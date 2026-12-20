@@ -1,0 +1,17 @@
+# Starter translation: welcome, navigation and language flow.
+# Other keys use English fallback. Native-speaker review pending.
+name: "తెలుగు"
+welcome_headline: "🎵 మీ సమూహం. మీ సంగీతం."
+start_1: "<b>స్వాగతం — {0}</b>\n\nమీ సమూహం. మీ సంగీతం.\n\n/help · /play · /settings"
+S_B_5: "నన్ను జోడించండి"
+S_B_8: "ఆదేశాలు"
+ST_B_6: "భాష"
+BACK_BUTTON: "వెనుకకు"
+CLOSE_BUTTON: "మూసివేయి"
+lang_1: "🌐 <b>మీ భాషను ఎంచుకోండి</b>"
+lang_2: "✅ భాష మార్చబడింది"
+lang_same: "ℹ️ ఈ భాష ఇప్పటికే ఎంచుకోబడింది"
+lang_save_failed: "❌ భాషను సేవ్ చేయలేకపోయాము. మళ్లీ ప్రయత్నించండి."
+lang_invalid: "❌ ఈ భాష అందుబాటులో లేదు"
+# Classic resource card currently uses English.
+ping_status_panel: "{0} <b>sʏsᴛᴇᴍ sᴛᴀᴛᴜs</b>\n\n<blockquote>{1} <b>Message delivery (includes image) :</b> <code>{2} ms</code>\n{3} <b>ᴜᴘᴛɪᴍᴇ :</b> <code>{4}</code>\n{5} <b>ʀᴀᴍ :</b> <code>{6}%</code>\n{7} <b>ᴄᴘᴜ :</b> <code>{8}%</code>\n{9} <b>ᴅɪsᴋ :</b> <code>{10}%</code>\n{11} <b>ᴄʙ ʟᴀᴛᴇɴᴄʏ :</b> <code>Not measured</code></blockquote>\n\n<i>Host-visible resources; CPU is an instantaneous estimate. Not process usage.</i>"

@@ -1,0 +1,17 @@
+# Starter translation: welcome, navigation and language flow.
+# Other keys use English fallback. Native-speaker review pending.
+name: "ਪੰਜਾਬੀ"
+welcome_headline: "🎵 ਤੁਹਾਡਾ ਗਰੁੱਪ। ਤੁਹਾਡਾ ਸੰਗੀਤ।"
+start_1: "<b>ਜੀ ਆਇਆਂ ਨੂੰ — {0}</b>\n\nਤੁਹਾਡਾ ਗਰੁੱਪ। ਤੁਹਾਡਾ ਸੰਗੀਤ।\n\n/help · /play · /settings"
+S_B_5: "ਮੈਨੂੰ ਜੋੜੋ"
+S_B_8: "ਕਮਾਂਡਾਂ"
+ST_B_6: "ਭਾਸ਼ਾ"
+BACK_BUTTON: "ਪਿੱਛੇ"
+CLOSE_BUTTON: "ਬੰਦ ਕਰੋ"
+lang_1: "🌐 <b>ਆਪਣੀ ਭਾਸ਼ਾ ਚੁਣੋ</b>"
+lang_2: "✅ ਭਾਸ਼ਾ ਬਦਲ ਗਈ"
+lang_same: "ℹ️ ਇਹ ਭਾਸ਼ਾ ਪਹਿਲਾਂ ਹੀ ਚੁਣੀ ਹੋਈ ਹੈ"
+lang_save_failed: "❌ ਭਾਸ਼ਾ ਸੁਰੱਖਿਅਤ ਨਹੀਂ ਹੋਈ। ਮੁੜ ਕੋਸ਼ਿਸ਼ ਕਰੋ।"
+lang_invalid: "❌ ਇਹ ਭਾਸ਼ਾ ਉਪਲਬਧ ਨਹੀਂ"
+# Classic resource card currently uses English.
+ping_status_panel: "{0} <b>sʏsᴛᴇᴍ sᴛᴀᴛᴜs</b>\n\n<blockquote>{1} <b>Message delivery (includes image) :</b> <code>{2} ms</code>\n{3} <b>ᴜᴘᴛɪᴍᴇ :</b> <code>{4}</code>\n{5} <b>ʀᴀᴍ :</b> <code>{6}%</code>\n{7} <b>ᴄᴘᴜ :</b> <code>{8}%</code>\n{9} <b>ᴅɪsᴋ :</b> <code>{10}%</code>\n{11} <b>ᴄʙ ʟᴀᴛᴇɴᴄʏ :</b> <code>Not measured</code></blockquote>\n\n<i>Host-visible resources; CPU is an instantaneous estimate. Not process usage.</i>"

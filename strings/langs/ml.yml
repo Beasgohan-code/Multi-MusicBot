@@ -1,0 +1,17 @@
+# Starter translation: welcome, navigation and language flow.
+# Other keys use English fallback. Native-speaker review pending.
+name: "മലയാളം"
+welcome_headline: "🎵 നിങ്ങളുടെ ഗ്രൂപ്പ്. നിങ്ങളുടെ സംഗീതം."
+start_1: "<b>സ്വാഗതം — {0}</b>\n\nനിങ്ങളുടെ ഗ്രൂപ്പ്. നിങ്ങളുടെ സംഗീതം.\n\n/help · /play · /settings"
+S_B_5: "എന്നെ ചേർക്കൂ"
+S_B_8: "കമാൻഡുകൾ"
+ST_B_6: "ഭാഷ"
+BACK_BUTTON: "തിരികെ"
+CLOSE_BUTTON: "അടയ്ക്കുക"
+lang_1: "🌐 <b>നിങ്ങളുടെ ഭാഷ തിരഞ്ഞെടുക്കൂ</b>"
+lang_2: "✅ ഭാഷ മാറ്റി"
+lang_same: "ℹ️ ഈ ഭാഷ ഇതിനകം തിരഞ്ഞെടുത്തിട്ടുണ്ട്"
+lang_save_failed: "❌ ഭാഷ സംരക്ഷിക്കാനായില്ല. വീണ്ടും ശ്രമിക്കൂ."
+lang_invalid: "❌ ഈ ഭാഷ ലഭ്യമല്ല"
+# Classic resource card currently uses English.
+ping_status_panel: "{0} <b>sʏsᴛᴇᴍ sᴛᴀᴛᴜs</b>\n\n<blockquote>{1} <b>Message delivery (includes image) :</b> <code>{2} ms</code>\n{3} <b>ᴜᴘᴛɪᴍᴇ :</b> <code>{4}</code>\n{5} <b>ʀᴀᴍ :</b> <code>{6}%</code>\n{7} <b>ᴄᴘᴜ :</b> <code>{8}%</code>\n{9} <b>ᴅɪsᴋ :</b> <code>{10}%</code>\n{11} <b>ᴄʙ ʟᴀᴛᴇɴᴄʏ :</b> <code>Not measured</code></blockquote>\n\n<i>Host-visible resources; CPU is an instantaneous estimate. Not process usage.</i>"

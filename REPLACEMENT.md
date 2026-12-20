@@ -665,3 +665,24 @@ because timeout is now configurable. Added native boundary-value tests and actua
 loopback hung-server cancellation test (accept connection, never send a response,
 cancel and require task exit within two seconds). Native new tests/build and live
 Render lifecycle remain unverified locally; CI must validate this revision.
+
+## Forty additional starter language packs
+
+Added 40 UTF-8 locale YAML files (47 total selectable languages), discovered by
+the existing loader and language keyboard. Each has 13 translated core fields:
+native display name, welcome headline/body, Add me, Commands, Language, Back,
+Close and five language-flow messages. One additional explicitly English resource
+card preserves classic ping placeholders; other missing fields use existing
+English fallback. Commands/aliases/help module bodies are not newly translated.
+No authorization/persistence changes, fabricated full-coverage claims or remote
+translation service. RTL scripts included but actual Telegram bidi layout requires
+live acceptance. No production data or external credentials used.
+
+Catalogue generation data is reproducible via scripts/add_locale_catalogue.py.
+Initial translations require native-speaker review. Core locale/placeholder test
+observed RED then PASS; 64 local Python checks pass. Added native serde YAML parse
+checks for all 40 packs, 47-locale discovery and missing-key English fallback;
+native tests/build not run locally. Existing seven packs, banners, Add me English
+small caps and keep-alive remain unchanged. Existing selector has 47 language
+buttons plus navigation, below Telegram's 100-button maximum. Actual language
+selection/persistence and RTL rendering on a live bot remain unverified here.

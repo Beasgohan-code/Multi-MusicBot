@@ -101,8 +101,8 @@
       "reason": "Rebrand visible bot identity; preserve source attribution and external provider identity. Best-effort opt-in normal shutdown card and Unix SIGTERM dispatcher stop; no cleanup success claims. Shutdown-aware process health, no-store response headers and nonblocking authorized metrics collection. Integrated Fiona-style bounded native liveness self-ping and lifecycle aliases."
     },
     "README.md": {
-      "sha256": "c960e6f158a2828a88f3a7e888ee3a9c94ffeb975f3c65ce1831d7be3fea8b55",
-      "reason": "Visible rebrand, corrected port/build instructions, optional offline preflight and explicit verification limits. Document optional process health probe / register shared structured UI card formatter. Fresh startup clears offline pending updates; classic rich ping restored on request with accurate timing/resource labels. Real native-rich startup identity table with confirmed-rejection fallback / localized expandable public welcome; accurate runtime state only. Shutdown-aware process health, no-store response headers and nonblocking authorized metrics collection. Integrated Fiona-style bounded native liveness self-ping and lifecycle aliases."
+      "sha256": "1d1df54bdfb04195a2d5f20be0d8e68619cab78b700bf1507ecb335599d378f6",
+      "reason": "Visible rebrand, corrected port/build instructions, optional offline preflight and explicit verification limits. Document optional process health probe / register shared structured UI card formatter. Fresh startup clears offline pending updates; classic rich ping restored on request with accurate timing/resource labels. Real native-rich startup identity table with confirmed-rejection fallback / localized expandable public welcome; accurate runtime state only. Shutdown-aware process health, no-store response headers and nonblocking authorized metrics collection. Integrated Fiona-style bounded native liveness self-ping and lifecycle aliases. Document and verify 40 starter locales and English fallback."
     },
     "strings/langs/ar.yml": {
       "sha256": "a30742f9755a5e663a7636fbd84cb7ad527fa503d6fae4795b73957461202d13",
@@ -181,8 +181,8 @@
       "reason": "Remove repo advertisement from private /start; preserve commands/support/language/owner; omit empty optional owner row."
     },
     "src/utils/i18n.rs": {
-      "sha256": "1a7f3c15ed5e15c83904bf7a953300e564dc750d16d4a5d32ac18aca0fd0e55a",
-      "reason": "Normalize hard-coded custom emoji HTML according to operator mode at translation lookup, preserving text and language fallback."
+      "sha256": "00bb988e45720226a4b2a7b33fa8461f8d99b0fd4ba1c6a7b6214f728a2fdbc3",
+      "reason": "Normalize hard-coded custom emoji HTML according to operator mode at translation lookup, preserving text and language fallback. Document and verify 40 starter locales and English fallback."
     },
     "Dockerfile": {
       "sha256": "f48d4f633fcce2f44a1a5733fb56253e847c4c6e8441cb1dc5b1d82f49c5661e",

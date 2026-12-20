@@ -198,3 +198,18 @@ Self-ping timings can be tuned with bounded settings:
 Valid integers outside the range are clamped; invalid/negative/overflowing input
 uses the default. Resolved timings are logged without the destination URL.
 Cancellation interrupts an in-flight request rather than waiting for its timeout.
+
+## 47 selectable languages
+
+Added 40 starter locales: Bengali, Gujarati, Kannada, Malayalam, Marathi, Odia,
+Punjabi, Tamil, Telugu, Urdu, Nepali, Sinhala, Persian, Pashto, Hebrew, Indonesian,
+Malay, Thai, Vietnamese, Chinese (Simplified), Japanese, Korean, Spanish, French,
+German, Italian, Portuguese, Russian, Ukrainian, Polish, Dutch, Swedish, Norwegian,
+Danish, Finnish, Greek, Romanian, Hungarian, Czech and Swahili.
+
+These translate welcome text, main navigation and the language-selection flow.
+Other messages, command documentation and the resource card currently use English
+fallback. These are initial translations awaiting native-speaker review, not 40
+fully translated command catalogues. Use `/lang` or the language button to select;
+existing permissions and per-chat persistence remain unchanged. Embedded banner
+text remains English. Existing seven language packs are preserved.

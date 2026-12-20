@@ -1,0 +1,17 @@
+# Starter translation: welcome, navigation and language flow.
+# Other keys use English fallback. Native-speaker review pending.
+name: "Русский"
+welcome_headline: "🎵 Ваша группа. Ваша музыка."
+start_1: "<b>Добро пожаловать — {0}</b>\n\nВаша группа. Ваша музыка.\n\n/help · /play · /settings"
+S_B_5: "Добавить меня"
+S_B_8: "Команды"
+ST_B_6: "Язык"
+BACK_BUTTON: "Назад"
+CLOSE_BUTTON: "Закрыть"
+lang_1: "🌐 <b>Выберите язык</b>"
+lang_2: "✅ Язык изменён"
+lang_same: "ℹ️ Этот язык уже выбран"
+lang_save_failed: "❌ Не удалось сохранить язык. Попробуйте снова."
+lang_invalid: "❌ Этот язык недоступен"
+# Classic resource card currently uses English.
+ping_status_panel: "{0} <b>sʏsᴛᴇᴍ sᴛᴀᴛᴜs</b>\n\n<blockquote>{1} <b>Message delivery (includes image) :</b> <code>{2} ms</code>\n{3} <b>ᴜᴘᴛɪᴍᴇ :</b> <code>{4}</code>\n{5} <b>ʀᴀᴍ :</b> <code>{6}%</code>\n{7} <b>ᴄᴘᴜ :</b> <code>{8}%</code>\n{9} <b>ᴅɪsᴋ :</b> <code>{10}%</code>\n{11} <b>ᴄʙ ʟᴀᴛᴇɴᴄʏ :</b> <code>Not measured</code></blockquote>\n\n<i>Host-visible resources; CPU is an instantaneous estimate. Not process usage.</i>"

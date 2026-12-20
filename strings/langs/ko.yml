@@ -1,0 +1,17 @@
+# Starter translation: welcome, navigation and language flow.
+# Other keys use English fallback. Native-speaker review pending.
+name: "한국어"
+welcome_headline: "🎵 우리 그룹, 우리 음악."
+start_1: "<b>환영합니다 — {0}</b>\n\n우리 그룹, 우리 음악.\n\n/help · /play · /settings"
+S_B_5: "추가하기"
+S_B_8: "명령어"
+ST_B_6: "언어"
+BACK_BUTTON: "뒤로"
+CLOSE_BUTTON: "닫기"
+lang_1: "🌐 <b>언어를 선택하세요</b>"
+lang_2: "✅ 언어가 변경되었습니다"
+lang_same: "ℹ️ 이미 선택된 언어입니다"
+lang_save_failed: "❌ 언어를 저장하지 못했습니다. 다시 시도하세요."
+lang_invalid: "❌ 이 언어는 사용할 수 없습니다"
+# Classic resource card currently uses English.
+ping_status_panel: "{0} <b>sʏsᴛᴇᴍ sᴛᴀᴛᴜs</b>\n\n<blockquote>{1} <b>Message delivery (includes image) :</b> <code>{2} ms</code>\n{3} <b>ᴜᴘᴛɪᴍᴇ :</b> <code>{4}</code>\n{5} <b>ʀᴀᴍ :</b> <code>{6}%</code>\n{7} <b>ᴄᴘᴜ :</b> <code>{8}%</code>\n{9} <b>ᴅɪsᴋ :</b> <code>{10}%</code>\n{11} <b>ᴄʙ ʟᴀᴛᴇɴᴄʏ :</b> <code>Not measured</code></blockquote>\n\n<i>Host-visible resources; CPU is an instantaneous estimate. Not process usage.</i>"

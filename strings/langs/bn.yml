@@ -1,0 +1,17 @@
+# Starter translation: welcome, navigation and language flow.
+# Other keys use English fallback. Native-speaker review pending.
+name: "বাংলা"
+welcome_headline: "🎵 আপনার দল। আপনার সঙ্গীত।"
+start_1: "<b>স্বাগতম — {0}</b>\n\nআপনার দল। আপনার সঙ্গীত।\n\n/help · /play · /settings"
+S_B_5: "আমাকে যোগ করুন"
+S_B_8: "কমান্ড"
+ST_B_6: "ভাষা"
+BACK_BUTTON: "ফিরে যান"
+CLOSE_BUTTON: "বন্ধ করুন"
+lang_1: "🌐 <b>আপনার ভাষা বেছে নিন</b>"
+lang_2: "✅ ভাষা পরিবর্তন হয়েছে"
+lang_same: "ℹ️ এই ভাষা ইতিমধ্যে নির্বাচিত"
+lang_save_failed: "❌ ভাষা সংরক্ষণ করা যায়নি। আবার চেষ্টা করুন।"
+lang_invalid: "❌ এই ভাষা উপলব্ধ নয়"
+# Classic resource card currently uses English.
+ping_status_panel: "{0} <b>sʏsᴛᴇᴍ sᴛᴀᴛᴜs</b>\n\n<blockquote>{1} <b>Message delivery (includes image) :</b> <code>{2} ms</code>\n{3} <b>ᴜᴘᴛɪᴍᴇ :</b> <code>{4}</code>\n{5} <b>ʀᴀᴍ :</b> <code>{6}%</code>\n{7} <b>ᴄᴘᴜ :</b> <code>{8}%</code>\n{9} <b>ᴅɪsᴋ :</b> <code>{10}%</code>\n{11} <b>ᴄʙ ʟᴀᴛᴇɴᴄʏ :</b> <code>Not measured</code></blockquote>\n\n<i>Host-visible resources; CPU is an instantaneous estimate. Not process usage.</i>"

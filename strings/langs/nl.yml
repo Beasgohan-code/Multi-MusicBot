@@ -1,0 +1,17 @@
+# Starter translation: welcome, navigation and language flow.
+# Other keys use English fallback. Native-speaker review pending.
+name: "Nederlands"
+welcome_headline: "🎵 Jouw groep. Jouw muziek."
+start_1: "<b>Welkom — {0}</b>\n\nJouw groep. Jouw muziek.\n\n/help · /play · /settings"
+S_B_5: "Voeg mij toe"
+S_B_8: "Opdrachten"
+ST_B_6: "Taal"
+BACK_BUTTON: "Terug"
+CLOSE_BUTTON: "Sluiten"
+lang_1: "🌐 <b>Kies je taal</b>"
+lang_2: "✅ Taal gewijzigd"
+lang_same: "ℹ️ Deze taal is al geselecteerd"
+lang_save_failed: "❌ Kan de taal niet opslaan. Probeer opnieuw."
+lang_invalid: "❌ Deze taal is niet beschikbaar"
+# Classic resource card currently uses English.
+ping_status_panel: "{0} <b>sʏsᴛᴇᴍ sᴛᴀᴛᴜs</b>\n\n<blockquote>{1} <b>Message delivery (includes image) :</b> <code>{2} ms</code>\n{3} <b>ᴜᴘᴛɪᴍᴇ :</b> <code>{4}</code>\n{5} <b>ʀᴀᴍ :</b> <code>{6}%</code>\n{7} <b>ᴄᴘᴜ :</b> <code>{8}%</code>\n{9} <b>ᴅɪsᴋ :</b> <code>{10}%</code>\n{11} <b>ᴄʙ ʟᴀᴛᴇɴᴄʏ :</b> <code>Not measured</code></blockquote>\n\n<i>Host-visible resources; CPU is an instantaneous estimate. Not process usage.</i>"

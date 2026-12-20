@@ -1,0 +1,17 @@
+# Starter translation: welcome, navigation and language flow.
+# Other keys use English fallback. Native-speaker review pending.
+name: "Dansk"
+welcome_headline: "🎵 Din gruppe. Din musik."
+start_1: "<b>Velkommen — {0}</b>\n\nDin gruppe. Din musik.\n\n/help · /play · /settings"
+S_B_5: "Tilføj mig"
+S_B_8: "Kommandoer"
+ST_B_6: "Sprog"
+BACK_BUTTON: "Tilbage"
+CLOSE_BUTTON: "Luk"
+lang_1: "🌐 <b>Vælg dit sprog</b>"
+lang_2: "✅ Sproget er ændret"
+lang_same: "ℹ️ Dette sprog er allerede valgt"
+lang_save_failed: "❌ Kunne ikke gemme sproget. Prøv igen."
+lang_invalid: "❌ Dette sprog er ikke tilgængeligt"
+# Classic resource card currently uses English.
+ping_status_panel: "{0} <b>sʏsᴛᴇᴍ sᴛᴀᴛᴜs</b>\n\n<blockquote>{1} <b>Message delivery (includes image) :</b> <code>{2} ms</code>\n{3} <b>ᴜᴘᴛɪᴍᴇ :</b> <code>{4}</code>\n{5} <b>ʀᴀᴍ :</b> <code>{6}%</code>\n{7} <b>ᴄᴘᴜ :</b> <code>{8}%</code>\n{9} <b>ᴅɪsᴋ :</b> <code>{10}%</code>\n{11} <b>ᴄʙ ʟᴀᴛᴇɴᴄʏ :</b> <code>Not measured</code></blockquote>\n\n<i>Host-visible resources; CPU is an instantaneous estimate. Not process usage.</i>"

@@ -1,0 +1,17 @@
+# Starter translation: welcome, navigation and language flow.
+# Other keys use English fallback. Native-speaker review pending.
+name: "मराठी"
+welcome_headline: "🎵 तुमचा गट. तुमचे संगीत."
+start_1: "<b>स्वागत आहे — {0}</b>\n\nतुमचा गट. तुमचे संगीत.\n\n/help · /play · /settings"
+S_B_5: "मला जोडा"
+S_B_8: "आदेश"
+ST_B_6: "भाषा"
+BACK_BUTTON: "मागे"
+CLOSE_BUTTON: "बंद करा"
+lang_1: "🌐 <b>तुमची भाषा निवडा</b>"
+lang_2: "✅ भाषा बदलली"
+lang_same: "ℹ️ ही भाषा आधीच निवडलेली आहे"
+lang_save_failed: "❌ भाषा जतन करता आली नाही. पुन्हा प्रयत्न करा."
+lang_invalid: "❌ ही भाषा उपलब्ध नाही"
+# Classic resource card currently uses English.
+ping_status_panel: "{0} <b>sʏsᴛᴇᴍ sᴛᴀᴛᴜs</b>\n\n<blockquote>{1} <b>Message delivery (includes image) :</b> <code>{2} ms</code>\n{3} <b>ᴜᴘᴛɪᴍᴇ :</b> <code>{4}</code>\n{5} <b>ʀᴀᴍ :</b> <code>{6}%</code>\n{7} <b>ᴄᴘᴜ :</b> <code>{8}%</code>\n{9} <b>ᴅɪsᴋ :</b> <code>{10}%</code>\n{11} <b>ᴄʙ ʟᴀᴛᴇɴᴄʏ :</b> <code>Not measured</code></blockquote>\n\n<i>Host-visible resources; CPU is an instantaneous estimate. Not process usage.</i>"
