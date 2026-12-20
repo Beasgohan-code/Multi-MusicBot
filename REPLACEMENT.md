@@ -608,3 +608,20 @@ stale heartbeat/recovery, headers/unknown path, restart, invalid input, real
 loopback Rust-probe bridging, and actual CLI subprocess SIGTERM exit. All 60 local
 Python tests pass; startup shell syntax/diff checks pass. Earlier 44fbb99 native
 CI passed; no Rust source changes here. External Render behavior is NOT RUN.
+
+## Premium music banner refresh
+
+Replaced only the three bundled Start/Help/Stats PNG assets with original
+AI-generated artwork: chrome vinyl welcome, glass headphone help and glass
+sound-column stats. Consistent midnight/mint/violet identity, large readable
+headings and no fabricated statistics/status labels. All three previews visually
+reviewed. Existing embedding, custom image URL selection, captions, keyboards,
+small-caps Add me label and Fiona player renderer are unchanged. No animation,
+new runtime dependency or deployment configuration change.
+
+Existing asset acceptance tests retained: PNG signatures, Telegram photo size
+and aspect constraints, embedding and configured selection. All 60 local Python
+checks passed; diff whitespace check passed. This is an asset-only runtime change;
+no new source behavior requiring a new RED test was introduced. Actual Telegram
+rendering/compression on mobile remains unverified. The PNGs are roughly 2.3–2.5MiB
+each, below the existing 10MiB photo bound; current file-ID caching is retained.
