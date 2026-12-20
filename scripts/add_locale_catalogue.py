@@ -104,7 +104,10 @@ def generate():
         content = '# Starter translation: welcome, navigation and language flow.\n# Other keys use English fallback. Native-speaker review pending.\n'
         content += ''.join(f'{key}: {json.dumps(value, ensure_ascii=False)}\n' for key,value in values.items())
         content += '# Classic resource card currently uses English.\n'+ping+'\n'
-        (ROOT/f'strings/langs/{code}.yml').write_text(content)
+        target = ROOT/f'strings/langs/{code}.yml'
+        # Never destroy later translation work when recreating starter packs.
+        if not target.exists():
+            target.write_text(content)
 
 if __name__ == '__main__':
     generate()

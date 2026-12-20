@@ -686,3 +686,33 @@ native tests/build not run locally. Existing seven packs, banners, Add me Englis
 small caps and keep-alive remain unchanged. Existing selector has 47 language
 buttons plus navigation, below Telegram's 100-button maximum. Actual language
 selection/persistence and RTL rendering on a live bot remain unverified here.
+
+## First full-message translation expansion (remaining work explicit)
+
+Expanded 17/40 new languages using 5,826 translated strings from Fiona pinned
+3a56002f9ed74d209c5ea2e1a4008b29c848a410 music/strings/langs under the retained
+Fiona-AoiMusic MIT license. This adds real general, playback, queue, admin, auth,
+playlist, broadcast and error responses, not copies of the English catalogue.
+Existing translated navigation wins; keys absent from our English catalogue,
+unchanged English strings and mismatched numbered placeholder sets are skipped.
+Display branding adapted while functional URLs/placeholders remain unchanged.
+No upstream code executed. No credentials or production data sent to translation
+services. Imported strings retain upstream HTML/emoji syntax; tag vocabulary was
+inspected. No claim of complete HTML delivery or linguistic quality verification.
+
+TRANSLATIONS.json records immutable upstream paths/SHA256, imported keys and exact
+missing keys per expanded locale. Each has 350–361 fields of 1,081 English fields;
+23 new packs still have starter coverage. Full 40-language translation including
+new Rust-specific messages and helpers is NOT DONE. Missing keys still resolve
+through existing English fallback. No alias changes or copied-English completion.
+Starter generator now refuses to overwrite existing locale files, preserving
+later work. Importer preserves existing translations and its report on rerun.
+Optional import tooling needs PyYAML/gh; runtime/CI tests need no new dependency.
+
+Expansion contract observed RED then PASS: requires over 100 fields for each
+expanded pack and matching numbered-placeholder identity against English JSON
+lines. Existing native locale parse assertion changed from exactly 14 entries to
+at least 14, as expanded translations intentionally add fields; all other native
+checks remain. 65 local Python tests pass; diff check passes. Native CI and actual
+Telegram language rendering are not verified for this expansion; no live-test
+substitution or full-completion claim.

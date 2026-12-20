@@ -158,7 +158,7 @@ mod tests {
         for code in codes.split_whitespace() {
             let raw = std::fs::read_to_string(format!("strings/langs/{code}.yml")).unwrap();
             let parsed: HashMap<String, String> = serde_yml::from_str(&raw).unwrap();
-            assert_eq!(parsed.len(), 14, "{code}");
+            assert!(parsed.len() >= 14, "{code}");
             assert!(i18n.get(code, "start_1").contains("{0}"), "{code}");
             assert_ne!(i18n.get(code, "lang_2"), i18n.get("en", "lang_2"), "{code}");
             assert_eq!(i18n.get(code, "general_1"), i18n.get("en", "general_1"), "{code}");

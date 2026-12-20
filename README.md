@@ -213,3 +213,17 @@ fallback. These are initial translations awaiting native-speaker review, not 40
 fully translated command catalogues. Use `/lang` or the language button to select;
 existing permissions and per-chat persistence remain unchanged. Embedded banner
 text remains English. Existing seven language packs are preserved.
+
+### Expanded translation catalogues
+
+Seventeen new packs now include 5,826 additional translated messages from pinned
+Fiona MIT catalogues: Bengali, German, Spanish, French, Indonesian, Italian,
+Malayalam, Malay, Punjabi, Polish, Portuguese, Russian, Swahili, Tamil, Telugu,
+Ukrainian and Vietnamese. Each expanded pack has 350–361 keys rather than only
+14 starter entries. Missing messages still fall back to English; the English
+catalogue has 1,081 keys. The other 23 new packs remain starter translations.
+This is **not yet complete translation of all 40 languages**.
+
+`TRANSLATIONS.json` records the source pin/hashes, imported keys and exact missing
+keys for expanded packs. Attribution: `licenses/Fiona-AoiMusic-MIT.txt`.
+Source translations and mobile/RTL rendering still need native-speaker review.
