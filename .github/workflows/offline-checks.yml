@@ -43,14 +43,25 @@ jobs:
       - uses: dtolnay/rust-toolchain@stable
       - uses: Swatinem/rust-cache@v2
       - name: Test real native voice feature build (no live credentials)
-        run: cargo test --locked --features voice-native
+        run: |
+          set -o pipefail
+          cargo test --locked --features voice-native 2>&1 | tee native-test.log
       - name: Test rich UI with custom emojis opted in
         env:
           PREMIUM_EMOJIS: 'true'
-        run: cargo test --locked --features voice-native
+        run: |
+          set -o pipefail
+          cargo test --locked --features voice-native 2>&1 | tee native-test.log
       - name: Test Guardian against isolated real MongoDB (not mocked)
         env:
           GUARDIAN_TEST_MONGO_URI: mongodb://127.0.0.1:27017
-        run: cargo test --locked --features voice-native real_mongo_atomic_claim_is_scoped_and_durable -- --include-ignored
+        run: |
+          set -o pipefail
+          cargo test --locked --features voice-native real_mongo_atomic_claim_is_scoped_and_durable -- --include-ignored 2>&1 | tee native-test.log
       - name: Build deployable native release
-        run: cargo build --locked --release --features voice-native
+        run: |
+          set -o pipefail
+          cargo build --locked --release --features voice-native 2>&1 | tee native-test.log
+      - name: Publish bounded native error diagnostic
+        if: failure()
+        run: python3 scripts/annotate_native_failure.py
