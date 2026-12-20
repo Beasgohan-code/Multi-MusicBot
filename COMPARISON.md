@@ -161,3 +161,24 @@ must verify authorized/unauthorized controls, stale callbacks, stop/end correlat
 and recovery. No broad rewrite, clone factory, unlicensed import or forced restart
 was introduced. Photo/upload error paths and direct Teloxide calls still need
 their own acknowledgement/privacy audit; this patch does not claim to cover them.
+
+## Fiona streaming-card polish
+
+Re-reviewed pinned Fiona `music/AoiMusic/utils/rich_panels.py` at
+3a56002f9ed74d209c5ea2e1a4008b29c848a410: `_rows` already uses primary transport/
+menu buttons, success playlist, danger stop/close; disabled autoplay has an empty
+style. `_body` bounds title to40 and puts heading/metadata inside a blockquote.
+Our change preserves callback strings and Fiona image renderer, sets Autoplay OFF
+to primary blue and ON to success green, and keeps destructive actions danger red.
+Heading now stands outside metadata blockquote, title preview allows72 Unicode
+scalars instead of48, and duration/type share a line. Automatic/system requester
+ID0 gets the AI icon; requester display text is retained and escaped, not invented.
+
+Added147 original source emoji pairs from Fiona custom_emoji_pack.py's initial
+literal list, extracted using ast.literal_eval without executing source. New base
+layer adds85 normalized glyph mappings not present in the four supplemental packs;
+later supplemental mapping priority is unchanged. Hash/provenance/license in
+assets/emoji/UPSTREAM.json. This broadens premium text/semantic lookup coverage,
+not bot eligibility or direct-Teloxide coverage. Actual color/emoji appearance
+varies by Telegram client and permissions. No claim that this is universally
+better or that live playback was tested.

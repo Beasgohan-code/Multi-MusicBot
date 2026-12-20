@@ -886,3 +886,24 @@ Mongo binds only runner loopback; no production URI is used. This CI integration
 contract also observed RED then PASS. The CI invocation has not yet completed;
 it is evidence of test wiring, not evidence of passing Mongo behavior. Earlier
 native failures can prevent this step from running until resolved.
+
+## Streaming caption/button polish and Fiona base emoji list
+
+Fiona comparison in COMPARISON.md records inspected source and concrete differences.
+All main player button states now carry explicit style (Autoplay OFF no longer
+unstyled); destructive red/positive green/primary blue hierarchy retained. No
+callback changes or image replacement. Caption heading precedes metadata quote,
+title bound increased48→72 scalars, duration and existing localized media-type
+label combined. Requester name remains escaped/bounded; ID0 switches icon only.
+
+Imported147 initial literal emoji pairs from pinned Fiona custom_emoji_pack.py via
+AST literal extraction, not source execution.85 normalized glyph mappings extend
+supplemental coverage; newest supplemental overrides retained. Immutable source
+and derived hashes/license recorded. Original150 semantic registry retained.
+
+Two initial static polish contracts RED then PASS; added base-hash contract.76
+Python offline checks pass. Added native caption escaping/heading/title preservation
+and every player pause/autoplay state style assertions plus a pinned base emoji ID
+check. Native CI/tests and real Telegram caption/colors/emoji rendering for this
+revision remain unverified; earlier native failures remain a merge blocker until
+resolved. No claims of bot eligibility, playback correctness or broader localization.

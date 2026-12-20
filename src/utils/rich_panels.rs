@@ -160,7 +160,7 @@ fn compact_text(text: &str, limit: usize) -> String {
 
 /// Only ordinary web links are rendered; invalid/custom-scheme URLs stay plain text.
 fn track_title_html(title: &str, source: Option<&str>) -> String {
-    let title = escape_html(&compact_text(title, 48));
+    let title = escape_html(&compact_text(title, 72));
     match source.filter(|u| u.len() <= 256).and_then(|u| url::Url::parse(u).ok()) {
         Some(u) if matches!(u.scheme(), "https" | "http")
             && u.host_str().is_some() && u.username().is_empty() && u.password().is_none() => {
@@ -170,7 +170,7 @@ fn track_title_html(title: &str, source: Option<&str>) -> String {
     }
 }
 
-/// Build the exact Now Playing HTML caption matching `rich_panels.py:_body`.
+/// Fiona-inspired Now Playing caption with a distinct heading and bounded metadata.
 pub fn now_playing_body(
     track: &QueuedTrack,
     tracks: &[QueuedTrack],
@@ -184,27 +184,23 @@ pub fn now_playing_body(
     let up_next = next_html(tracks, autoplay, texts);
 
     format!(
-        "<blockquote>{eq} <b>{started}</b> {notes}\n\n\
-         {note} <b>{title_lbl}</b> {title_link}\n\
-         {clk} <b>{dur_lbl}</b> {dur}\n\
-         {usr} <b>{req_lbl}</b> {user}\n\
-         {bolt} <b>{src_lbl}</b> {src}</blockquote>\n\n\
+        "{notes} <b>{started}</b>\n\n\
+         <blockquote>{note} <b>{title_lbl}</b> {title_link}\n\n\
+         {clk} <b>{dur_lbl}</b> {dur} · {src}\n\
+         {usr} <b>{req_lbl}</b> {user}</blockquote>\n\n\
          {up_next}",
-        eq = pe("EQUALIZER"),
         started = texts.get("panel_started_streaming", "sᴛᴀʀᴛᴇᴅ sᴛʀᴇᴀᴍɪɴɢ"),
         notes = pe("DOUBLE_MUSIC_NOTES"),
         note = pe("MUSIC_NOTE"),
         title_lbl = texts.get("panel_title_label", "ᴛɪᴛʟᴇ :"),
         clk = pe("CLOCK_DURATION"),
         dur_lbl = texts.get("panel_duration_label", "ᴅᴜʀᴀᴛɪᴏɴ :"),
-        usr = pe("USER"),
+        usr = pe(if track.requested_by_id == 0 { "SPARKLES_AI" } else { "USER" }),
         req_lbl = texts.get("panel_requested_by_label", "ʀᴇǫᴜᴇsᴛᴇᴅ ʙʏ :"),
-        bolt = pe("BOLT_FAST"),
-        src_lbl = texts.get("panel_source_label", "sᴏᴜʀᴄᴇ :"),
     )
 }
 
-/// Build the exact 5-row Now Playing inline keyboard matching `rich_panels.py:_rows`.
+/// Five-row Fiona-inspired controls with explicit semantic colors in both states.
 pub fn main_rows(
     chat_id: i64,
     vidid: &str,
@@ -224,7 +220,7 @@ pub fn main_rows(
     } else {
         texts.get("panel_btn_auto_off", "ᴀᴜᴛᴏ : ᴏғғ")
     };
-    let auto_style = if autoplay { Some(BtnStyle::Success) } else { None };
+    let auto_style = Some(if autoplay { BtnStyle::Success } else { BtnStyle::Primary });
     let auto_emoji = if autoplay { "SPARKLES_AI" } else { "BAN_BLOCK" };
 
     vec![
@@ -744,6 +740,37 @@ impl PanelManager {
 mod tests {
     use super::*;
     use crate::utils::premium_emoji::BLANK_BTN_TEXT;
+
+    #[test]
+    fn streaming_card_keeps_longer_title_and_escapes_requester() {
+        let track = QueuedTrack {
+            id: "song".into(), title: "Amsham ft. M.H.R, Bhumi,Circle Tone | ( no music video)".into(),
+            duration_secs: 272, duration_label: "04:32".into(), stream_url: String::new(),
+            source_url: None, thumbnail: None, kind: StreamKind::Audio,
+            requested_by: "Autoplay <unsafe>".into(), requested_by_id: 0, position_secs: 0,
+        };
+        let body = now_playing_body(&track, &[], true, &PanelTexts::english());
+        assert!(body.contains(&track.title));
+        assert!(body.contains("04:32 ·"));
+        assert!(body.contains("Autoplay &lt;unsafe&gt;"));
+        assert!(!body.contains("<unsafe>"));
+        assert!(body.find("sᴛᴀʀᴛᴇᴅ sᴛʀᴇᴀᴍɪɴɢ").unwrap() < body.find("<blockquote>").unwrap());
+    }
+
+    #[test]
+    fn main_player_colors_are_explicit_in_every_state() {
+        for paused in [false,true] {
+            for autoplay in [false,true] {
+                let rows = main_rows(-1001,"vid123","00:00","04:32",0.0,paused,autoplay,&PanelTexts::english());
+                assert!(rows.iter().flatten().all(|button|button.style.is_some()));
+                assert_eq!(rows[1][0].style,Some(if paused {BtnStyle::Success} else {BtnStyle::Primary}));
+                assert_eq!(rows[1][3].style,Some(BtnStyle::Danger));
+                assert_eq!(rows[2][1].style,Some(if autoplay {BtnStyle::Success} else {BtnStyle::Primary}));
+                assert_eq!(rows[2][1].callback_data.as_deref(),Some("AutoplayToggle|-1001"));
+                assert_eq!(rows[4][0].style,Some(BtnStyle::Danger));
+            }
+        }
+    }
 
     #[tokio::test]
     async fn empty_snapshot_does_not_touch_the_live_panel() {

@@ -89,8 +89,8 @@
       "reason": "Rebrand visible bot identity; preserve source attribution and external provider identity. Shutdown-aware process health, no-store response headers and nonblocking authorized metrics collection. Integrated Fiona-style bounded native liveness self-ping and lifecycle aliases."
     },
     "src/utils/rich_panels.rs": {
-      "sha256": "84a8c24d0815d4cab7e05252a900417a4bbca3933fee064d2c2a85e78690b9f1",
-      "reason": "Multi MusicBot visible identity; Fiona-inspired transport/discovery ordering, bounded escaped caption metadata and web-only title links; original callbacks retained. Add read-only image snapshots for player aliases without replacing the ticking panel; share existing photo/text delivery."
+      "sha256": "871556916a164a37782f05768f110c821e09f7d2fc0bcd6674c1ed1988c386d2",
+      "reason": "Multi MusicBot visible identity; Fiona-inspired transport/discovery ordering, bounded escaped caption metadata and web-only title links; original callbacks retained. Add read-only image snapshots for player aliases without replacing the ticking panel; share existing photo/text delivery. Polish streaming caption and explicit button colors; extend pinned Fiona base emoji data."
     },
     "src/utils/thumbnails.rs": {
       "sha256": "a903540277ae40245cd1adeaaa8ab57b3a14e444e39fc146c1a95a174f0208d5",
@@ -101,8 +101,8 @@
       "reason": "Rebrand visible bot identity; preserve source attribution and external provider identity. Best-effort opt-in normal shutdown card and Unix SIGTERM dispatcher stop; no cleanup success claims. Shutdown-aware process health, no-store response headers and nonblocking authorized metrics collection. Integrated Fiona-style bounded native liveness self-ping and lifecycle aliases."
     },
     "README.md": {
-      "sha256": "fddcbb9d9a2ae2d522daaf99aa87d4e6f11f96888a68522b8cb09f2d99b1d426",
-      "reason": "Visible rebrand, corrected port/build instructions, optional offline preflight and explicit verification limits. Document optional process health probe / register shared structured UI card formatter. Fresh startup clears offline pending updates; classic rich ping restored on request with accurate timing/resource labels. Real native-rich startup identity table with confirmed-rejection fallback / localized expandable public welcome; accurate runtime state only. Shutdown-aware process health, no-store response headers and nonblocking authorized metrics collection. Integrated Fiona-style bounded native liveness self-ping and lifecycle aliases. Document and verify 40 starter locales and English fallback. Expand 17 starter translation catalogues from pinned MIT Fiona source; missing keys remain explicit. Add and verify pinned translated helper templates for 17 languages. Translate and verify corrected Play and Playlist runtime help in 17 expanded locales. Enable custom emoji preference by default per user request; explicit Unicode override retained. Prefer pinned Fiona supplemental emoji packs and promote shared HTML text glyphs with Unicode compatibility override. Integrate opt-in Mongo-backed Guardian media/edit defender with strict command permissions and help."
+      "sha256": "7ba92c419358bf612ec6e2f2c0a3d0aa31eaf635d0079506a4ddc9522413d40d",
+      "reason": "Visible rebrand, corrected port/build instructions, optional offline preflight and explicit verification limits. Document optional process health probe / register shared structured UI card formatter. Fresh startup clears offline pending updates; classic rich ping restored on request with accurate timing/resource labels. Real native-rich startup identity table with confirmed-rejection fallback / localized expandable public welcome; accurate runtime state only. Shutdown-aware process health, no-store response headers and nonblocking authorized metrics collection. Integrated Fiona-style bounded native liveness self-ping and lifecycle aliases. Document and verify 40 starter locales and English fallback. Expand 17 starter translation catalogues from pinned MIT Fiona source; missing keys remain explicit. Add and verify pinned translated helper templates for 17 languages. Translate and verify corrected Play and Playlist runtime help in 17 expanded locales. Enable custom emoji preference by default per user request; explicit Unicode override retained. Prefer pinned Fiona supplemental emoji packs and promote shared HTML text glyphs with Unicode compatibility override. Integrate opt-in Mongo-backed Guardian media/edit defender with strict command permissions and help. Polish streaming caption and explicit button colors; extend pinned Fiona base emoji data."
     },
     "strings/langs/ar.yml": {
       "sha256": "a30742f9755a5e663a7636fbd84cb7ad527fa503d6fae4795b73957461202d13",
@@ -153,8 +153,8 @@
       "reason": "Document banner overrides and Unicode-default PREMIUM_EMOJIS setting. Enable custom emoji preference by default per user request; explicit Unicode override retained."
     },
     "src/utils/premium_emoji.rs": {
-      "sha256": "9aa640afe41893af033626ae2ab89689b00cf47807837c51368ff98c72ae9894",
-      "reason": "Unicode-default custom emoji wrapper normalization with premium opt-in, preserving registry IDs and fallback glyphs. Enable custom emoji preference by default per user request; explicit Unicode override retained. Prefer pinned Fiona supplemental emoji packs and promote shared HTML text glyphs with Unicode compatibility override."
+      "sha256": "be6eeaa88ebb1af8f1c201deaae6fc4808faae580479e5e12084c484679363a7",
+      "reason": "Unicode-default custom emoji wrapper normalization with premium opt-in, preserving registry IDs and fallback glyphs. Enable custom emoji preference by default per user request; explicit Unicode override retained. Prefer pinned Fiona supplemental emoji packs and promote shared HTML text glyphs with Unicode compatibility override. Polish streaming caption and explicit button colors; extend pinned Fiona base emoji data."
     },
     "tests/integration_tests.rs": {
       "sha256": "39c215ea5ad73e41f52d216c6de00c89638b2002d53e7a99c82556815dfb6efc",

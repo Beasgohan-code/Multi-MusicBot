@@ -10,6 +10,7 @@ use std::collections::HashMap;
 static FIONA_EMOJIS: Lazy<HashMap<String, String>> = Lazy::new(|| {
     let mut map = HashMap::new();
     for source in [
+        include_str!("../../assets/emoji/base.json"),
         include_str!("../../assets/emoji/summon.json"),
         include_str!("../../assets/emoji/rijif.json"),
         include_str!("../../assets/emoji/news.json"),
@@ -417,6 +418,8 @@ mod tests {
     #[test]
     fn fiona_promotion_is_idempotent_and_preserves_html_boundaries() {
         assert_eq!(fiona_id("⚡"), Some("5992366958681527437"));
+        assert_eq!(fiona_id("💜"), Some("5084974483685507801"));
+        assert!(promote_mode("💜", true).contains("5084974483685507801"));
         let source = "<b>⚡ Ready</b> <a href='https://example.org/⚡'>⚡</a> <code>⚡</code><pre>⚡</pre>";
         let rendered = promote_mode(source, true);
         assert_eq!(rendered.matches("<tg-emoji ").count(), 2);

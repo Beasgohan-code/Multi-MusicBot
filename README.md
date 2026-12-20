@@ -297,3 +297,12 @@ favors avoiding stale deletion over guaranteed cleanup. At most 20 due jobs are
 processed per two-second pass, so backlog/network delay can make deletion late.
 Use one active bot consumer per token. Live Telegram/Mongo deletion acceptance is
 still pending; do not enable in a production group before isolated testing.
+
+### Streaming card styling
+
+Now Playing separates its heading from metadata, shows up to72 title characters
+and combines duration/type. Player actions keep blue navigation, green positive
+controls and red Stop/Close; Autoplay OFF is blue and ON green. Callback actions
+and Fiona player artwork are unchanged. Fiona's base emoji list adds147 source
+pairs (85 glyph mappings beyond the supplemental packs); source hashes are recorded.
+Telegram client support/eligibility still controls actual custom emoji and colors.
