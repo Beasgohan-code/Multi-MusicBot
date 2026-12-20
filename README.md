@@ -169,3 +169,20 @@ second server in the production container. Two local processes are only needed
 if you explicitly choose this optional operator setup. SIGTERM/Ctrl+C stop the
 monitor cleanly. Neither self-pinging nor an external monitor guarantees a free
 host will stay awake; follow hosting policies.
+
+
+### Integrated Fiona-style self-ping (Rust deployment)
+
+The running Rust process now starts its own bounded liveness ping task; Python is
+not required. Like Fiona, `RENDER_EXTERNAL_URL` enables the public ping by default.
+Alternatively set `KEEP_ALIVE_PING_URL` to this service's public HTTP(S) base URL.
+The target appends `/live` unless it already ends in `/live` or `/ping`.
+`KEEP_ALIVE_SELF_PING=false` disables it. With no URL, no self-ping runs.
+
+It waits 25 seconds, then requests liveness every 300 seconds with a 10-second
+request timeout. Redirects and URLs with credentials/query/fragment are rejected.
+No destination or raw network errors are logged. Shutdown cancels the task.
+`/live` and `/ping` report process lifecycle, not Telegram/audio/database readiness.
+Use only URLs you control and follow hosting policies. A self-ping cannot wake a
+suspended process, override host termination or guarantee free-host uptime.
+The optional Python API remains available but is no longer needed for self-ping.

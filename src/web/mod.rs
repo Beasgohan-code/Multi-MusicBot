@@ -26,6 +26,8 @@ pub fn build_router(state: Arc<WebState>) -> Router {
     Router::new()
         .route("/", get(|| async { "Hello from Multi MusicBot (Rust Edition)" }))
         .route("/health", get(health_handler))
+        .route("/live", get(health_handler))
+        .route("/ping", get(health_handler))
         .route("/metrics", get(metrics_handler))
         .with_state(state)
         .layer(axum::middleware::map_response(private_headers))

@@ -625,3 +625,27 @@ checks passed; diff whitespace check passed. This is an asset-only runtime chang
 no new source behavior requiring a new RED test was introduced. Actual Telegram
 rendering/compression on mobile remains unverified. The PNGs are roughly 2.3–2.5MiB
 each, below the existing 10MiB photo bound; current file-ID caching is retained.
+
+## Integrated Fiona-style keep-alive
+
+Wired a single native Rust self-ping task into main, not a second Python server.
+Follows reviewed Fiona behavior: auto-enable for RENDER_EXTERNAL_URL or explicit
+KEEP_ALIVE_PING_URL unless KEEP_ALIVE_SELF_PING disables it; 25s startup delay,
+300s between requests, 10s request timeout, /live or /ping target. No new runtime
+dependencies. Axum exposes those lifecycle aliases using existing health handler
+and no-store headers; they are not authenticated playback/DB readiness checks.
+No fabricated heartbeat/readiness integration with Telegram handlers was added.
+
+No redirects or credential/query/fragment URLs; invalid config logs a fixed warning
+and disables the optional task rather than failing bot startup. Response bodies
+are not accumulated; only 2xx is successful. Failure/recovery logged on transitions
+without URL/raw errors. Cancellation interrupts startup sleep, in-flight request,
+and interval sleep; main joins the task during shutdown. No restart/re-auth loop,
+force uptime, provider sleep circumvention or Python runtime installation claim.
+This supersedes earlier optional-Python-only self-ping integration limits.
+
+Two static integration contracts RED then PASS; 62 local Python checks pass.
+Added native config tests and real-loopback HTTP failure/recovery/cancelled-delay
+test. Native new tests/build not run locally (no Cargo); CI and actual Render
+ping/termination remain acceptance gates. Actual host termination still emits
+best-effort #BotStopped and cannot be prevented by a liveness task.

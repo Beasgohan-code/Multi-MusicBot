@@ -85,8 +85,8 @@
   },
   "localChanges": {
     "src/web/mod.rs": {
-      "sha256": "48efd773f4c350888101c6aeebd77ab88e2683b3e22ad78f0ca6bff286db4957",
-      "reason": "Rebrand visible bot identity; preserve source attribution and external provider identity. Shutdown-aware process health, no-store response headers and nonblocking authorized metrics collection."
+      "sha256": "47ed29bcd5bafdbda32c0bf76eae24acf3e9636f35828b040bc60846fa6ce796",
+      "reason": "Rebrand visible bot identity; preserve source attribution and external provider identity. Shutdown-aware process health, no-store response headers and nonblocking authorized metrics collection. Integrated Fiona-style bounded native liveness self-ping and lifecycle aliases."
     },
     "src/utils/rich_panels.rs": {
       "sha256": "84a8c24d0815d4cab7e05252a900417a4bbca3933fee064d2c2a85e78690b9f1",
@@ -97,12 +97,12 @@
       "reason": "Adapt actual Fiona procedural player renderer: large cover sleeve, vinyl, blurred artwork atmosphere, right metadata, waveform. Not the obsolete shared base PNG. Multi MusicBot branding; existing Rust image stack. Share bounded streaming image downloads to avoid accumulating oversized remote image responses."
     },
     "src/main.rs": {
-      "sha256": "338b9405fe9eea356bcd1bf4cddf8c36d77454c3d7ee11bdc54468d3f722bff8",
-      "reason": "Rebrand visible bot identity; preserve source attribution and external provider identity. Best-effort opt-in normal shutdown card and Unix SIGTERM dispatcher stop; no cleanup success claims. Shutdown-aware process health, no-store response headers and nonblocking authorized metrics collection."
+      "sha256": "a62c93416b602b520cd5d53daf6ab2c067d5b415cac3eb51dff1da5f98a5a423",
+      "reason": "Rebrand visible bot identity; preserve source attribution and external provider identity. Best-effort opt-in normal shutdown card and Unix SIGTERM dispatcher stop; no cleanup success claims. Shutdown-aware process health, no-store response headers and nonblocking authorized metrics collection. Integrated Fiona-style bounded native liveness self-ping and lifecycle aliases."
     },
     "README.md": {
-      "sha256": "70f7d444d247c94d192cc366ddcfee067c415f2892b2b79e8c3e0744b27e04ca",
-      "reason": "Visible rebrand, corrected port/build instructions, optional offline preflight and explicit verification limits. Document optional process health probe / register shared structured UI card formatter. Fresh startup clears offline pending updates; classic rich ping restored on request with accurate timing/resource labels. Real native-rich startup identity table with confirmed-rejection fallback / localized expandable public welcome; accurate runtime state only. Shutdown-aware process health, no-store response headers and nonblocking authorized metrics collection."
+      "sha256": "a81c003edd4561aeff2b50c935f3a4910386462a5d8c87ff60256296694b8876",
+      "reason": "Visible rebrand, corrected port/build instructions, optional offline preflight and explicit verification limits. Document optional process health probe / register shared structured UI card formatter. Fresh startup clears offline pending updates; classic rich ping restored on request with accurate timing/resource labels. Real native-rich startup identity table with confirmed-rejection fallback / localized expandable public welcome; accurate runtime state only. Shutdown-aware process health, no-store response headers and nonblocking authorized metrics collection. Integrated Fiona-style bounded native liveness self-ping and lifecycle aliases."
     },
     "strings/langs/ar.yml": {
       "sha256": "a30742f9755a5e663a7636fbd84cb7ad527fa503d6fae4795b73957461202d13",
@@ -173,8 +173,8 @@
       "reason": "Wire minimal opt-in Telegram activity delivery or accurate logger instructions; no raw query logging."
     },
     "src/utils/mod.rs": {
-      "sha256": "471fba6c911e968e5c690ba5d06d9b510c99f7d057fc224da25f3710c624cc19",
-      "reason": "Wire minimal opt-in Telegram activity delivery or accurate logger instructions; no raw query logging. Document optional process health probe / register shared structured UI card formatter. Share bounded streaming image downloads to avoid accumulating oversized remote image responses."
+      "sha256": "2dd0510a717585e6a3733c9d803dd2cb26e46fd89b1c9a8befc373ca21eb9124",
+      "reason": "Wire minimal opt-in Telegram activity delivery or accurate logger instructions; no raw query logging. Document optional process health probe / register shared structured UI card formatter. Share bounded streaming image downloads to avoid accumulating oversized remote image responses. Integrated Fiona-style bounded native liveness self-ping and lifecycle aliases."
     },
     "src/utils/inline.rs": {
       "sha256": "34d4cc839a62011e31e393dbb72b8f39570e00ae5851c435cb78da9d2fd33b90",

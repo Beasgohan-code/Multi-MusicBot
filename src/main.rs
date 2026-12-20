@@ -142,6 +142,8 @@ async fn main() -> Result<()> {
         }
     });
 
+    let keep_alive_task = tokio::spawn(aoitgmusicbot::utils::keep_alive::run(shutdown.clone()));
+
     // Run Teloxide Bot API dispatcher (handles Ctrl+C / SIGTERM cleanly)
     let bot_res = aoitgmusicbot::core::bot::run_bot(Arc::clone(&state)).await;
 
@@ -155,6 +157,7 @@ async fn main() -> Result<()> {
             },
         ).await;
     }
+    let _ = keep_alive_task.await;
     let _ = web_task.await;
 
     bot_res
