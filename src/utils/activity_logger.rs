@@ -7,6 +7,7 @@ use std::time::Duration;
 #[derive(Clone, Copy)]
 pub enum ActivityEvent {
     Authenticated,
+    Stopping { started_unix: i64, stopped_unix: i64 },
     Enabled,
     QueueAccepted { chat_id: i64, position: usize },
 }
@@ -51,6 +52,31 @@ fn startup_card_layout(details: &StartupDetails<'_>, native: bool) -> String {
     else { expandable_status_card(&title, rows) }
 }
 
+fn timestamp_ist(unix: i64) -> String {
+    let Some(time) = chrono::DateTime::<chrono::Utc>::from_timestamp(unix, 0) else {
+        return "Unavailable".to_string();
+    };
+    let offset = chrono::FixedOffset::east_opt(5 * 3600 + 30 * 60).expect("IST offset");
+    time.with_timezone(&offset).format("%d %b %Y · %I:%M:%S %p IST").to_string()
+}
+
+fn stopped_card(name: &str, username: &str, started: i64, stopped: i64, uptime: &str, native: bool) -> String {
+    let title = format!("#BotStopped\n❌ {name} is going offline");
+    let username = format!("@{username}");
+    let since = timestamp_ist(started);
+    let at = timestamp_ist(stopped);
+    let rows = &[
+        ("🤖 Bot", username.as_str()),
+        ("⏱ Started at", since.as_str()),
+        ("⌛ Uptime", uptime),
+        ("🤖 Clone bots", "Not managed by this process"),
+        ("🕒 Shutdown at", at.as_str()),
+        ("📡 Status", "Polling ended · process is shutting down"),
+    ];
+    if native { native_table_card(&title, rows) }
+    else { expandable_status_card(&title, rows) }
+}
+
 fn event_card(event: ActivityEvent) -> String {
     match event {
         ActivityEvent::Authenticated => status_card("🤖 Multi MusicBot · Startup", &[
@@ -58,6 +84,7 @@ fn event_card(event: ActivityEvent) -> String {
             ("Runtime", "Rust"),
             ("Playback", "Not checked"),
         ]),
+        ActivityEvent::Stopping { .. } => status_card("#BotStopped", &[("Status", "Going offline")]),
         ActivityEvent::Enabled => status_card("✅ Activity Center", &[
             ("Logging", "Enabled"),
             ("Delivery", "Test delivery"),
@@ -103,6 +130,15 @@ pub async fn emit(state: &AppState, event: ActivityEvent) {
             };
             (startup_card(&details), Some(startup_card_layout(&details, true)))
         }
+        ActivityEvent::Stopping { started_unix, stopped_unix } => {
+            let info = match state.bot_info.read() {
+                Ok(info) if info.id != 0 => info.clone(),
+                _ => return,
+            };
+            let uptime = crate::utils::sysinfo::format_uptime(state.started_at.elapsed().as_secs());
+            (stopped_card(&info.name, &info.username, started_unix, stopped_unix, &uptime, false),
+             Some(stopped_card(&info.name, &info.username, started_unix, stopped_unix, &uptime, true)))
+        }
         _ => (event_card(event), None),
     };
     let send = async {
@@ -113,7 +149,7 @@ pub async fn emit(state: &AppState, event: ActivityEvent) {
     };
     // Allow startup's explicit rejection + compatible fallback two request slots.
     let budget = match event {
-        ActivityEvent::Authenticated => Duration::from_secs(8),
+        ActivityEvent::Authenticated | ActivityEvent::Stopping { .. } => Duration::from_secs(8),
         _ => Duration::from_secs(3),
     };
     let result = tokio::time::timeout(budget, send).await;
@@ -128,6 +164,19 @@ pub async fn emit(state: &AppState, event: ActivityEvent) {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn stopped_card_uses_ist_and_does_not_invent_clone_cleanup() {
+        assert_eq!(timestamp_ist(0), "01 Jan 1970 · 05:30:00 AM IST");
+        assert_eq!(timestamp_ist(i64::MAX), "Unavailable");
+        let card = stopped_card("Music <Bot>", "ExampleBot", 0, 3600, "1h 0m 0s", false);
+        for value in ["#BotStopped", "Music &lt;Bot&gt;", "@ExampleBot", "05:30:00 AM IST",
+            "06:30:00 AM IST", "1h 0m 0s", "Not managed by this process", "<blockquote expandable>"] {
+            assert!(card.contains(value), "{value}");
+        }
+        assert!(!card.contains("clones stopped"));
+        assert!(stopped_card("Bot", "ExampleBot", 0, 3600, "1h", true).contains("<table>"));
+    }
 
     #[test]
     fn startup_identity_is_escaped_and_does_not_invent_voice_success() {

@@ -23,6 +23,7 @@ use tracing::{info, warn};
 async fn main() -> Result<()> {
     init_logging();
     let started_at = Instant::now();
+    let started_unix = chrono::Utc::now().timestamp();
     info!("Starting Multi MusicBot...");
 
     let config = AppConfig::from_env()?;
@@ -145,6 +146,14 @@ async fn main() -> Result<()> {
 
     info!("Shutting down background tasks...");
     shutdown.cancel();
+    if bot_res.is_ok() {
+        aoitgmusicbot::utils::activity_logger::emit(&state,
+            aoitgmusicbot::utils::activity_logger::ActivityEvent::Stopping {
+                started_unix,
+                stopped_unix: chrono::Utc::now().timestamp(),
+            },
+        ).await;
+    }
     let _ = web_task.await;
 
     bot_res

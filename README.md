@@ -110,3 +110,14 @@ network reconnect; run one bot instance only.
 `/ping` again uses the classic image/resource card. Its timing includes image
 message delivery, not just network latency; callback latency is not measured.
 Host-visible resource percentages are estimates, not this bot's allocation.
+
+
+## Shutdown notifications
+
+With LOGGER_ID configured and `/logger enable` saved, a normal dispatcher stop
+attempts a `#BotStopped` card before exit. It shows the real bot identity, process
+start time, uptime and shutdown timestamp in IST. On Unix the polling dispatcher
+also listens for SIGTERM (used by container hosts), alongside Ctrl+C handling.
+Native rich delivery has the same confirmed-rejection HTML fallback as startup.
+A hard kill, crash, network outage, or host grace-period expiry can prevent this
+best-effort message. No clone cleanup or voice teardown success is inferred.

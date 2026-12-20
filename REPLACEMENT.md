@@ -510,3 +510,35 @@ Telegram native rendering/rejection behavior and native CI results remain open.
 Startup cards have an 8-second total budget for native attempt plus confirmed-rejection
 fallback; other activity sends retain 3 seconds. Startup polling may wait for that
 budget; no background retry or durable audit guarantee was introduced.
+
+## #BotStopped lifecycle notification
+
+Added a normal-exit stop card with the real bot name/username, wall-clock process
+start captured once at entry, monotonic uptime and shutdown timestamp formatted
+in fixed IST (UTC+05:30). Both native heading/table and expandable HTML versions
+use escaped dynamic values. Invalid timestamps render Unavailable, not a panic.
+No Python versions, clone cleanup counts or voice teardown success are invented;
+clone bots are explicitly not managed by this process.
+
+Polling now installs a Unix SIGTERM listener that requests Teloxide dispatcher
+shutdown; existing Ctrl+C handling remains. Its task is aborted when dispatching
+ends to avoid retaining a signal waiter. After run_bot returns Ok, main cancels
+the web background server and attempts the stop activity card, subject to existing
+LOGGER_ID/enabled/self-event policy, once with an 8-second lifecycle send budget.
+Early startup errors returning Err do not generate a false normal-stop card.
+No retries on unknown delivery. A listener ending normally is reported as polling
+ended, not as evidence of successful resource cleanup.
+
+This is best-effort graceful-shutdown notification only, not an audit/outbox,
+complete assistant/session cleanup implementation or SIGKILL/crash hook. SIGTERM
+during very early startup, active-handler draining, network loss or host timeout
+may prevent dispatch completion or log delivery. No claim of native voice teardown,
+clone deletion or full health readiness fencing was added. The timestamp denotes
+notification preparation after dispatcher exit, not verified OS process death.
+
+Three new static contracts observed RED then PASS; 51 local Python checks pass.
+Native timestamp/card assertions cover IST conversion, invalid timestamp handling,
+escaped names, identity, uptime and absence of fabricated clone counts, but these
+new native tests and actual SIGTERM/Ctrl+C/delivery flows are NOT RUN locally.
+Earlier a64f0b3 remote native tests/release build completed successfully; current
+revision needs its own CI and live acceptance. Shell syntax/diff checks pass.

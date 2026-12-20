@@ -454,12 +454,25 @@ pub async fn run_bot(state: Arc<AppState>) -> anyhow::Result<()> {
 
     crate::utils::activity_logger::emit(&state, crate::utils::activity_logger::ActivityEvent::Authenticated).await;
 
-    Dispatcher::builder(bot, handler)
+    let mut dispatcher = Dispatcher::builder(bot, handler)
         .dependencies(dptree::deps![state])
         .enable_ctrlc_handler()
-        .build()
-        .dispatch()
-        .await;
+        .build();
+    // Render/container termination uses SIGTERM, not necessarily Ctrl+C.
+    #[cfg(unix)]
+    let sigterm_task = {
+        let mut signal = tokio::signal::unix::signal(tokio::signal::unix::SignalKind::terminate())?;
+        let token = dispatcher.shutdown_token();
+        tokio::spawn(async move {
+            if signal.recv().await.is_some() {
+                // The dispatcher below owns waiting for handler completion.
+                let _ = token.shutdown();
+            }
+        })
+    };
+    dispatcher.dispatch().await;
+    #[cfg(unix)]
+    sigterm_task.abort();
 
     Ok(())
 }

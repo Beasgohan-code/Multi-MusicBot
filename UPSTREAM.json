@@ -97,11 +97,11 @@
       "reason": "Adapt actual Fiona procedural player renderer: large cover sleeve, vinyl, blurred artwork atmosphere, right metadata, waveform. Not the obsolete shared base PNG. Multi MusicBot branding; existing Rust image stack. Share bounded streaming image downloads to avoid accumulating oversized remote image responses."
     },
     "src/main.rs": {
-      "sha256": "b225831ba307c59eb166036d2cde4cdb755712fbadcedcaae0e2e48ad8f0a55d",
-      "reason": "Rebrand visible bot identity; preserve source attribution and external provider identity."
+      "sha256": "705b32dd700e1f1520d4b582eaa283b2019a4332ffbd81b499eb12f15c6f1ce4",
+      "reason": "Rebrand visible bot identity; preserve source attribution and external provider identity. Best-effort opt-in normal shutdown card and Unix SIGTERM dispatcher stop; no cleanup success claims."
     },
     "README.md": {
-      "sha256": "b51a8ccc9761907b159ba7de64fb55b9b6109eb1a50260e0ba970db13137d2b2",
+      "sha256": "781fbbe2581edea718564439f454382d9b49a447f42a87c02e72139c23ab2e25",
       "reason": "Visible rebrand, corrected port/build instructions, optional offline preflight and explicit verification limits. Document optional process health probe / register shared structured UI card formatter. Fresh startup clears offline pending updates; classic rich ping restored on request with accurate timing/resource labels. Real native-rich startup identity table with confirmed-rejection fallback / localized expandable public welcome; accurate runtime state only."
     },
     "strings/langs/ar.yml": {
@@ -161,8 +161,8 @@
       "reason": "Check expected rich card output for explicit premium mode versus Unicode default; retain playback failure assertions."
     },
     "src/core/bot/mod.rs": {
-      "sha256": "d19867a7fad72f5e66d65d505482176dc36389eb063aedd6cc6049f7091fcd96",
-      "reason": "Wire minimal opt-in Telegram activity delivery or accurate logger instructions; no raw query logging. Fresh startup clears offline pending updates; classic rich ping restored on request with accurate timing/resource labels. Real native-rich startup identity table with confirmed-rejection fallback / localized expandable public welcome; accurate runtime state only."
+      "sha256": "587836725939f79aea9ab60b6edf29444581e14215ebf956b4b615b169151344",
+      "reason": "Wire minimal opt-in Telegram activity delivery or accurate logger instructions; no raw query logging. Fresh startup clears offline pending updates; classic rich ping restored on request with accurate timing/resource labels. Real native-rich startup identity table with confirmed-rejection fallback / localized expandable public welcome; accurate runtime state only. Best-effort opt-in normal shutdown card and Unix SIGTERM dispatcher stop; no cleanup success claims."
     },
     "src/plugins/play/mod.rs": {
       "sha256": "ca55b1831f34c3e71c107235e3284f177e63ff054cfec2ae541959336ad47e4e",
