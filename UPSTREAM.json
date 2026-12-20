@@ -137,8 +137,8 @@
       "reason": "Exclude generated Python bytecode from optional offline operator tests."
     },
     "src/plugins/tools/mod.rs": {
-      "sha256": "b8e9fa5b210f01a2b5dac0b0d48a170c9bb68d0c54f8698229e576e2de87bab9",
-      "reason": "Mobile help layout and independent help artwork selection; preserve callbacks and text fallbacks. Add read-only image snapshots for player aliases without replacing the ticking panel; share existing photo/text delivery. Replace image-based ping with small text send timing; label one actual measurement and remove misleading callback/resource values. Fresh startup clears offline pending updates; classic rich ping restored on request with accurate timing/resource labels. Real native-rich startup identity table with confirmed-rejection fallback / localized expandable public welcome; accurate runtime state only. Integrate opt-in Mongo-backed Guardian media/edit defender with strict command permissions and help."
+      "sha256": "814935c36fe0abdc1ae8926e0b5d4ee2e117f60bdbcbc76c2b77c6cd4a7ebfed",
+      "reason": "Mobile help layout and independent help artwork selection; preserve callbacks and text fallbacks. Add read-only image snapshots for player aliases without replacing the ticking panel; share existing photo/text delivery. Replace image-based ping with small text send timing; label one actual measurement and remove misleading callback/resource values. Fresh startup clears offline pending updates; classic rich ping restored on request with accurate timing/resource labels. Real native-rich startup identity table with confirmed-rejection fallback / localized expandable public welcome; accurate runtime state only. Integrate opt-in Mongo-backed Guardian media/edit defender with strict command permissions and help. Repair native regression expectations for Guardian category and genuinely missing translation fallback."
     },
     "src/config/mod.rs": {
       "sha256": "352d33d1757c634f0feea42e0d95adeafc09428444ad902032202554f43f5ffe",
@@ -181,8 +181,8 @@
       "reason": "Remove repo advertisement from private /start; preserve commands/support/language/owner; omit empty optional owner row."
     },
     "src/utils/i18n.rs": {
-      "sha256": "6c0b2f08e75e85fecd8595a9556148d1dbaf155ab09d51fdd5b87bc29e92423e",
-      "reason": "Normalize hard-coded custom emoji HTML according to operator mode at translation lookup, preserving text and language fallback. Document and verify 40 starter locales and English fallback. Expand 17 starter translation catalogues from pinned MIT Fiona source; missing keys remain explicit. Add and verify pinned translated helper templates for 17 languages. Translate and verify corrected Play and Playlist runtime help in 17 expanded locales."
+      "sha256": "f5b82dffe8e57cb3e53cc03594b9cf67e512154f594b61644ca87a73dac51265",
+      "reason": "Normalize hard-coded custom emoji HTML according to operator mode at translation lookup, preserving text and language fallback. Document and verify 40 starter locales and English fallback. Expand 17 starter translation catalogues from pinned MIT Fiona source; missing keys remain explicit. Add and verify pinned translated helper templates for 17 languages. Translate and verify corrected Play and Playlist runtime help in 17 expanded locales. Repair native regression expectations for Guardian category and genuinely missing translation fallback."
     },
     "Dockerfile": {
       "sha256": "f48d4f633fcce2f44a1a5733fb56253e847c4c6e8441cb1dc5b1d82f49c5661e",

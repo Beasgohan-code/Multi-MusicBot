@@ -195,7 +195,12 @@ mod tests {
             assert!(parsed.len() >= 14, "{code}");
             assert!(i18n.get(code, "start_1").contains("{0}"), "{code}");
             assert_ne!(i18n.get(code, "lang_2"), i18n.get("en", "lang_2"), "{code}");
-            assert_eq!(i18n.get(code, "general_1"), i18n.get("en", "general_1"), "{code}");
+            let missing = i18n.langs["en"].keys().find(|key| !parsed.contains_key(*key))
+                .expect("starter/expanded packs still have untranslated fields");
+            assert_eq!(i18n.get(code, missing), i18n.get("en", missing), "{code}:{missing}");
+            if let Some(translated) = parsed.get("general_1") {
+                assert_eq!(i18n.get(code, "general_1"), crate::utils::premium_emoji::normalize_emoji_html(translated));
+            }
         }
     }
 

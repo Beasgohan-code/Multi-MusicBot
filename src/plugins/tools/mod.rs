@@ -1901,11 +1901,12 @@ mod tests {
     }
 
     #[test]
-    fn help_pagination_uses_mobile_2x5_grid_and_21_categories() {
+    fn help_pagination_uses_mobile_2x5_grid_and_22_categories() {
         // paginate_help_keyboard needs an AppState; test the grid math via
-        // the category counts it is built from (9 music + 12 management).
+        // the category counts it is built from (9 music + 13 management).
         assert_eq!(MUSIC_HELPER_KEYS.len(), 9);
-        assert_eq!(MANAGEMENT_MODULE_NAMES.len(), 12);
+        assert_eq!(MANAGEMENT_MODULE_NAMES.len(), 13);
+        assert!(MANAGEMENT_MODULE_NAMES.contains(&"Guardian"));
         let total = MUSIC_HELPER_KEYS.len() + MANAGEMENT_MODULE_NAMES.len();
         let rows = total.div_ceil(HELP_COLS);
         assert_eq!(rows, 11);

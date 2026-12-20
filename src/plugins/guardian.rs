@@ -248,11 +248,16 @@ mod tests {
             ("audio",serde_json::json!({"file_id":"a","file_unique_id":"u","duration":1})),
             ("document",serde_json::json!({"file_id":"d","file_unique_id":"u"})),
         ] {
-            let mut value = serde_json::to_value(message("test")).unwrap();
-            value.as_object_mut().unwrap().remove("text");
+            // Build a Bot API wire update, not a mutated serialization of
+            // another media variant (which can retain variant-specific fields).
+            let mut value = serde_json::json!({
+                "message_id":7,"date":1700000000,
+                "chat":{"id":-1001,"type":"supergroup","title":"Test"},
+                "from":{"id":42,"is_bot":false,"first_name":"Tester"}
+            });
             value[kind] = payload;
-            let msg: Message = serde_json::from_value(value).unwrap();
-            assert!(media(&msg),"{kind}");
+            let msg: Message = serde_json::from_value(value.clone()).unwrap();
+            assert!(media(&msg),"{kind}: {msg:?}; wire={value}");
         }
     }
     #[test]
