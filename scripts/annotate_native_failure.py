@@ -7,7 +7,7 @@ import re
 
 
 def annotation(text):
-    clean = re.sub(r'\x1b\[[0-9;]*m', '', text)[-14000:]
+    clean = re.sub(r'\x1b\[[0-9;]*m', '', text)[-3000:]
     clean = clean.replace('%', '%25').replace('\r', '%0D').replace('\n', '%0A')
     return '::error title=Native Rust diagnostic::' + clean
 
