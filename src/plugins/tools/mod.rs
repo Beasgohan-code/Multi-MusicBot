@@ -402,16 +402,6 @@ pub async fn handle_bot_and_tools_command(
             // Private /start main welcome card
             let caption = welcome_caption(state, &lang);
             let kb = inline::private_panel(&state.i18n, &lang, &state.config, &state.bot_username());
-            if state.config.start_img_url == "builtin:start" {
-                match state.tg_rich.send_start_animation(chat_id, &caption, &kb, msg.id.0).await {
-                    Ok(true) => return Ok(true),
-                    Ok(false) => {}, // Explicit rejection: compatible photo below.
-                    Err(_) => {
-                        warn!("start animation not confirmed; not sending duplicate fallback");
-                        return Ok(true);
-                    }
-                }
-            }
             send_photo_or_text(state, chat_id, &state.config.start_img_url, &caption, Some(&kb), Some(msg.id.0)).await;
             Ok(true)
         }

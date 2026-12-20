@@ -169,14 +169,3 @@ second server in the production container. Two local processes are only needed
 if you explicitly choose this optional operator setup. SIGTERM/Ctrl+C stop the
 monitor cleanly. Neither self-pinging nor an external monitor guarantees a free
 host will stay awake; follow hosting policies.
-
-
-### Animated welcome
-
-Default private `/start` now sends the bundled looping equalizer animation with
-its welcome caption and buttons. English “Summon me” is now **Add me**. Start,
-Help and Stats banners share refreshed neon styling; the Fiona player stays intact.
-Custom `START_IMG_URL` values still send a photo. Animation autoplay depends on
-Telegram client settings. Confirmed unsupported-animation rejection falls back
-to the photo; uncertain delivery does not trigger a duplicate. Artwork can be
-regenerated with `python scripts/render_ui_banners.py` in a Pillow-equipped venv.

@@ -608,29 +608,3 @@ stale heartbeat/recovery, headers/unknown path, restart, invalid input, real
 loopback Rust-probe bridging, and actual CLI subprocess SIGTERM exit. All 60 local
 Python tests pass; startup shell syntax/diff checks pass. Earlier 44fbb99 native
 CI passed; no Rust source changes here. External Render behavior is NOT RUN.
-
-## Animated private start and refreshed banners
-
-Default private /start (builtin:start) now uploads an embedded 720x405 looping
-GIF with the existing HTML caption and keyboard through sendAnimation. Only an
-explicit Telegram ok=false 400/404 result enables the existing PNG/text fallback.
-Unreadable responses, missing acknowledgement, permission/server/network errors
-stop without a duplicate fallback. Valid success requires a positive i32 message
-ID. No animation file-ID cache yet: each default private start uploads ~1.5MiB.
-Custom START_IMG_URL stays on its prior photo flow; group start and help deep links
-are unchanged. Telegram client settings may disable GIF autoplay. Public /start
-is still a media caption, not a native rich table. English S_B_5 now says Add me;
-other locales retain their translations. Functional add-to-group URL unchanged.
-
-Original deterministic Start/Help/Stats artwork refreshed as a consistent dark
-neon grid, typography, chips and cyan/lilac equalizer. Start animation has 24
-frames, 80ms per frame, with a smoothly looping equalizer. Generator is optional
-scripts/render_ui_banners.py (Pillow in a tooling venv only); runtime uses bundled
-assets with no Pillow dependency. Fiona playback renderer/base untouched.
-
-Two static contracts observed RED then PASS. Added native real-loopback transport
-cases for accepted animation, explicit rejection, permission failure, unreadable
-JSON and missing acknowledgement. New native tests/live Telegram rendering not
-run locally (Cargo unavailable); Python contracts are not delivery proof. All 62
-local Python checks pass. PNG preview inspected; animation frames verified with
-Pillow. No deployed bot-token testing or Render configuration changes.

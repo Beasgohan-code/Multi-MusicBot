@@ -13,6 +13,3 @@ cache/
 # Optional offline operator tools
 __pycache__/
 *.py[cod]
-
-# Optional artwork tooling environment
-.venv/
