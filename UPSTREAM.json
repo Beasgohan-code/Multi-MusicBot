@@ -157,8 +157,8 @@
       "reason": "Unicode-default custom emoji wrapper normalization with premium opt-in, preserving registry IDs and fallback glyphs. Enable custom emoji preference by default per user request; explicit Unicode override retained. Prefer pinned Fiona supplemental emoji packs and promote shared HTML text glyphs with Unicode compatibility override. Polish streaming caption and explicit button colors; extend pinned Fiona base emoji data. Separate @all tag command from admin-report mentions and promote direct moderation/tag text emoji."
     },
     "tests/integration_tests.rs": {
-      "sha256": "39c215ea5ad73e41f52d216c6de00c89638b2002d53e7a99c82556815dfb6efc",
-      "reason": "Check expected rich card output for explicit premium mode versus Unicode default; retain playback failure assertions."
+      "sha256": "8585e69a6d89578654b4876631684f3c7593313a44ce45e6fc9759e502e4afcb",
+      "reason": "Check expected rich card output for explicit premium mode versus Unicode default; retain playback failure assertions. Update exact premium card assertion to pinned Fiona notes ID; keep Unicode and no-fake-voice tests."
     },
     "src/core/bot/mod.rs": {
       "sha256": "65bc90ce1d28bd37124bb110a29f0e1773846a06beb92a513588dcc538939157",

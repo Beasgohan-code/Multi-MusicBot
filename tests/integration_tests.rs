@@ -49,7 +49,8 @@ async fn end_to_end_offline_music_pipeline() {
 
     let card = format_now_playing_card("Test Track", "03:32", "Tester", "Audio", None);
     if aoitgmusicbot::utils::premium_emoji::premium_enabled() {
-        assert!(card.contains("6066500426377732551"));
+        // Pinned Fiona supplemental notes ID; Unicode branch remains checked below.
+        assert!(card.contains("5039771357349413873"));
     } else {
         assert!(card.contains("🎶"));
         assert!(!card.contains("<tg-emoji"));
