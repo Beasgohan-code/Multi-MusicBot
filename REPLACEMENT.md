@@ -780,3 +780,33 @@ Updated static default contract observed RED then PASS; native pure-setting test
 covers absent, enabled, disabled, whitespace and malformed values without unsafe
 global environment mutation. All 67 local Python tests pass. Native tests and
 live custom-emoji acceptance remain unverified for this revision.
+
+## Fiona supplemental premium emoji integration
+
+Imported four data-only JSON packs from pinned Fiona commit
+3a56002f9ed74d209c5ea2e1a4008b29c848a410: Summon60, Rijif200, News100, Nyxa25
+(385 source pairs, including duplicate glyphs). assets/emoji/UPSTREAM.json records
+upstream paths/hashes/license. Retained MIT attribution. Later packs override
+matching normalized Unicode glyphs, as Fiona does. Original 150 named IDs remain
+in their registry; shared pe()/button semantic lookups prefer matching pack IDs.
+No upstream Python code executed or new runtime dependency. Raw source data
+retains every pair, but runtime direct-glyph lookup uses newest preferred mapping.
+
+Added shared HTML text promotion before caption/message truncation; attributes,
+existing tg-emoji blocks, code/pre and unknown composed glyph sequences are left
+unchanged. Known glyphs use Fiona IDs with visible Unicode fallback. Idempotent
+promotion avoids nesting tags; disabled mode preserves existing compatibility
+normalization. This isn't a sanitizer or universal emoji/grapheme engine. Direct
+Teloxide sends, native rich table HTML and generated image lettering remain
+outside scope. No retroactive edits, premium-eligibility detection or speculative
+send retries. More HTML markup can consume the existing conservative raw-caption
+length budget and shorten visible text; Telegram's actual custom-emoji limits may
+also reject dense content. No claim that every glyph/send path is converted.
+
+Pack/wiring contract observed RED then PASS. Existing quote-order static assertion
+now checks normalized→promoted→blockquote→limit order. Native serialization
+expected IDs updated to pinned Fiona pause/close IDs, keeping other action/style
+checks. Added native promotion tests for literal pack ID, idempotence, attributes
+including quoted >, code/pre, existing custom tags and Unicode recovery. All 68
+Python offline tests pass; new native tests/build and live Telegram eligibility/
+rendering remain unverified locally. No deployment secret/config changes.

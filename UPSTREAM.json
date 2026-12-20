@@ -101,8 +101,8 @@
       "reason": "Rebrand visible bot identity; preserve source attribution and external provider identity. Best-effort opt-in normal shutdown card and Unix SIGTERM dispatcher stop; no cleanup success claims. Shutdown-aware process health, no-store response headers and nonblocking authorized metrics collection. Integrated Fiona-style bounded native liveness self-ping and lifecycle aliases."
     },
     "README.md": {
-      "sha256": "0ee87412d844246fe1a6ed65ca8387f5b260e0d70bc446530d7e251b2015fb09",
-      "reason": "Visible rebrand, corrected port/build instructions, optional offline preflight and explicit verification limits. Document optional process health probe / register shared structured UI card formatter. Fresh startup clears offline pending updates; classic rich ping restored on request with accurate timing/resource labels. Real native-rich startup identity table with confirmed-rejection fallback / localized expandable public welcome; accurate runtime state only. Shutdown-aware process health, no-store response headers and nonblocking authorized metrics collection. Integrated Fiona-style bounded native liveness self-ping and lifecycle aliases. Document and verify 40 starter locales and English fallback. Expand 17 starter translation catalogues from pinned MIT Fiona source; missing keys remain explicit. Add and verify pinned translated helper templates for 17 languages. Translate and verify corrected Play and Playlist runtime help in 17 expanded locales. Enable custom emoji preference by default per user request; explicit Unicode override retained."
+      "sha256": "c39253acf444ea211dd10a0c647850b137e9accb0976c03bb2525f2c3219a9c2",
+      "reason": "Visible rebrand, corrected port/build instructions, optional offline preflight and explicit verification limits. Document optional process health probe / register shared structured UI card formatter. Fresh startup clears offline pending updates; classic rich ping restored on request with accurate timing/resource labels. Real native-rich startup identity table with confirmed-rejection fallback / localized expandable public welcome; accurate runtime state only. Shutdown-aware process health, no-store response headers and nonblocking authorized metrics collection. Integrated Fiona-style bounded native liveness self-ping and lifecycle aliases. Document and verify 40 starter locales and English fallback. Expand 17 starter translation catalogues from pinned MIT Fiona source; missing keys remain explicit. Add and verify pinned translated helper templates for 17 languages. Translate and verify corrected Play and Playlist runtime help in 17 expanded locales. Enable custom emoji preference by default per user request; explicit Unicode override retained. Prefer pinned Fiona supplemental emoji packs and promote shared HTML text glyphs with Unicode compatibility override."
     },
     "strings/langs/ar.yml": {
       "sha256": "a30742f9755a5e663a7636fbd84cb7ad527fa503d6fae4795b73957461202d13",
@@ -145,16 +145,16 @@
       "reason": "Bundled Start/help/stats/ping artwork defaults and optional HELP_IMG_URL override with native config assertions."
     },
     "src/utils/rich_msg.rs": {
-      "sha256": "71aa3d7e7ee7a8f0941b3fb15d44168ed1497c7c91496c9ab5644cc9d6dbf032",
-      "reason": "Normalize custom emoji wrappers before all rich send/edit truncation and Markdown conversion; retain banner upload and keyboard fallback behavior. Default shared rich text/caption sends and edits to non-nested blockquote layout before truncation. Share bounded streaming image downloads to avoid accumulating oversized remote image responses. Real native-rich startup identity table with confirmed-rejection fallback / localized expandable public welcome; accurate runtime state only."
+      "sha256": "1ba3e7a141075302cd03d3d7523ec72996f320b222b2d74ac4407fd629efae4e",
+      "reason": "Normalize custom emoji wrappers before all rich send/edit truncation and Markdown conversion; retain banner upload and keyboard fallback behavior. Default shared rich text/caption sends and edits to non-nested blockquote layout before truncation. Share bounded streaming image downloads to avoid accumulating oversized remote image responses. Real native-rich startup identity table with confirmed-rejection fallback / localized expandable public welcome; accurate runtime state only. Prefer pinned Fiona supplemental emoji packs and promote shared HTML text glyphs with Unicode compatibility override."
     },
     ".env.example": {
       "sha256": "9e26de142a0a3eba459921b090f720583c3fa30b1d9ff0733145991aadcc6af9",
       "reason": "Document banner overrides and Unicode-default PREMIUM_EMOJIS setting. Enable custom emoji preference by default per user request; explicit Unicode override retained."
     },
     "src/utils/premium_emoji.rs": {
-      "sha256": "4fc7bc0fcbcf398c574bdbe921a6f63bd38357cc76483ffa945502da48aad914",
-      "reason": "Unicode-default custom emoji wrapper normalization with premium opt-in, preserving registry IDs and fallback glyphs. Enable custom emoji preference by default per user request; explicit Unicode override retained."
+      "sha256": "9aa640afe41893af033626ae2ab89689b00cf47807837c51368ff98c72ae9894",
+      "reason": "Unicode-default custom emoji wrapper normalization with premium opt-in, preserving registry IDs and fallback glyphs. Enable custom emoji preference by default per user request; explicit Unicode override retained. Prefer pinned Fiona supplemental emoji packs and promote shared HTML text glyphs with Unicode compatibility override."
     },
     "tests/integration_tests.rs": {
       "sha256": "39c215ea5ad73e41f52d216c6de00c89638b2002d53e7a99c82556815dfb6efc",

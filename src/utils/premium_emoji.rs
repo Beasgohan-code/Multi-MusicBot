@@ -6,6 +6,111 @@
 use once_cell::sync::Lazy;
 use std::collections::HashMap;
 
+/// Fiona supplemental pack order: later mappings win, just as upstream.
+static FIONA_EMOJIS: Lazy<HashMap<String, String>> = Lazy::new(|| {
+    let mut map = HashMap::new();
+    for source in [
+        include_str!("../../assets/emoji/summon.json"),
+        include_str!("../../assets/emoji/rijif.json"),
+        include_str!("../../assets/emoji/news.json"),
+        include_str!("../../assets/emoji/nyxa.json"),
+    ] {
+        let entries: Vec<(String, String)> = serde_json::from_str(source).expect("pinned emoji pack");
+        for (glyph, id) in entries { map.insert(glyph.replace('\u{fe0f}', ""), id); }
+    }
+    map
+});
+
+fn fiona_id(glyph: &str) -> Option<&'static str> {
+    FIONA_EMOJIS.get(&glyph.replace('\u{fe0f}', "")).map(String::as_str)
+}
+
+static GLYPHS: Lazy<Vec<String>> = Lazy::new(|| {
+    let mut glyphs: Vec<String> = FIONA_EMOJIS.keys().cloned().collect();
+    for (_, (_, glyph)) in PREMIUM_EMOJIS.iter() { glyphs.push(glyph.replace('\u{fe0f}', "")); }
+    glyphs.sort_by(|a,b| b.len().cmp(&a.len()).then_with(|| a.cmp(b)));
+    glyphs.dedup();
+    glyphs
+});
+
+fn promote_mode(input: &str, premium: bool) -> String {
+    if !premium { return normalize_emoji_html_mode(input, false); }
+    let mut output = String::with_capacity(input.len());
+    let mut rest = input;
+    let mut protected = 0usize;
+    while !rest.is_empty() {
+        if rest.starts_with('<') {
+            let mut quote = None;
+            let mut end = None;
+            for (index, ch) in rest.char_indices().skip(1) {
+                if let Some(q) = quote {
+                    if ch == q { quote = None; }
+                } else if ch == '\'' || ch == '"' { quote = Some(ch); }
+                else if ch == '>' { end = Some(index + 1); break; }
+            }
+            let Some(end) = end else { output.push_str(rest); break; };
+            let tag = &rest[..end];
+            let lower = tag.to_ascii_lowercase();
+            let name = lower.trim_start_matches('<').trim_start_matches('/').split(|c: char| c.is_whitespace() || c == '>').next().unwrap_or("");
+            if matches!(name, "tg-emoji" | "code" | "pre") {
+                if lower.starts_with("</") { protected = protected.saturating_sub(1); }
+                else if !lower.ends_with("/>") { protected += 1; }
+            }
+            output.push_str(tag);
+            rest = &rest[end..];
+            continue;
+        }
+        if protected == 0 {
+            let matched = GLYPHS.iter().find(|glyph| rest.starts_with(glyph.as_str()));
+            if let Some(glyph) = matched {
+                let mut length = glyph.len();
+                if rest[length..].starts_with('\u{fe0f}') { length += '\u{fe0f}'.len_utf8(); }
+                let actual = &rest[..length];
+                // Do not split unknown skin-tone/ZWJ sequences into separate tags.
+                let next = rest[length..].chars().next();
+                let joined = next.is_some_and(|c| c == '\u{200d}' || ('\u{1f3fb}'..='\u{1f3ff}').contains(&c));
+                if joined {
+                    // Preserve the entire unrecognized composed sequence.
+                    let mut end = length;
+                    while let Some(ch) = rest[end..].chars().next() {
+                        if ch == '\u{fe0f}' || ('\u{1f3fb}'..='\u{1f3ff}').contains(&ch) {
+                            end += ch.len_utf8();
+                        } else if ch == '\u{200d}' {
+                            end += ch.len_utf8();
+                            if let Some(base) = rest[end..].chars().next() { end += base.len_utf8(); }
+                        } else { break; }
+                    }
+                    output.push_str(&rest[..end]);
+                    rest = &rest[end..];
+                    continue;
+                }
+                if !joined {
+                    let id = fiona_id(glyph).or_else(|| {
+                        // Deterministic selection for duplicate original fallbacks.
+                        PREMIUM_EMOJIS.iter().filter(|(_, (_, fallback))| fallback.replace('\u{fe0f}', "") == *glyph)
+                            .min_by(|(a, _), (b, _)| a.cmp(b)).map(|(_, (id, _))| *id)
+                    });
+                    if let Some(id) = id {
+                        output.push_str(&format!("<tg-emoji emoji-id=\"{id}\">{actual}</tg-emoji>"));
+                        rest = &rest[length..];
+                        continue;
+                    }
+                }
+            }
+        }
+        let ch = rest.chars().next().expect("nonempty");
+        output.push(ch);
+        rest = &rest[ch.len_utf8()..];
+    }
+    output
+}
+
+/// Promote known glyphs only in HTML text, never attributes/code/custom tags.
+/// Call with trusted, already-escaped Telegram HTML, not as a sanitizer.
+pub fn promote_emoji_html(input: &str) -> String {
+    promote_mode(input, premium_enabled())
+}
+
 /// Invisible 0px non-whitespace character for icon-only buttons.
 pub const BLANK_BTN_TEXT: &str = "\u{2060}";
 
@@ -183,19 +288,30 @@ pub fn premium_enabled() -> bool {
 }
 
 pub fn fallback_for_id(id: &str) -> &'static str {
+    if let Some((glyph, _)) = FIONA_EMOJIS.iter().find(|(_, known)| known.as_str() == id) {
+        if let Some((_, (_, fallback))) = PREMIUM_EMOJIS.iter()
+            .filter(|(_, (_, fallback))| fallback.replace('\u{fe0f}', "") == *glyph)
+            .min_by(|(a, _), (b, _)| a.cmp(b)) {
+            return fallback;
+        }
+        return glyph.as_str();
+    }
     PREMIUM_EMOJIS.values().find(|(known, _)| *known == id)
         .map(|(_, fallback)| *fallback).unwrap_or("🎵")
 }
 
 fn render_emoji(key: &str, premium: bool) -> String {
     match PREMIUM_EMOJIS.get(key) {
-        Some((id, fallback)) if premium => format!("<tg-emoji emoji-id=\"{id}\">{fallback}</tg-emoji>"),
+        Some((id, fallback)) if premium => {
+            let id = fiona_id(fallback).unwrap_or(id);
+            format!("<tg-emoji emoji-id=\"{id}\">{fallback}</tg-emoji>")
+        },
         Some((_, fallback)) => fallback.to_string(),
         None => "🎵".to_string(),
     }
 }
 
-/// Render normal Unicode by default; opt-in custom HTML retains fallback text.
+/// Render custom HTML by default with Unicode fallback text.
 pub fn pe(key: &str) -> String {
     render_emoji(key, premium_enabled())
 }
@@ -217,7 +333,7 @@ pub fn normalize_emoji_html(input: &str) -> String {
 
 /// Return the raw custom emoji ID for Bot API 9.4+ `icon_custom_emoji_id` buttons.
 pub fn emoji_id(key: &str) -> Option<&'static str> {
-    PREMIUM_EMOJIS.get(key).map(|(id, _)| *id)
+    PREMIUM_EMOJIS.get(key).map(|(id, glyph)| fiona_id(glyph).unwrap_or(id))
 }
 
 /// Escape HTML special characters for Telegram `ParseMode::Html`.
@@ -299,6 +415,20 @@ mod tests {
     use super::*;
 
     #[test]
+    fn fiona_promotion_is_idempotent_and_preserves_html_boundaries() {
+        assert_eq!(fiona_id("⚡"), Some("5992366958681527437"));
+        let source = "<b>⚡ Ready</b> <a href='https://example.org/⚡'>⚡</a> <code>⚡</code><pre>⚡</pre>";
+        let rendered = promote_mode(source, true);
+        assert_eq!(rendered.matches("<tg-emoji ").count(), 2);
+        assert!(rendered.contains("href='https://example.org/⚡'"));
+        assert!(rendered.contains("<code>⚡</code><pre>⚡</pre>"));
+        assert_eq!(promote_mode(&rendered, true), rendered);
+        assert_eq!(promote_mode(&rendered, false), source);
+        assert_eq!(promote_mode("<tg-emoji emoji-id=\"1\">⚡</tg-emoji>", true), "<tg-emoji emoji-id=\"1\">⚡</tg-emoji>");
+        assert_eq!(promote_mode("<a title='x > ⚡'>⚡</a>", true).matches("<tg-emoji ").count(), 1);
+    }
+
+    #[test]
     fn custom_emoji_default_and_unicode_override() {
         assert!(premium_setting(None));
         for value in ["true", "1", "yes", "on", " TRUE "] {
@@ -324,8 +454,9 @@ mod tests {
     #[test]
     fn preserves_all_150_premium_emojis() {
         assert_eq!(PREMIUM_EMOJIS.len(), 150);
-        assert_eq!(emoji_id("PLAY"), Some("6066663132623807248"));
-        assert!(render_emoji("PAUSE", true).contains("6066418362437608659"));
+        assert_eq!(PREMIUM_EMOJIS["PLAY"].0, "6066663132623807248");
+        assert_eq!(emoji_id("PLAY"), Some(fiona_id("▶️").unwrap_or("6066663132623807248")));
+        assert!(render_emoji("PAUSE", true).contains(emoji_id("PAUSE").unwrap()));
         assert_eq!(render_emoji("PAUSE", false), "⏸️");
         assert_eq!(render_emoji("unknown", false), "🎵");
         for (_, (id, fallback)) in PREMIUM_EMOJIS.iter() {

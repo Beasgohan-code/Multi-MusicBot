@@ -183,7 +183,8 @@ pub fn rich_md(input: &str) -> String {
 pub fn truncate_html(html: &str, limit: usize) -> String {
     // Run even for short captions: bundled translations may contain raw tags.
     let normalized = normalize_emoji_html(html);
-    let quoted = crate::utils::ui_cards::blockquote_html(&normalized);
+    let promoted = crate::utils::premium_emoji::promote_emoji_html(&normalized);
+    let quoted = crate::utils::ui_cards::blockquote_html(&promoted);
     let html = quoted.as_str();
     if html.chars().count() <= limit {
         return html.to_string();
@@ -911,11 +912,11 @@ mod tests {
         let row0 = &v["inline_keyboard"][0][0];
         assert_eq!(row0["text"], BLANK_BTN_TEXT);
         assert_eq!(row0["style"], "primary");
-        assert_eq!(row0["icon_custom_emoji_id"], "6066418362437608659");
+        assert_eq!(row0["icon_custom_emoji_id"], "5359543311897998264");
         let row1 = &v["inline_keyboard"][1][0];
         assert_eq!(row1["text"], "ᴄʟᴏsᴇ");
         assert_eq!(row1["style"], "danger");
-        assert_eq!(row1["icon_custom_emoji_id"], "6066466053754463286");
+        assert_eq!(row1["icon_custom_emoji_id"], "5210952531676504517");
     }
 
     #[test]

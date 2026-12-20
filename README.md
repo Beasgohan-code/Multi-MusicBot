@@ -250,3 +250,14 @@ explicit `false` deployment settings remain respected: remove or change them to
 `true` if premium rendering is wanted. This preference cannot grant Telegram bot
 eligibility or guarantee client animation. Unicode fallbacks remain available;
 permission/eligibility is not automatically detected.
+
+### Fiona premium emoji packs
+
+The shared renderer now prefers Fiona's pinned supplemental emoji packs (Summon,
+Rijif, News and Nyxa), including button icon IDs. Known ordinary emoji in shared
+HTML messages/captions are promoted to custom emoji before length limiting.
+Existing custom tags, HTML attributes, code and preformatted text are preserved;
+unsupported composed sequences stay Unicode. `PREMIUM_EMOJIS=false` still strips
+custom wrappers and selects Unicode button icons. This is not a guarantee that
+Telegram accepts custom emoji for your bot. Direct Teloxide sends, native rich
+HTML tables, text inside images and unknown emoji are outside this conversion.
