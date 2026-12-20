@@ -165,11 +165,21 @@ pub static PREMIUM_EMOJIS: Lazy<HashMap<&'static str, (&'static str, &'static st
     m
 });
 
-/// Custom emoji use is explicit opt-in, not inferred from the viewer's account.
+/// Prefer custom emoji by default; set PREMIUM_EMOJIS=false for Unicode mode.
+/// This is a rendering preference, not proof of Telegram custom-emoji eligibility.
+fn premium_setting(value: Option<&str>) -> bool {
+    match value {
+        None => true,
+        Some(value) => matches!(value.trim().to_ascii_lowercase().as_str(), "true" | "1" | "yes" | "on"),
+    }
+}
+
 pub fn premium_enabled() -> bool {
-    std::env::var("PREMIUM_EMOJIS")
-        .map(|v| matches!(v.trim().to_ascii_lowercase().as_str(), "true" | "1" | "yes" | "on"))
-        .unwrap_or(false)
+    match std::env::var("PREMIUM_EMOJIS") {
+        Ok(value) => premium_setting(Some(&value)),
+        Err(std::env::VarError::NotPresent) => premium_setting(None),
+        Err(_) => false,
+    }
 }
 
 pub fn fallback_for_id(id: &str) -> &'static str {
@@ -287,6 +297,17 @@ pub fn format_now_playing_card_labels(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn custom_emoji_default_and_unicode_override() {
+        assert!(premium_setting(None));
+        for value in ["true", "1", "yes", "on", " TRUE "] {
+            assert!(premium_setting(Some(value)));
+        }
+        for value in ["false", "0", "no", "off", "", "invalid"] {
+            assert!(!premium_setting(Some(value)));
+        }
+    }
 
     #[test]
     fn embedded_custom_markup_honors_normal_mode_without_losing_rich_text() {

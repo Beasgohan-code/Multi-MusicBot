@@ -240,3 +240,13 @@ The corrected runtime Play and Playlist help bodies are now translated in those
 identifiers, force-play's immediate-stop warning, channel behavior, autoplay,
 instant streaming, radio and audio/video playlist distinctions. Native-speaker
 review is pending; appended extra help and management help remain incomplete.
+
+
+### Emoji default
+
+Custom/premium emoji rendering is now **on by default** when `PREMIUM_EMOJIS` is
+unset. Set `PREMIUM_EMOJIS=false` for normal Unicode compatibility mode. Existing
+explicit `false` deployment settings remain respected: remove or change them to
+`true` if premium rendering is wanted. This preference cannot grant Telegram bot
+eligibility or guarantee client animation. Unicode fallbacks remain available;
+permission/eligibility is not automatically detected.

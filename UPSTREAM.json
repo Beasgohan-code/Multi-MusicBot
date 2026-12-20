@@ -101,8 +101,8 @@
       "reason": "Rebrand visible bot identity; preserve source attribution and external provider identity. Best-effort opt-in normal shutdown card and Unix SIGTERM dispatcher stop; no cleanup success claims. Shutdown-aware process health, no-store response headers and nonblocking authorized metrics collection. Integrated Fiona-style bounded native liveness self-ping and lifecycle aliases."
     },
     "README.md": {
-      "sha256": "28aaf08244ce4e2be2735eb05167c51105a8e13ca059335e58696a13c75e73ae",
-      "reason": "Visible rebrand, corrected port/build instructions, optional offline preflight and explicit verification limits. Document optional process health probe / register shared structured UI card formatter. Fresh startup clears offline pending updates; classic rich ping restored on request with accurate timing/resource labels. Real native-rich startup identity table with confirmed-rejection fallback / localized expandable public welcome; accurate runtime state only. Shutdown-aware process health, no-store response headers and nonblocking authorized metrics collection. Integrated Fiona-style bounded native liveness self-ping and lifecycle aliases. Document and verify 40 starter locales and English fallback. Expand 17 starter translation catalogues from pinned MIT Fiona source; missing keys remain explicit. Add and verify pinned translated helper templates for 17 languages. Translate and verify corrected Play and Playlist runtime help in 17 expanded locales."
+      "sha256": "0ee87412d844246fe1a6ed65ca8387f5b260e0d70bc446530d7e251b2015fb09",
+      "reason": "Visible rebrand, corrected port/build instructions, optional offline preflight and explicit verification limits. Document optional process health probe / register shared structured UI card formatter. Fresh startup clears offline pending updates; classic rich ping restored on request with accurate timing/resource labels. Real native-rich startup identity table with confirmed-rejection fallback / localized expandable public welcome; accurate runtime state only. Shutdown-aware process health, no-store response headers and nonblocking authorized metrics collection. Integrated Fiona-style bounded native liveness self-ping and lifecycle aliases. Document and verify 40 starter locales and English fallback. Expand 17 starter translation catalogues from pinned MIT Fiona source; missing keys remain explicit. Add and verify pinned translated helper templates for 17 languages. Translate and verify corrected Play and Playlist runtime help in 17 expanded locales. Enable custom emoji preference by default per user request; explicit Unicode override retained."
     },
     "strings/langs/ar.yml": {
       "sha256": "a30742f9755a5e663a7636fbd84cb7ad527fa503d6fae4795b73957461202d13",
@@ -149,12 +149,12 @@
       "reason": "Normalize custom emoji wrappers before all rich send/edit truncation and Markdown conversion; retain banner upload and keyboard fallback behavior. Default shared rich text/caption sends and edits to non-nested blockquote layout before truncation. Share bounded streaming image downloads to avoid accumulating oversized remote image responses. Real native-rich startup identity table with confirmed-rejection fallback / localized expandable public welcome; accurate runtime state only."
     },
     ".env.example": {
-      "sha256": "16f3afabd665344152538aef47128d9100176b6a0bad4a99aeffe74d0575c884",
-      "reason": "Document banner overrides and Unicode-default PREMIUM_EMOJIS setting."
+      "sha256": "9e26de142a0a3eba459921b090f720583c3fa30b1d9ff0733145991aadcc6af9",
+      "reason": "Document banner overrides and Unicode-default PREMIUM_EMOJIS setting. Enable custom emoji preference by default per user request; explicit Unicode override retained."
     },
     "src/utils/premium_emoji.rs": {
-      "sha256": "4ed7dc4d2a929b15dd5b0a4e1f3126794a9a06265d92d318b786faf7d5eb8b75",
-      "reason": "Unicode-default custom emoji wrapper normalization with premium opt-in, preserving registry IDs and fallback glyphs."
+      "sha256": "4fc7bc0fcbcf398c574bdbe921a6f63bd38357cc76483ffa945502da48aad914",
+      "reason": "Unicode-default custom emoji wrapper normalization with premium opt-in, preserving registry IDs and fallback glyphs. Enable custom emoji preference by default per user request; explicit Unicode override retained."
     },
     "tests/integration_tests.rs": {
       "sha256": "39c215ea5ad73e41f52d216c6de00c89638b2002d53e7a99c82556815dfb6efc",

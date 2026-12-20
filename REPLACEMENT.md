@@ -764,3 +764,19 @@ coverage/manifest tests. Added native loader tests asserting actual non-English
 runtime messages and single placeholder instances; native new tests/build and
 live Telegram rendering remain unverified here. No full catalogue or linguistic
 review success claims. Diff whitespace check passes.
+
+## Premium emoji default enabled (supersedes previous opt-in policy)
+
+Per user request, absent PREMIUM_EMOJIS now selects custom emoji mode. Explicit
+true/1/yes/on enables it; false/0/no/off, empty, malformed and non-Unicode values
+use Unicode compatibility mode. Example env now says true. Explicit existing
+false production configuration remains respected; no remote env was changed.
+Shared message/keyboard renderer remains the same. This preference is not proof
+of Telegram bot eligibility; no automatic eligibility detection or ambiguous-send
+retry is introduced. Earlier Unicode-default statements describe historical
+behavior and are superseded by this section.
+
+Updated static default contract observed RED then PASS; native pure-setting test
+covers absent, enabled, disabled, whitespace and malformed values without unsafe
+global environment mutation. All 67 local Python tests pass. Native tests and
+live custom-emoji acceptance remain unverified for this revision.
