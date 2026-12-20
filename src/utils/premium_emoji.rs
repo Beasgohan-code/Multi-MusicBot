@@ -419,6 +419,9 @@ mod tests {
     fn fiona_promotion_is_idempotent_and_preserves_html_boundaries() {
         assert_eq!(fiona_id("⚡"), Some("5992366958681527437"));
         assert_eq!(fiona_id("💜"), Some("5084974483685507801"));
+        assert!(promote_mode("📣 Attention everyone!", true).contains("5424818078833715060"));
+        assert!(promote_mode("🔔 Reported to admins", true).contains("5458603043203327669"));
+        assert_eq!(promote_mode("📣 Attention everyone!", false), "📣 Attention everyone!");
         assert!(promote_mode("💜", true).contains("5084974483685507801"));
         let source = "<b>⚡ Ready</b> <a href='https://example.org/⚡'>⚡</a> <code>⚡</code><pre>⚡</pre>";
         let rendered = promote_mode(source, true);

@@ -306,3 +306,9 @@ controls and red Stop/Close; Autoplay OFF is blue and ON green. Callback actions
 and Fiona player artwork are unchanged. Fiona's base emoji list adds147 source
 pairs (85 glyph mappings beyond the supplemental packs); source hashes are recorded.
 Telegram client support/eligibility still controls actual custom emoji and colors.
+
+`@all` is a tag-all command (same permissions as `/all` and `/tagall`), not an
+admin report. `@admin`/`@admins` remain report triggers. Tagging notices, batches
+and shared moderation replies now use the same bounded premium-emoji formatting;
+Unicode mode still works. Full group enumeration requires a functioning assistant;
+the Bot API fallback may tag only admins/auth users, not every member.

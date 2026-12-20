@@ -101,8 +101,8 @@
       "reason": "Rebrand visible bot identity; preserve source attribution and external provider identity. Best-effort opt-in normal shutdown card and Unix SIGTERM dispatcher stop; no cleanup success claims. Shutdown-aware process health, no-store response headers and nonblocking authorized metrics collection. Integrated Fiona-style bounded native liveness self-ping and lifecycle aliases."
     },
     "README.md": {
-      "sha256": "7ba92c419358bf612ec6e2f2c0a3d0aa31eaf635d0079506a4ddc9522413d40d",
-      "reason": "Visible rebrand, corrected port/build instructions, optional offline preflight and explicit verification limits. Document optional process health probe / register shared structured UI card formatter. Fresh startup clears offline pending updates; classic rich ping restored on request with accurate timing/resource labels. Real native-rich startup identity table with confirmed-rejection fallback / localized expandable public welcome; accurate runtime state only. Shutdown-aware process health, no-store response headers and nonblocking authorized metrics collection. Integrated Fiona-style bounded native liveness self-ping and lifecycle aliases. Document and verify 40 starter locales and English fallback. Expand 17 starter translation catalogues from pinned MIT Fiona source; missing keys remain explicit. Add and verify pinned translated helper templates for 17 languages. Translate and verify corrected Play and Playlist runtime help in 17 expanded locales. Enable custom emoji preference by default per user request; explicit Unicode override retained. Prefer pinned Fiona supplemental emoji packs and promote shared HTML text glyphs with Unicode compatibility override. Integrate opt-in Mongo-backed Guardian media/edit defender with strict command permissions and help. Polish streaming caption and explicit button colors; extend pinned Fiona base emoji data."
+      "sha256": "e87645fa94f3092809fab815afe59a880538ed7a00328190289564a0a14a4e79",
+      "reason": "Visible rebrand, corrected port/build instructions, optional offline preflight and explicit verification limits. Document optional process health probe / register shared structured UI card formatter. Fresh startup clears offline pending updates; classic rich ping restored on request with accurate timing/resource labels. Real native-rich startup identity table with confirmed-rejection fallback / localized expandable public welcome; accurate runtime state only. Shutdown-aware process health, no-store response headers and nonblocking authorized metrics collection. Integrated Fiona-style bounded native liveness self-ping and lifecycle aliases. Document and verify 40 starter locales and English fallback. Expand 17 starter translation catalogues from pinned MIT Fiona source; missing keys remain explicit. Add and verify pinned translated helper templates for 17 languages. Translate and verify corrected Play and Playlist runtime help in 17 expanded locales. Enable custom emoji preference by default per user request; explicit Unicode override retained. Prefer pinned Fiona supplemental emoji packs and promote shared HTML text glyphs with Unicode compatibility override. Integrate opt-in Mongo-backed Guardian media/edit defender with strict command permissions and help. Polish streaming caption and explicit button colors; extend pinned Fiona base emoji data. Separate @all tag command from admin-report mentions and promote direct moderation/tag text emoji."
     },
     "strings/langs/ar.yml": {
       "sha256": "a30742f9755a5e663a7636fbd84cb7ad527fa503d6fae4795b73957461202d13",
@@ -153,16 +153,16 @@
       "reason": "Document banner overrides and Unicode-default PREMIUM_EMOJIS setting. Enable custom emoji preference by default per user request; explicit Unicode override retained."
     },
     "src/utils/premium_emoji.rs": {
-      "sha256": "be6eeaa88ebb1af8f1c201deaae6fc4808faae580479e5e12084c484679363a7",
-      "reason": "Unicode-default custom emoji wrapper normalization with premium opt-in, preserving registry IDs and fallback glyphs. Enable custom emoji preference by default per user request; explicit Unicode override retained. Prefer pinned Fiona supplemental emoji packs and promote shared HTML text glyphs with Unicode compatibility override. Polish streaming caption and explicit button colors; extend pinned Fiona base emoji data."
+      "sha256": "f0b2c370b79f388c22d41a25a2cd2c5bd7b3b488861a1a7e93b9b42370ad6842",
+      "reason": "Unicode-default custom emoji wrapper normalization with premium opt-in, preserving registry IDs and fallback glyphs. Enable custom emoji preference by default per user request; explicit Unicode override retained. Prefer pinned Fiona supplemental emoji packs and promote shared HTML text glyphs with Unicode compatibility override. Polish streaming caption and explicit button colors; extend pinned Fiona base emoji data. Separate @all tag command from admin-report mentions and promote direct moderation/tag text emoji."
     },
     "tests/integration_tests.rs": {
       "sha256": "39c215ea5ad73e41f52d216c6de00c89638b2002d53e7a99c82556815dfb6efc",
       "reason": "Check expected rich card output for explicit premium mode versus Unicode default; retain playback failure assertions."
     },
     "src/core/bot/mod.rs": {
-      "sha256": "6b67a72f1c086da9df50a121938c9330b8e7950b7dc20dbdf302ac62b473a7a5",
-      "reason": "Wire minimal opt-in Telegram activity delivery or accurate logger instructions; no raw query logging. Fresh startup clears offline pending updates; classic rich ping restored on request with accurate timing/resource labels. Real native-rich startup identity table with confirmed-rejection fallback / localized expandable public welcome; accurate runtime state only. Best-effort opt-in normal shutdown card and Unix SIGTERM dispatcher stop; no cleanup success claims. Integrate opt-in Mongo-backed Guardian media/edit defender with strict command permissions and help."
+      "sha256": "65bc90ce1d28bd37124bb110a29f0e1773846a06beb92a513588dcc538939157",
+      "reason": "Wire minimal opt-in Telegram activity delivery or accurate logger instructions; no raw query logging. Fresh startup clears offline pending updates; classic rich ping restored on request with accurate timing/resource labels. Real native-rich startup identity table with confirmed-rejection fallback / localized expandable public welcome; accurate runtime state only. Best-effort opt-in normal shutdown card and Unix SIGTERM dispatcher stop; no cleanup success claims. Integrate opt-in Mongo-backed Guardian media/edit defender with strict command permissions and help. Separate @all tag command from admin-report mentions and promote direct moderation/tag text emoji."
     },
     "src/plugins/play/mod.rs": {
       "sha256": "ca55b1831f34c3e71c107235e3284f177e63ff054cfec2ae541959336ad47e4e",
@@ -195,6 +195,10 @@
     "src/plugins/mod.rs": {
       "sha256": "538efdad4303e48d88dbd2ecbb2ac9c574edd82d6d8c5f44334a38ca7115c487",
       "reason": " Integrate opt-in Mongo-backed Guardian media/edit defender with strict command permissions and help."
+    },
+    "src/plugins/manage/mod.rs": {
+      "sha256": "2e954adb20ddf29864f066aaf44d3665345f7fd1d4a547ce9f1672bc85bf5691",
+      "reason": " Separate @all tag command from admin-report mentions and promote direct moderation/tag text emoji."
     }
   },
   "uiReference": {

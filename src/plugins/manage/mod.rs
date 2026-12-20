@@ -9,7 +9,7 @@
 
 use crate::core::AppState;
 use crate::utils::premium_emoji::{escape_html, pe, to_small_caps};
-use crate::utils::rich_msg::format_lang;
+use crate::utils::rich_msg::{format_lang, truncate_html};
 use chrono::{Duration, Utc};
 use std::collections::BTreeMap;
 use std::sync::Arc;
@@ -279,7 +279,7 @@ fn trf(state: &Arc<AppState>, lang: &str, key: &str, args: &[&str]) -> String {
 }
 
 async fn say(bot: &Bot, chat: ChatId, text: String) -> ResponseResult<()> {
-    bot.send_message(chat, text).parse_mode(ParseMode::Html).await?;
+    bot.send_message(chat, truncate_html(&text, 4096)).parse_mode(ParseMode::Html).await?;
     Ok(())
 }
 
@@ -2511,7 +2511,7 @@ pub async fn handle_manage_command(
                         .map(|(id, name)| mention_html(*id, name, &user_label))
                         .collect();
                     let _ = bot2
-                        .send_message(target_chat, format!("{text}\n{}", mentions.join(" ")))
+                        .send_message(target_chat, truncate_html(&format!("{text}\n{}", mentions.join(" ")), 4096))
                         .parse_mode(ParseMode::Html)
                         .await;
                     tokio::time::sleep(std::time::Duration::from_secs(2)).await;

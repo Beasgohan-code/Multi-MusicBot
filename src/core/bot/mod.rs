@@ -76,6 +76,12 @@ pub fn parse_command_full(text: &str) -> Option<(String, String, Option<String>)
     Some((cmd, args, mention))
 }
 
+/// Reports and mass mentions are distinct actions, even with @admin in tag text.
+fn is_admin_report_trigger(text: &str) -> bool {
+    if parse_command_full(text).is_some_and(|(cmd, _, _)| cmd == "all") { return false; }
+    contains_word(text, "@admin") || contains_word(text, "@admins")
+}
+
 // ── Pure helpers (unit-tested) ──────────────────────────────────────────
 
 /// Word-boundary-ish contains: `needle` occurs in `haystack` (both already
@@ -1177,14 +1183,10 @@ async fn handle_message(bot: Bot, msg: Message, state: Arc<AppState>) -> Respons
         }
     }
 
-    // ── @admin / @all report trigger (mentions admins; Bot API cannot
-    //    list all members, so @all cannot tag everyone — see report) ──
+    // @admin/@admins report; @all follows the existing tag-all permission gate.
     if is_group
         && state.db.setting_bool(chat_id, "reports", true)
-        && (contains_word(&text_lower, "@admin")
-            || contains_word(&text_lower, "@admins")
-            || text_lower == "@all"
-            || text_lower.starts_with("@all "))
+        && is_admin_report_trigger(&text_lower)
     {
         if let Ok(admins_list) = bot.get_chat_administrators(msg.chat.id).await {
             let pings: String = admins_list
@@ -1215,13 +1217,13 @@ async fn handle_message(bot: Bot, msg: Message, state: Arc<AppState>) -> Respons
                 let _ = bot
                     .send_message(
                         msg.chat.id,
-                        tfd(
+                        crate::utils::rich_msg::truncate_html(&tfd(
                             &state,
                             &lang,
                             "report_to_admins",
                             "🔔 <b>Reported to admins</b>{0}\nBy: {1}{2}",
                             &[&pings, &reporter, &reported],
-                        ),
+                        ), 4096),
                     )
                     .parse_mode(ParseMode::Html)
                     .reply_parameters(ReplyParameters::new(msg.id))
@@ -1803,6 +1805,18 @@ async fn handle_inline_query(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn all_mentions_route_only_to_tagall_not_admin_reports() {
+        for text in ["@all", "@all attention", "@all\nhello", "@all @admin"] {
+            assert!(!is_admin_report_trigger(text), "{text}");
+            let (cmd, _, _) = parse_command_full(text).unwrap();
+            assert_eq!(cmd,"all");
+        }
+        assert!(is_admin_report_trigger("@admin"));
+        assert!(is_admin_report_trigger("@admins please help"));
+        assert!(!is_admin_report_trigger("hello everyone"));
+    }
 
     #[test]
     fn parses_multi_prefix_and_bot_mention_commands() {

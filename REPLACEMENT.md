@@ -907,3 +907,26 @@ and every player pause/autoplay state style assertions plus a pinned base emoji 
 check. Native CI/tests and real Telegram caption/colors/emoji rendering for this
 revision remain unverified; earlier native failures remain a merge blocker until
 resolved. No claims of bot eligibility, playback correctness or broader localization.
+
+## @all routing and direct moderation emoji rendering
+
+Removed @all from the admin-report trigger; it already parsed as command all and
+was reaching tag-all after first emitting a report. New pure report helper excludes
+all-command input, including @all with @admin in its custom text. Other-bot mentions
+still pass through existing command address filtering. @admin/@admins retain
+report semantics. No relaxation of tag-all admin/moderator permission, disabled
+command policy, member enumeration or canceltag behavior. Bot API fallback cannot
+list everyone; assistant availability remains necessary for full enumeration.
+
+Direct report content, shared manage::say replies and tag-all batches now call
+existing truncate_html, applying normalization/premium promotion/blockquote and
+length bounds instead of bypassing rich formatting. tg:// mention attributes and
+existing custom wrappers are preserved. This does not convert all direct sends,
+unknown emoji or images. Native fixed-ID checks cover 📣 and 🔔 plus Unicode mode.
+Existing tag worker sessions/retry/error reporting are unchanged; no claim of
+fully reliable delivery or duplicate-session prevention.
+
+Two static routing/format contracts observed RED then PASS. Added native routing
+cases for bare/argument/newline @all and @admin separation.78 Python checks pass;
+native build/tests and live Telegram mention/emoji rendering remain unverified.
+Earlier unresolved native CI failures remain a merge/deployment gate.
