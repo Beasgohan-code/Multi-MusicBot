@@ -71,6 +71,7 @@ fn every_help_command_has_a_handler() {
         "src/plugins/sudo/mod.rs",
         "src/plugins/tools/mod.rs",
         "src/plugins/manage/mod.rs",
+        "src/plugins/guardian.rs",
     ] {
         handler_src.push_str(&read(rel));
     }

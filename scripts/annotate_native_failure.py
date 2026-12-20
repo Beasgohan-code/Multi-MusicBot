@@ -9,7 +9,8 @@ import re
 def annotation(text):
     clean = re.sub(r'\x1b\[[0-9;]*m', '', text)[-3000:]
     clean = clean.replace('%', '%25').replace('\r', '%0D').replace('\n', '%0A')
-    return '::error title=Native Rust diagnostic::' + clean
+    # Escape expansion must also fit the Checks annotation message limit.
+    return '::error title=Native Rust diagnostic::' + clean[-3000:]
 
 
 if __name__ == '__main__':

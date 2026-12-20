@@ -11,6 +11,7 @@ class NativeDiagnostics(unittest.TestCase):
         self.assertEqual(result.count('\n'),0)
         self.assertIn('%0A',result)
         self.assertIn('%25',result)
+        self.assertLess(len(module.annotation(('error:%\n'*2000))),3500)
     def test_ci_preserves_cargo_failure_status(self):
         workflow=(R/'.github/workflows/offline-checks.yml').read_text()
         self.assertIn('set -o pipefail',workflow)
