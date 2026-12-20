@@ -145,8 +145,8 @@
       "reason": "Bundled Start/help/stats/ping artwork defaults and optional HELP_IMG_URL override with native config assertions."
     },
     "src/utils/rich_msg.rs": {
-      "sha256": "1ba3e7a141075302cd03d3d7523ec72996f320b222b2d74ac4407fd629efae4e",
-      "reason": "Normalize custom emoji wrappers before all rich send/edit truncation and Markdown conversion; retain banner upload and keyboard fallback behavior. Default shared rich text/caption sends and edits to non-nested blockquote layout before truncation. Share bounded streaming image downloads to avoid accumulating oversized remote image responses. Real native-rich startup identity table with confirmed-rejection fallback / localized expandable public welcome; accurate runtime state only. Prefer pinned Fiona supplemental emoji packs and promote shared HTML text glyphs with Unicode compatibility override."
+      "sha256": "8caee350b40375e2c0aef21221c98251bbd9ce509fc5e71a01da7349505ba750",
+      "reason": "Normalize custom emoji wrappers before all rich send/edit truncation and Markdown conversion; retain banner upload and keyboard fallback behavior. Default shared rich text/caption sends and edits to non-nested blockquote layout before truncation. Share bounded streaming image downloads to avoid accumulating oversized remote image responses. Real native-rich startup identity table with confirmed-rejection fallback / localized expandable public welcome; accurate runtime state only. Prefer pinned Fiona supplemental emoji packs and promote shared HTML text glyphs with Unicode compatibility override. Require checked message acknowledgement IDs and omit raw JSON API error descriptions after Eldian source comparison."
     },
     ".env.example": {
       "sha256": "9e26de142a0a3eba459921b090f720583c3fa30b1d9ff0733145991aadcc6af9",

@@ -118,3 +118,46 @@ blockquote entities. Native startup logging now uses that API with explicit
 rejection-only compatible fallback. The Python SDK is still not integrated.
 Public /start remains a banner caption with heading/expandable HTML; it is not
 claimed as a native rich table. Native Telegram/client acceptance remains pending.
+
+## Eldian-Network follow-up: pinned source review
+
+Scope: inspected public source, not deployed behavior, performance or a security
+audit. No Eldian implementation copied in this increment.
+
+| Reference | Immutable revision | Observations from inspected files |
+| --- | --- | --- |
+| [Kafka](https://github.com/Eldian-Network/Kafka/tree/79d447fb9ca3d7894154dc6dcebd5bfa598d6965) | `79d447fb9ca3d7894154dc6dcebd5bfa598d6965` | `Yumeko_Music/plugins/tools/queue.py` and `utils/inline/queue.py` provide group/channel queue cards, timer callbacks and queued-track navigation; some exceptions swallowed, periodically edited messages. `Yumeko/helper/on_start.py` persists restart-message IDs in JSON and clears downloads. Requirements include Pyrofork/PyTgCalls/Motor plus multiple HTTP clients. GitHub metadata reports no license: reference-only, no source reuse. |
+| [Nobara](https://github.com/Eldian-Network/Nobara/tree/e711418700d34ef7ea651b483f9f76ac5345853c) | `e711418700d34ef7ea651b483f9f76ac5345853c` | Inspected `Nobara/modules/start.py` is entirely commented out, so it is not evidence of an active welcome handler. `helper/on_start.py` contains restart-message JSON persistence and download cleanup; requirements list Pyrofork/Motor and several API/HTTP libraries. MIT metadata, but no code copied. |
+| EldianXMusic | No commit available | GitHub commit API reports repository empty (409); no implementation or parity assessment possible. |
+
+Our current Rust implementation has a shared rich/photo client, bounded image
+reader, opt-in lifecycle logger, startup backlog clearing, runtime self-ping and
+native voice feature. Those facts do not establish superiority in playback,
+recovery, throughput, resource use or deployment reliability. Kafka's timer UI
+and restart correlation are useful product references, but blindly importing
+periodic edit loops or clearing downloads could introduce races/data loss. A
+restart indicator must not claim success before actual readiness.
+
+### Implemented after review
+
+- Shared sendMessage now rejects missing, zero, negative, nonnumeric and overflowing
+  acknowledgement IDs instead of returning Ok(0) or truncating an i64 to i32.
+  Invalid results do not populate message bookkeeping or trigger an internal retry.
+- Shared JSON API error propagation exposes method/error code rather than raw
+  server description, which could echo private input or destination data.
+- This is a focused functional/privacy improvement in our own client, not evidence
+  that Eldian bots contain the same bug or that our whole system is superior.
+
+### Verification gaps and next gates
+
+70 local Python checks pass; native real-HTTP tests added for invalid IDs,
+confirmed success and malicious error-description non-disclosure. Native CI at
+6d3baf9 reported failure in the native-test step (contracts passed). This workspace
+cannot retrieve Actions logs from the external blob/results hosts; annotations
+show exit101 only, so root cause is unknown. Newer 1a29787 runs were still in
+progress when inspected. Neither test success nor cause/remediation is inferred.
+Current native CI must pass before merge, then live Telegram/Mongo/voice tests
+must verify authorized/unauthorized controls, stale callbacks, stop/end correlation
+and recovery. No broad rewrite, clone factory, unlicensed import or forced restart
+was introduced. Photo/upload error paths and direct Teloxide calls still need
+their own acknowledgement/privacy audit; this patch does not claim to cover them.

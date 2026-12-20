@@ -329,6 +329,13 @@ pub struct TgRichClient {
     photo_file_ids: Arc<DashMap<String, String>>,
 }
 
+/// Never turn missing, malformed or overflowing acknowledgements into success.
+fn acknowledged_message_id(result: &Value) -> Result<i32> {
+    result.get("message_id").and_then(Value::as_i64)
+        .and_then(|id| i32::try_from(id).ok()).filter(|id| *id > 0)
+        .ok_or_else(|| anyhow!("Telegram message acknowledgement missing or invalid; delivery uncertain"))
+}
+
 impl TgRichClient {
     pub fn new(bot_token: String) -> Self {
         let http = reqwest::Client::builder()
@@ -364,11 +371,9 @@ impl TgRichClient {
         if val.get("ok").and_then(Value::as_bool) == Some(true) {
             Ok(val.get("result").cloned().unwrap_or(Value::Null))
         } else {
-            let desc = val
-                .get("description")
-                .and_then(Value::as_str)
-                .unwrap_or("unknown telegram api error");
-            Err(anyhow!("Telegram API {method} failed: {desc}"))
+            let code = val.get("error_code").and_then(Value::as_u64).unwrap_or(0);
+            // Telegram/proxies can echo request content in descriptions.
+            Err(anyhow!("Telegram API {method} rejected request (code {code})"))
         }
     }
 
@@ -417,13 +422,8 @@ impl TgRichClient {
             payload["reply_to_message_id"] = json!(reply_id);
         }
         let res = self.post_json("sendMessage", &payload).await?;
-        let msg_id = res
-            .get("message_id")
-            .and_then(Value::as_i64)
-            .unwrap_or(0) as i32;
-        if msg_id > 0 {
-            self.track_photo(chat_id, msg_id, false);
-        }
+        let msg_id = acknowledged_message_id(&res)?;
+        self.track_photo(chat_id, msg_id, false);
         Ok(msg_id)
     }
 
@@ -890,6 +890,36 @@ mod tests {
             assert!(client.send_rich_card(1, "<h2>Title</h2>", "<b>Title</b>").await.is_err());
             assert_eq!(server.await.unwrap().len(), 1);
         }
+    }
+
+    #[tokio::test]
+    async fn send_message_rejects_invalid_ack_without_retry() {
+        for reply in [
+            r#"{"ok":true,"result":{}}"#,
+            r#"{"ok":true,"result":{"message_id":0}}"#,
+            r#"{"ok":true,"result":{"message_id":-1}}"#,
+            r#"{"ok":true,"result":{"message_id":4294967297}}"#,
+            r#"{"ok":true,"result":{"message_id":"5"}}"#,
+        ] {
+            let (client, server) = rich_fixture(vec![reply]).await;
+            assert!(client.send_message(1, "Welcome", None, None, true).await.is_err());
+            assert!(client.msg_is_photo.is_empty());
+            assert_eq!(server.await.unwrap(), vec!["POST /sendMessage HTTP/1.1"]);
+        }
+        let (client, server) = rich_fixture(vec![r#"{"ok":true,"result":{"message_id":17}}"#]).await;
+        assert_eq!(client.send_message(1, "Welcome", None, None, true).await.unwrap(), 17);
+        assert_eq!(*client.msg_is_photo.get(&(1,17)).unwrap(), false);
+        assert_eq!(server.await.unwrap().len(), 1);
+    }
+
+    #[tokio::test]
+    async fn api_description_cannot_leak_into_message_error() {
+        let (client, server) = rich_fixture(vec![r#"{"ok":false,"error_code":403,"description":"secret-token https://private.example/query"}"#]).await;
+        let error = client.send_message(1, "Hello", None, None, true).await.unwrap_err().to_string();
+        assert!(error.contains("403"));
+        assert!(!error.contains("secret-token"));
+        assert!(!error.contains("private.example"));
+        assert_eq!(server.await.unwrap().len(), 1);
     }
 
     #[test]

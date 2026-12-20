@@ -810,3 +810,20 @@ checks. Added native promotion tests for literal pack ID, idempotence, attribute
 including quoted >, code/pre, existing custom tags and Unicode recovery. All 68
 Python offline tests pass; new native tests/build and live Telegram eligibility/
 rendering remain unverified locally. No deployment secret/config changes.
+
+## Eldian comparison-driven message acknowledgement hardening
+
+Reviewed Kafka/Nobara pinned source and EldianXMusic repository metadata; see
+COMPARISON.md for exact files, revisions and limits. No reference code copied.
+Fixed our shared sendMessage acceptance: checked positive i32 ID is required,
+with no bookkeeping or internal retry on unknown/malformed acknowledgement.
+Shared post_json drops raw response descriptions from errors and retains only
+method/numeric error code. Caller-level retries/fallbacks and multipart/photo
+error paths remain separate review scope. No claim of global no-duplicate sends.
+
+Two new static cases observed RED then PASS. Added native loopback tests for
+missing/zero/negative/overflow/string IDs, confirmed success/bookkeeping and raw
+API-description non-disclosure. 70 local Python checks pass; native current
+build/tests and live acceptance remain unverified. Prior native CI failure
+observed but logs inaccessible due outbound results-host restriction; exact
+failure cause unknown, not assumed fixed by this increment. Diff check passes.
