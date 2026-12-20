@@ -716,3 +716,26 @@ at least 14, as expanded translations intentionally add fields; all other native
 checks remain. 65 local Python tests pass; diff check passes. Native CI and actual
 Telegram language rendering are not verified for this expansion; no live-test
 substitution or full-completion claim.
+
+## Second translation batch: help catalogues
+
+Imported 153 translated helper templates (9 categories × 17 expanded languages)
+from the same pinned MIT Fiona source. No new aliases or parser behavior. Existing
+runtime English-first command aliases remain stable. Import checks exact numbered
+placeholder identity against English and retains local entries. Source paths,
+SHA256, keys, missing keys and placeholder lists are recorded in TRANSLATIONS.json;
+import rerun preserves that report alongside prior language coverage metadata.
+
+Seven help categories use these templates through existing formatter. Play and
+P-List intentionally use corrected help_play_body/help_plist_body strings, not
+legacy helper templates, because their upstream command mappings are wrong.
+Those corrected bodies, appended extra help and management help remain English
+fallback where untranslated. All 153 source templates are retained, but only
+119 (7×17) are newly reachable via current help rendering. This is not full
+40-language completion. Native-speaker/Telegram rendering review still pending.
+
+New helper contract observed RED then PASS. 66 Python offline tests pass, including
+placeholder manifests and over-100-fields expansion checks. Added native serde
+parse/loader assertions for all 153 helper entries; native tests not run locally.
+No runtime dependencies or permissions/persistence changes; existing licenses
+retained. Live bot tests and current CI are not claimed as completed.

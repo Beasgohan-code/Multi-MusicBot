@@ -227,3 +227,10 @@ This is **not yet complete translation of all 40 languages**.
 `TRANSLATIONS.json` records the source pin/hashes, imported keys and exact missing
 keys for expanded packs. Attribution: `licenses/Fiona-AoiMusic-MIT.txt`.
 Source translations and mobile/RTL rendering still need native-speaker review.
+
+Translated help templates are now included for the same 17 expanded languages:
+153 templates (nine categories per language), with command placeholder identities
+checked against English. Seven categories use these helper templates directly.
+Play and Playlist deliberately use corrected runtime message templates instead,
+so those pages and appended Rust-specific help still need translation; their old
+helper templates are retained as source material, not counted as live coverage.

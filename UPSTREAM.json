@@ -101,8 +101,8 @@
       "reason": "Rebrand visible bot identity; preserve source attribution and external provider identity. Best-effort opt-in normal shutdown card and Unix SIGTERM dispatcher stop; no cleanup success claims. Shutdown-aware process health, no-store response headers and nonblocking authorized metrics collection. Integrated Fiona-style bounded native liveness self-ping and lifecycle aliases."
     },
     "README.md": {
-      "sha256": "8a45703bb7e2f78528f1a78b240999c8d27ff099b8c224db59b65b75a7780ee4",
-      "reason": "Visible rebrand, corrected port/build instructions, optional offline preflight and explicit verification limits. Document optional process health probe / register shared structured UI card formatter. Fresh startup clears offline pending updates; classic rich ping restored on request with accurate timing/resource labels. Real native-rich startup identity table with confirmed-rejection fallback / localized expandable public welcome; accurate runtime state only. Shutdown-aware process health, no-store response headers and nonblocking authorized metrics collection. Integrated Fiona-style bounded native liveness self-ping and lifecycle aliases. Document and verify 40 starter locales and English fallback. Expand 17 starter translation catalogues from pinned MIT Fiona source; missing keys remain explicit."
+      "sha256": "c492be86cc5ea89e9885e51a689c06934f11172292731488fdacc43158b631ad",
+      "reason": "Visible rebrand, corrected port/build instructions, optional offline preflight and explicit verification limits. Document optional process health probe / register shared structured UI card formatter. Fresh startup clears offline pending updates; classic rich ping restored on request with accurate timing/resource labels. Real native-rich startup identity table with confirmed-rejection fallback / localized expandable public welcome; accurate runtime state only. Shutdown-aware process health, no-store response headers and nonblocking authorized metrics collection. Integrated Fiona-style bounded native liveness self-ping and lifecycle aliases. Document and verify 40 starter locales and English fallback. Expand 17 starter translation catalogues from pinned MIT Fiona source; missing keys remain explicit. Add and verify pinned translated helper templates for 17 languages."
     },
     "strings/langs/ar.yml": {
       "sha256": "a30742f9755a5e663a7636fbd84cb7ad527fa503d6fae4795b73957461202d13",
@@ -181,8 +181,8 @@
       "reason": "Remove repo advertisement from private /start; preserve commands/support/language/owner; omit empty optional owner row."
     },
     "src/utils/i18n.rs": {
-      "sha256": "31bd12eefca9afa718004733f4d99016a2fb9ab026bdf8f521bdbaf53e4ca241",
-      "reason": "Normalize hard-coded custom emoji HTML according to operator mode at translation lookup, preserving text and language fallback. Document and verify 40 starter locales and English fallback. Expand 17 starter translation catalogues from pinned MIT Fiona source; missing keys remain explicit."
+      "sha256": "3deb49b645e6e64789f1a6fed071ff4950c6173e52c4531d383a03218423cfd7",
+      "reason": "Normalize hard-coded custom emoji HTML according to operator mode at translation lookup, preserving text and language fallback. Document and verify 40 starter locales and English fallback. Expand 17 starter translation catalogues from pinned MIT Fiona source; missing keys remain explicit. Add and verify pinned translated helper templates for 17 languages."
     },
     "Dockerfile": {
       "sha256": "f48d4f633fcce2f44a1a5733fb56253e847c4c6e8441cb1dc5b1d82f49c5661e",

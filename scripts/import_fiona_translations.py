@@ -15,8 +15,8 @@ ROOT = Path(__file__).resolve().parents[1]
 PIN = '3a56002f9ed74d209c5ea2e1a4008b29c848a410'
 CODES = 'bn de es fr id it ml ms pa pl pt ru sw ta te uk vi'.split()
 
-def fetch(code):
-    path = f'music/strings/langs/{code}.yml'
+def fetch(code, kind="langs"):
+    path = f'music/strings/{kind}/{code}.yml'
     response = subprocess.check_output(['gh','api', f'repos/Beasgohan-code/Fiona/contents/{path}?ref={PIN}'])
     data = base64.b64decode(json.loads(response)['content'])
     return code,path,data
@@ -52,6 +52,23 @@ def main():
         report['locales'][code] = {'source':path,'sourceSha256':hashlib.sha256(data).hexdigest(),
             'addedKeys':sorted(set(added) | set(previous.get(code, {}).get('addedKeys', []))),'catalogueKeys':len(current),
             'englishKeys':len(english),'missingKeys':sorted(set(english)-set(current))}
+    helper_english = yaml.safe_load((ROOT/'strings/helpers/en.yml').read_text())
+    report['helpers'] = {}
+    for code,path,data in ThreadPoolExecutor(max_workers=4).map(lambda code: fetch(code, 'helpers'), CODES):
+        target = ROOT/f'strings/helpers/{code}.yml'
+        current = yaml.safe_load(target.read_text()) if target.exists() else {}
+        source = yaml.safe_load(data)
+        for key,value in source.items():
+            if key in current or key not in helper_english or not isinstance(value,str):
+                continue
+            if placeholders(value) != placeholders(helper_english[key]) or value == helper_english[key]:
+                continue
+            current[key] = value.replace('Nyxa','Multi MusicBot').replace('TeamAoi','Multi MusicBot').replace('AoiMusic','Multi MusicBot')
+        target.write_text('# Translated help from pinned Fiona (MIT); see TRANSLATIONS.json.\n'+''.join(
+            f'{key}: {json.dumps(value,ensure_ascii=False)}\n' for key,value in current.items()))
+        report['helpers'][code] = {'source':path, 'sourceSha256':hashlib.sha256(data).hexdigest(),
+            'keys':sorted(current),'missingKeys':sorted(set(helper_english)-set(current)),
+            'placeholders':{key:sorted(placeholders(value)) for key,value in current.items()}}
     (ROOT/'TRANSLATIONS.json').write_text(json.dumps(report,ensure_ascii=False,indent=2)+'\n')
 
 if __name__ == '__main__':

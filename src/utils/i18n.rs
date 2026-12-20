@@ -151,6 +151,20 @@ mod tests {
     use super::*;
 
     #[test]
+    fn expanded_helper_catalogues_load_without_english_fallback() {
+        let i18n = I18n::load("strings").unwrap();
+        for code in "bn de es fr id it ml ms pa pl pt ru sw ta te uk vi".split_whitespace() {
+            let raw = std::fs::read_to_string(format!("strings/helpers/{code}.yml")).unwrap();
+            let parsed: HashMap<String, String> = serde_yml::from_str(&raw).unwrap();
+            assert_eq!(parsed.len(), 9, "{code}");
+            for (key, text) in parsed {
+                assert_eq!(i18n.helpers[code][&key], text);
+                assert_ne!(text, i18n.helpers["en"][&key], "{code}:{key}");
+            }
+        }
+    }
+
+    #[test]
     fn forty_starter_locales_load_and_fall_back_to_english() {
         let i18n = I18n::load("strings").unwrap();
         let codes = "bn gu kn ml mr or pa ta te ur ne si fa ps he id ms th vi zh ja ko es fr de it pt ru uk pl nl sv no da fi el ro hu cs sw";
