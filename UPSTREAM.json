@@ -101,8 +101,8 @@
       "reason": "Rebrand visible bot identity; preserve source attribution and external provider identity. Best-effort opt-in normal shutdown card and Unix SIGTERM dispatcher stop; no cleanup success claims. Shutdown-aware process health, no-store response headers and nonblocking authorized metrics collection."
     },
     "README.md": {
-      "sha256": "70f7d444d247c94d192cc366ddcfee067c415f2892b2b79e8c3e0744b27e04ca",
-      "reason": "Visible rebrand, corrected port/build instructions, optional offline preflight and explicit verification limits. Document optional process health probe / register shared structured UI card formatter. Fresh startup clears offline pending updates; classic rich ping restored on request with accurate timing/resource labels. Real native-rich startup identity table with confirmed-rejection fallback / localized expandable public welcome; accurate runtime state only. Shutdown-aware process health, no-store response headers and nonblocking authorized metrics collection."
+      "sha256": "30e286cb815576f2766049e46e2197317f34e805b07223390575e99ce30f8c38",
+      "reason": "Visible rebrand, corrected port/build instructions, optional offline preflight and explicit verification limits. Document optional process health probe / register shared structured UI card formatter. Fresh startup clears offline pending updates; classic rich ping restored on request with accurate timing/resource labels. Real native-rich startup identity table with confirmed-rejection fallback / localized expandable public welcome; accurate runtime state only. Shutdown-aware process health, no-store response headers and nonblocking authorized metrics collection. Animated builtin private start, refreshed banners and Add me English label; custom photo configuration retained."
     },
     "strings/langs/ar.yml": {
       "sha256": "a30742f9755a5e663a7636fbd84cb7ad527fa503d6fae4795b73957461202d13",
@@ -117,8 +117,8 @@
       "reason": "Rebrand visible bot identity; preserve source attribution and external provider identity. Wire minimal opt-in Telegram activity delivery or accurate logger instructions; no raw query logging. Replace image-based ping with small text send timing; label one actual measurement and remove misleading callback/resource values. Fresh startup clears offline pending updates; classic rich ping restored on request with accurate timing/resource labels. Real native-rich startup identity table with confirmed-rejection fallback / localized expandable public welcome; accurate runtime state only."
     },
     "strings/langs/en.yml": {
-      "sha256": "27acae772c69596892c88a14641bc8b1af39bb982fdcc47ec6ff821026daf5f1",
-      "reason": "Rebrand visible bot identity; preserve source attribution and external provider identity. Wire minimal opt-in Telegram activity delivery or accurate logger instructions; no raw query logging. Replace image-based ping with small text send timing; label one actual measurement and remove misleading callback/resource values. Fresh startup clears offline pending updates; classic rich ping restored on request with accurate timing/resource labels. Real native-rich startup identity table with confirmed-rejection fallback / localized expandable public welcome; accurate runtime state only."
+      "sha256": "f9f4916b3a75a2f961983dc8a610739a77166bff7fa808f2820be7f56fd60320",
+      "reason": "Rebrand visible bot identity; preserve source attribution and external provider identity. Wire minimal opt-in Telegram activity delivery or accurate logger instructions; no raw query logging. Replace image-based ping with small text send timing; label one actual measurement and remove misleading callback/resource values. Fresh startup clears offline pending updates; classic rich ping restored on request with accurate timing/resource labels. Real native-rich startup identity table with confirmed-rejection fallback / localized expandable public welcome; accurate runtime state only. Animated builtin private start, refreshed banners and Add me English label; custom photo configuration retained."
     },
     "strings/langs/hi.yml": {
       "sha256": "9f33eab303ba7082c361d71008d7ed11a18ec22ee6d1d3786d86e67f7014c836",
@@ -137,16 +137,16 @@
       "reason": "Exclude generated Python bytecode from optional offline operator tests."
     },
     "src/plugins/tools/mod.rs": {
-      "sha256": "b03e0139fb73bcf4d2f2e92d93b03797b370f222aa95215cab57b0aa8978592c",
-      "reason": "Mobile help layout and independent help artwork selection; preserve callbacks and text fallbacks. Add read-only image snapshots for player aliases without replacing the ticking panel; share existing photo/text delivery. Replace image-based ping with small text send timing; label one actual measurement and remove misleading callback/resource values. Fresh startup clears offline pending updates; classic rich ping restored on request with accurate timing/resource labels. Real native-rich startup identity table with confirmed-rejection fallback / localized expandable public welcome; accurate runtime state only."
+      "sha256": "897589fcaa8544b02eaab0675ff6002ede620bc22fefe899341c43c671824985",
+      "reason": "Mobile help layout and independent help artwork selection; preserve callbacks and text fallbacks. Add read-only image snapshots for player aliases without replacing the ticking panel; share existing photo/text delivery. Replace image-based ping with small text send timing; label one actual measurement and remove misleading callback/resource values. Fresh startup clears offline pending updates; classic rich ping restored on request with accurate timing/resource labels. Real native-rich startup identity table with confirmed-rejection fallback / localized expandable public welcome; accurate runtime state only. Animated builtin private start, refreshed banners and Add me English label; custom photo configuration retained."
     },
     "src/config/mod.rs": {
       "sha256": "352d33d1757c634f0feea42e0d95adeafc09428444ad902032202554f43f5ffe",
       "reason": "Bundled Start/help/stats/ping artwork defaults and optional HELP_IMG_URL override with native config assertions."
     },
     "src/utils/rich_msg.rs": {
-      "sha256": "71aa3d7e7ee7a8f0941b3fb15d44168ed1497c7c91496c9ab5644cc9d6dbf032",
-      "reason": "Normalize custom emoji wrappers before all rich send/edit truncation and Markdown conversion; retain banner upload and keyboard fallback behavior. Default shared rich text/caption sends and edits to non-nested blockquote layout before truncation. Share bounded streaming image downloads to avoid accumulating oversized remote image responses. Real native-rich startup identity table with confirmed-rejection fallback / localized expandable public welcome; accurate runtime state only."
+      "sha256": "a2f37b4c58c2778990e7d4247c05909a46b4587e124eeb30d361722982864cdc",
+      "reason": "Normalize custom emoji wrappers before all rich send/edit truncation and Markdown conversion; retain banner upload and keyboard fallback behavior. Default shared rich text/caption sends and edits to non-nested blockquote layout before truncation. Share bounded streaming image downloads to avoid accumulating oversized remote image responses. Real native-rich startup identity table with confirmed-rejection fallback / localized expandable public welcome; accurate runtime state only. Animated builtin private start, refreshed banners and Add me English label; custom photo configuration retained."
     },
     ".env.example": {
       "sha256": "16f3afabd665344152538aef47128d9100176b6a0bad4a99aeffe74d0575c884",

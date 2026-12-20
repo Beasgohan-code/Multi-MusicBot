@@ -600,6 +600,36 @@ impl TgRichClient {
     }
 
     #[allow(clippy::too_many_arguments)]
+    /// Default /start animation. False means confirmed unsupported/rejected;
+    /// ambiguous transport/server results propagate, never trigger a duplicate.
+    pub async fn send_start_animation(
+        &self, chat_id: i64, caption: &str, keyboard: &RichKeyboard,
+        reply_to: i32,
+    ) -> Result<bool> {
+        let part = multipart::Part::bytes(include_bytes!("../../assets/ui/start.gif").to_vec())
+            .file_name("start.gif").mime_str("image/gif")?;
+        let form = multipart::Form::new()
+            .text("chat_id", chat_id.to_string())
+            .text("caption", truncate_html(caption, 1024))
+            .text("parse_mode", "HTML")
+            .text("reply_markup", keyboard_to_json(keyboard).to_string())
+            .text("reply_to_message_id", reply_to.to_string())
+            .part("animation", part);
+        let response = self.http.post(format!("{}/sendAnimation", self.api_base))
+            .multipart(form).send().await.map_err(|_| anyhow!("animation delivery uncertain"))?;
+        let value: Value = response.json().await.map_err(|_| anyhow!("animation response unreadable"))?;
+        if value.get("ok").and_then(Value::as_bool) == Some(true)
+            && value.pointer("/result/message_id").and_then(Value::as_i64)
+                .is_some_and(|id| id > 0 && id <= i32::MAX as i64) {
+            return Ok(true);
+        }
+        if value.get("ok").and_then(Value::as_bool) == Some(false)
+            && matches!(value.get("error_code").and_then(Value::as_i64), Some(400 | 404)) {
+            return Ok(false);
+        }
+        Err(anyhow!("animation delivery not confirmed; no fallback sent"))
+    }
+
     async fn send_photo_bytes(
         &self,
         chat_id: i64,
@@ -888,6 +918,25 @@ mod tests {
             let (client, server) = rich_fixture(vec![reply]).await;
             assert!(client.send_rich_card(1, "<h2>Title</h2>", "<b>Title</b>").await.is_err());
             assert_eq!(server.await.unwrap().len(), 1);
+        }
+    }
+
+    #[tokio::test]
+    async fn animation_acknowledgement_and_no_duplicate_contract() {
+        for (reply, expected) in [
+            (r#"{"ok":true,"result":{"message_id":5}}"#, Some(true)),
+            (r#"{"ok":false,"error_code":400}"#, Some(false)),
+            (r#"{"ok":false,"error_code":403}"#, None),
+            ("not-json", None),
+            (r#"{"ok":true,"result":{}}"#, None),
+        ] {
+            let (client, server) = rich_fixture(vec![reply]).await;
+            let result = client.send_start_animation(1, "<b>Welcome</b>", &vec![], 2).await;
+            match expected {
+                Some(value) => assert_eq!(result.unwrap(), value),
+                None => assert!(result.is_err()),
+            }
+            assert_eq!(server.await.unwrap(), vec!["POST /sendAnimation HTTP/1.1"]);
         }
     }
 
