@@ -75,10 +75,12 @@ docker run --env-file .env -p 8080:8080 aoitgmusicbot-rust
 
 ## Status cards and optional health probe
 
-Activity logging uses mobile-friendly heading/key-value cards. The startup card
-reports Telegram connection and runtime, with playback marked **Not checked**
-rather than presenting authentication as proof of audio playback. These are
-standard Telegram HTML fallback layouts, not native Richgram widget tables.
+The startup logger attempts Telegram's native `sendRichMessage` with a real
+heading/table populated from bot identity and runtime state. An explicit API
+400/404 rejection falls back to an expandable HTML key/value card; transport
+uncertainty is not retried. The public Start screen retains its bundled banner,
+adds a localized heading and expandable feature details. Playback is marked
+**Not checked**, never inferred from successful authentication alone.
 
 The Rust service already runs its HTTP server on `0.0.0.0:$PORT` with `/health`.
 Do not start another Flask/Python server on that port. From a machine with Python:

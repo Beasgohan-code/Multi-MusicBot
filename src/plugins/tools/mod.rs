@@ -318,6 +318,13 @@ fn format_music_helper(state: &AppState, lang: &str, helper_key: &str) -> String
     rich_md(&format!("{formatted}{extra}"))
 }
 
+fn welcome_caption(state: &AppState, lang: &str) -> String {
+    let headline = escape_html(&t(state, lang, "welcome_headline"));
+    let body = rich_md(&format_lang(&state.i18n.get(lang, "start_1"), &[&state.bot_mention()]));
+    let body = body.replacen("<blockquote>", "<blockquote expandable>", 1);
+    format!("<b>{headline}</b>\n\n{body}")
+}
+
 fn help_header_text(state: &AppState, lang: &str) -> String {
     let tpl = state.i18n.get(lang, "help_1");
     rich_md(&format_lang(&tpl, &[&state.config.support_group]))
@@ -393,9 +400,7 @@ pub async fn handle_bot_and_tools_command(
             }
 
             // Private /start main welcome card
-            let bot_mention = state.bot_mention();
-            let tpl = state.i18n.get(&lang, "start_1");
-            let caption = rich_md(&format_lang(&tpl, &[&bot_mention]));
+            let caption = welcome_caption(state, &lang);
             let kb = inline::private_panel(&state.i18n, &lang, &state.config, &state.bot_username());
             send_photo_or_text(state, chat_id, &state.config.start_img_url, &caption, Some(&kb), Some(msg.id.0)).await;
             Ok(true)

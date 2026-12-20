@@ -101,52 +101,52 @@
       "reason": "Rebrand visible bot identity; preserve source attribution and external provider identity."
     },
     "README.md": {
-      "sha256": "fc7fa22c6b0d084adfe6a40b5a98e673fe21913a6224fb230133f258417fe75d",
-      "reason": "Visible rebrand, corrected port/build instructions, optional offline preflight and explicit verification limits. Document optional process health probe / register shared structured UI card formatter. Fresh startup clears offline pending updates; classic rich ping restored on request with accurate timing/resource labels."
+      "sha256": "b51a8ccc9761907b159ba7de64fb55b9b6109eb1a50260e0ba970db13137d2b2",
+      "reason": "Visible rebrand, corrected port/build instructions, optional offline preflight and explicit verification limits. Document optional process health probe / register shared structured UI card formatter. Fresh startup clears offline pending updates; classic rich ping restored on request with accurate timing/resource labels. Real native-rich startup identity table with confirmed-rejection fallback / localized expandable public welcome; accurate runtime state only."
     },
     "strings/langs/ar.yml": {
-      "sha256": "783c9b2733d38c84f5c25c867f5d915395de6a718298672eb2b67e73e8176d02",
-      "reason": "Rebrand visible bot identity; preserve source attribution and external provider identity. Wire minimal opt-in Telegram activity delivery or accurate logger instructions; no raw query logging. Replace image-based ping with small text send timing; label one actual measurement and remove misleading callback/resource values. Fresh startup clears offline pending updates; classic rich ping restored on request with accurate timing/resource labels."
+      "sha256": "a30742f9755a5e663a7636fbd84cb7ad527fa503d6fae4795b73957461202d13",
+      "reason": "Rebrand visible bot identity; preserve source attribution and external provider identity. Wire minimal opt-in Telegram activity delivery or accurate logger instructions; no raw query logging. Replace image-based ping with small text send timing; label one actual measurement and remove misleading callback/resource values. Fresh startup clears offline pending updates; classic rich ping restored on request with accurate timing/resource labels. Real native-rich startup identity table with confirmed-rejection fallback / localized expandable public welcome; accurate runtime state only."
     },
     "strings/langs/as.yml": {
-      "sha256": "ed5cfa6378b26cf30c3088a113aff1a901045f6da093c095467f4b7149b04eaf",
-      "reason": "Rebrand visible bot identity; preserve source attribution and external provider identity. Wire minimal opt-in Telegram activity delivery or accurate logger instructions; no raw query logging. Replace image-based ping with small text send timing; label one actual measurement and remove misleading callback/resource values. Fresh startup clears offline pending updates; classic rich ping restored on request with accurate timing/resource labels."
+      "sha256": "a9b3b89529993fdee33e0192c8c92d771c5e476401b6f44ebc2482e3d1f5364c",
+      "reason": "Rebrand visible bot identity; preserve source attribution and external provider identity. Wire minimal opt-in Telegram activity delivery or accurate logger instructions; no raw query logging. Replace image-based ping with small text send timing; label one actual measurement and remove misleading callback/resource values. Fresh startup clears offline pending updates; classic rich ping restored on request with accurate timing/resource labels. Real native-rich startup identity table with confirmed-rejection fallback / localized expandable public welcome; accurate runtime state only."
     },
     "strings/langs/ckb.yml": {
-      "sha256": "f5a8fe0c17f68e15f7a20225a15fb0b5fceab78fdedf633975a43ec6b076ff76",
-      "reason": "Rebrand visible bot identity; preserve source attribution and external provider identity. Wire minimal opt-in Telegram activity delivery or accurate logger instructions; no raw query logging. Replace image-based ping with small text send timing; label one actual measurement and remove misleading callback/resource values. Fresh startup clears offline pending updates; classic rich ping restored on request with accurate timing/resource labels."
+      "sha256": "36ef35e8a10946e29553cdc08a8d241052ba7ca9cb984e4954594a6462f26114",
+      "reason": "Rebrand visible bot identity; preserve source attribution and external provider identity. Wire minimal opt-in Telegram activity delivery or accurate logger instructions; no raw query logging. Replace image-based ping with small text send timing; label one actual measurement and remove misleading callback/resource values. Fresh startup clears offline pending updates; classic rich ping restored on request with accurate timing/resource labels. Real native-rich startup identity table with confirmed-rejection fallback / localized expandable public welcome; accurate runtime state only."
     },
     "strings/langs/en.yml": {
-      "sha256": "35c301083b709d16171c4b61f2bf6d0d118719bc4458e7c4ba161b0e5c0d302d",
-      "reason": "Rebrand visible bot identity; preserve source attribution and external provider identity. Wire minimal opt-in Telegram activity delivery or accurate logger instructions; no raw query logging. Replace image-based ping with small text send timing; label one actual measurement and remove misleading callback/resource values. Fresh startup clears offline pending updates; classic rich ping restored on request with accurate timing/resource labels."
+      "sha256": "27acae772c69596892c88a14641bc8b1af39bb982fdcc47ec6ff821026daf5f1",
+      "reason": "Rebrand visible bot identity; preserve source attribution and external provider identity. Wire minimal opt-in Telegram activity delivery or accurate logger instructions; no raw query logging. Replace image-based ping with small text send timing; label one actual measurement and remove misleading callback/resource values. Fresh startup clears offline pending updates; classic rich ping restored on request with accurate timing/resource labels. Real native-rich startup identity table with confirmed-rejection fallback / localized expandable public welcome; accurate runtime state only."
     },
     "strings/langs/hi.yml": {
-      "sha256": "8c2879bb34bba03c4686298a20e8d7537d18a9115af54618f60b4f86dc5628b0",
-      "reason": "Rebrand visible bot identity; preserve source attribution and external provider identity. Wire minimal opt-in Telegram activity delivery or accurate logger instructions; no raw query logging. Replace image-based ping with small text send timing; label one actual measurement and remove misleading callback/resource values. Fresh startup clears offline pending updates; classic rich ping restored on request with accurate timing/resource labels."
+      "sha256": "9f33eab303ba7082c361d71008d7ed11a18ec22ee6d1d3786d86e67f7014c836",
+      "reason": "Rebrand visible bot identity; preserve source attribution and external provider identity. Wire minimal opt-in Telegram activity delivery or accurate logger instructions; no raw query logging. Replace image-based ping with small text send timing; label one actual measurement and remove misleading callback/resource values. Fresh startup clears offline pending updates; classic rich ping restored on request with accurate timing/resource labels. Real native-rich startup identity table with confirmed-rejection fallback / localized expandable public welcome; accurate runtime state only."
     },
     "strings/langs/my.yml": {
-      "sha256": "c8cbabf4dc4e47296bd8d8705d6c7f45f679261a9b6e69b392e1d010cfc3573a",
-      "reason": "Rebrand visible bot identity; preserve source attribution and external provider identity. Wire minimal opt-in Telegram activity delivery or accurate logger instructions; no raw query logging. Replace image-based ping with small text send timing; label one actual measurement and remove misleading callback/resource values. Fresh startup clears offline pending updates; classic rich ping restored on request with accurate timing/resource labels."
+      "sha256": "54c3708d94a8432efdf8593eae79788afcf62730509f793a3e69d5a37af5c528",
+      "reason": "Rebrand visible bot identity; preserve source attribution and external provider identity. Wire minimal opt-in Telegram activity delivery or accurate logger instructions; no raw query logging. Replace image-based ping with small text send timing; label one actual measurement and remove misleading callback/resource values. Fresh startup clears offline pending updates; classic rich ping restored on request with accurate timing/resource labels. Real native-rich startup identity table with confirmed-rejection fallback / localized expandable public welcome; accurate runtime state only."
     },
     "strings/langs/tr.yml": {
-      "sha256": "dc7ee4eeb0879da0a30d03ba2928f12c1968784ced134b2fdcc0dd470ca4cdf0",
-      "reason": "Rebrand visible bot identity; preserve source attribution and external provider identity. Wire minimal opt-in Telegram activity delivery or accurate logger instructions; no raw query logging. Replace image-based ping with small text send timing; label one actual measurement and remove misleading callback/resource values. Fresh startup clears offline pending updates; classic rich ping restored on request with accurate timing/resource labels."
+      "sha256": "138da67a7da37de6c8b374dd80c376620eb521517a8a18375e128c31cc2b637e",
+      "reason": "Rebrand visible bot identity; preserve source attribution and external provider identity. Wire minimal opt-in Telegram activity delivery or accurate logger instructions; no raw query logging. Replace image-based ping with small text send timing; label one actual measurement and remove misleading callback/resource values. Fresh startup clears offline pending updates; classic rich ping restored on request with accurate timing/resource labels. Real native-rich startup identity table with confirmed-rejection fallback / localized expandable public welcome; accurate runtime state only."
     },
     ".gitignore": {
       "sha256": "9a49031959d242a0759f3b81a3d8e79c949abbe21bc7b2d46d43696683463a5b",
       "reason": "Exclude generated Python bytecode from optional offline operator tests."
     },
     "src/plugins/tools/mod.rs": {
-      "sha256": "e65fdf2a8bf59ff9977c6783888ddf57c95435c14c80961fe546389df45739f6",
-      "reason": "Mobile help layout and independent help artwork selection; preserve callbacks and text fallbacks. Add read-only image snapshots for player aliases without replacing the ticking panel; share existing photo/text delivery. Replace image-based ping with small text send timing; label one actual measurement and remove misleading callback/resource values. Fresh startup clears offline pending updates; classic rich ping restored on request with accurate timing/resource labels."
+      "sha256": "b03e0139fb73bcf4d2f2e92d93b03797b370f222aa95215cab57b0aa8978592c",
+      "reason": "Mobile help layout and independent help artwork selection; preserve callbacks and text fallbacks. Add read-only image snapshots for player aliases without replacing the ticking panel; share existing photo/text delivery. Replace image-based ping with small text send timing; label one actual measurement and remove misleading callback/resource values. Fresh startup clears offline pending updates; classic rich ping restored on request with accurate timing/resource labels. Real native-rich startup identity table with confirmed-rejection fallback / localized expandable public welcome; accurate runtime state only."
     },
     "src/config/mod.rs": {
       "sha256": "352d33d1757c634f0feea42e0d95adeafc09428444ad902032202554f43f5ffe",
       "reason": "Bundled Start/help/stats/ping artwork defaults and optional HELP_IMG_URL override with native config assertions."
     },
     "src/utils/rich_msg.rs": {
-      "sha256": "91c346d5d9d44ff8fe54069f57cfb15efbc339b5b5d14469f65be2caf4d8550b",
-      "reason": "Normalize custom emoji wrappers before all rich send/edit truncation and Markdown conversion; retain banner upload and keyboard fallback behavior. Default shared rich text/caption sends and edits to non-nested blockquote layout before truncation. Share bounded streaming image downloads to avoid accumulating oversized remote image responses."
+      "sha256": "71aa3d7e7ee7a8f0941b3fb15d44168ed1497c7c91496c9ab5644cc9d6dbf032",
+      "reason": "Normalize custom emoji wrappers before all rich send/edit truncation and Markdown conversion; retain banner upload and keyboard fallback behavior. Default shared rich text/caption sends and edits to non-nested blockquote layout before truncation. Share bounded streaming image downloads to avoid accumulating oversized remote image responses. Real native-rich startup identity table with confirmed-rejection fallback / localized expandable public welcome; accurate runtime state only."
     },
     ".env.example": {
       "sha256": "16f3afabd665344152538aef47128d9100176b6a0bad4a99aeffe74d0575c884",
@@ -161,8 +161,8 @@
       "reason": "Check expected rich card output for explicit premium mode versus Unicode default; retain playback failure assertions."
     },
     "src/core/bot/mod.rs": {
-      "sha256": "5a5b931339a130db4c3b13df69e75925702bca5081fc5bdd6ed979de9d965743",
-      "reason": "Wire minimal opt-in Telegram activity delivery or accurate logger instructions; no raw query logging. Fresh startup clears offline pending updates; classic rich ping restored on request with accurate timing/resource labels."
+      "sha256": "d19867a7fad72f5e66d65d505482176dc36389eb063aedd6cc6049f7091fcd96",
+      "reason": "Wire minimal opt-in Telegram activity delivery or accurate logger instructions; no raw query logging. Fresh startup clears offline pending updates; classic rich ping restored on request with accurate timing/resource labels. Real native-rich startup identity table with confirmed-rejection fallback / localized expandable public welcome; accurate runtime state only."
     },
     "src/plugins/play/mod.rs": {
       "sha256": "ca55b1831f34c3e71c107235e3284f177e63ff054cfec2ae541959336ad47e4e",

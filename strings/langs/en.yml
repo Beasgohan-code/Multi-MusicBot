@@ -1195,3 +1195,5 @@ yt_resolution_failed_no_ytdlp: "YouTube resolution failed via Aoi Music API and 
 yt_dlp_failed: "yt-dlp failed: {0}"
 yt_unknown_title: "Unknown"
 yt_dlp_no_stream_url: "yt-dlp returned no stream URL"
+
+welcome_headline: "🎵 Your group. Your soundtrack."

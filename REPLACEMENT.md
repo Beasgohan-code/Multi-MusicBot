@@ -462,3 +462,51 @@ body; added but NOT RUN locally. Native CI for the earlier 6e442ff revision has
 completed both emoji-mode test steps successfully; release build was still in
 progress at inspection. That evidence does not verify these new changes or live
 Telegram uploads. Current revision native/live results must be checked separately.
+
+## Native Telegram rich startup and refreshed public welcome
+
+This supersedes the earlier statement that rich messages were only imitated with
+HTML fallback. Official Telegram Bot API Client.cpp at
+5df614c91dab8662cfbb24a501ec89949fdcfebb registers sendRichMessage and parses
+rich_message.html (get_input_rich_message); it also serializes rich table cells
+and expandable_blockquote. The official website/changelog fetch still returned
+403, so source—not a third-party version claim—was used to validate the endpoint.
+Reference: https://github.com/tdlib/telegram-bot-api/blob/5df614c91dab8662cfbb24a501ec89949fdcfebb/telegram-bot-api/Client.cpp
+
+Startup activity now attempts that actual native endpoint with h2 + table HTML,
+not parse_mode HTML. Dynamic values are escaped. It falls back to ordinary
+expandable HTML only for explicit ok=false/error_code400 or404 rejection. Network,
+unreadable response, missing message ID, 403/429/5xx or outer 8-second startup timeout do
+not trigger another send: delivery can be ambiguous and duplicate logs are worse.
+A successful API response does not prove every recipient client renders the card
+natively; client compatibility remains a live gate. No Python SDK/widget runtime
+or custom Bot API server was installed. No arbitrary HTML endpoint was enabled.
+
+Both representations use one facts list: real bot ID/name/username from get_me,
+configured owner IDs (log destination only), OS/architecture from the compiled
+runtime, application package version, native-feature compile state, assistant
+manager healthy/total counts, tracked call count and requested emoji mode. Healthy
+manager flags are not new Telegram authorization/connection probes. It reports
+playback as not checked, never hard-codes Python/PyTgCalls versions, Premium UI
+eligibility, audio success or voice-chat connectivity. A poisoned identity lock
+skips the card instead of inventing identity. Startup logging is now after pending
+update clearing succeeds and before polling starts; it still requires LOGGER_ID
+and /logger enable. No private owner data was added to public /start.
+
+Public private-chat /start retains the banner/keyboard and now uses a localized
+heading plus expandable feature block across seven languages. This is photo
+caption HTML, not a native rich table (sendPhoto captions are a different API).
+No duplicate welcome text/image pair is sent. Help deep links retain their own UI.
+
+Three startup-wiring cases and one native-transport case observed RED then PASS;
+48 local Python tests pass. Added native tests for factual/escaped startup fields,
+actual h2/table versus fallback, and real loopback sendRichMessage request order,
+confirmed rejection fallback and ambiguous/permission failures without duplicate
+sends. They are NOT RUN locally because Cargo is unavailable. Earlier d912643
+remote native tests (both emoji modes) AND release build completed successfully;
+that evidence does not validate this revision's new native rich endpoint. Current
+Telegram native rendering/rejection behavior and native CI results remain open.
+
+Startup cards have an 8-second total budget for native attempt plus confirmed-rejection
+fallback; other activity sends retain 3 seconds. Startup polling may wait for that
+budget; no background retry or durable audit guarantee was introduced.

@@ -13,8 +13,27 @@ pub fn blockquote_html(html: &str) -> String {
     }
 }
 
+/// Native Bot API rich HTML; use only with sendRichMessage, never parse_mode HTML.
+pub fn native_table_card(title: &str, rows: &[(&str, &str)]) -> String {
+    let mut result = format!("<h2>{}</h2><table>", escape_html(title));
+    for (label, value) in rows {
+        result.push_str(&format!("<tr><th>{}</th><td>{}</td></tr>", escape_html(label), escape_html(value)));
+    }
+    result.push_str("</table>");
+    result
+}
+
 pub fn status_card(title: &str, rows: &[(&str, &str)]) -> String {
-    let mut result = format!("<b>{}</b>\n\n<blockquote>", escape_html(title));
+    status_card_layout(title, rows, false)
+}
+
+pub fn expandable_status_card(title: &str, rows: &[(&str, &str)]) -> String {
+    status_card_layout(title, rows, true)
+}
+
+fn status_card_layout(title: &str, rows: &[(&str, &str)], expandable: bool) -> String {
+    let opening = if expandable { "<blockquote expandable>" } else { "<blockquote>" };
+    let mut result = format!("<b>{}</b>\n\n{opening}", escape_html(title));
     for (index, (label, value)) in rows.iter().enumerate() {
         if index > 0 { result.push('\n'); }
         result.push_str(&format!("<b>{}</b>  {}", escape_html(label), escape_html(value)));
@@ -26,6 +45,16 @@ pub fn status_card(title: &str, rows: &[(&str, &str)]) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn native_heading_table_and_expandable_fallback_escape_the_same_values() {
+        let native = native_table_card("Music <Bot>", &[("Name", "A & B")]);
+        assert_eq!(native, "<h2>Music &lt;Bot&gt;</h2><table><tr><th>Name</th><td>A &amp; B</td></tr></table>");
+        let fallback = expandable_status_card("Music <Bot>", &[("Name", "A & B")]);
+        assert!(fallback.contains("<blockquote expandable>"));
+        assert!(fallback.contains("A &amp; B"));
+        assert!(!fallback.contains("<table>"));
+    }
 
     #[test]
     fn quote_layout_is_idempotent_and_preserves_existing_html() {

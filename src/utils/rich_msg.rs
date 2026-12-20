@@ -371,6 +371,30 @@ impl TgRichClient {
         }
     }
 
+    /// Native rich HTML is a separate API from sendMessage's parse_mode HTML.
+    /// Only explicit rejection triggers fallback; network/JSON errors may mean
+    /// delivery succeeded and must not cause a duplicate send.
+    pub async fn send_rich_card(
+        &self, chat_id: i64, rich_html: &str, fallback_html: &str,
+    ) -> Result<i32> {
+        let payload = json!({ "chat_id": chat_id, "rich_message": { "html": rich_html } });
+        let response = self.http.post(format!("{}/{}", self.api_base, "sendRichMessage"))
+            .json(&payload).send().await
+            .map_err(|_| anyhow!("rich card transport failed; delivery unknown"))?;
+        let value: Value = response.json().await
+            .map_err(|_| anyhow!("rich card response unreadable; delivery unknown"))?;
+        if value.get("ok").and_then(Value::as_bool) == Some(true) {
+            return value.pointer("/result/message_id").and_then(Value::as_i64)
+                .and_then(|id| i32::try_from(id).ok()).filter(|id| *id > 0)
+                .ok_or_else(|| anyhow!("rich card response missing message ID; delivery unknown"));
+        }
+        if value.get("ok").and_then(Value::as_bool) == Some(false)
+            && matches!(value.get("error_code").and_then(Value::as_i64), Some(400 | 404)) {
+            return self.send_message(chat_id, fallback_html, None, None, true).await;
+        }
+        Err(anyhow!("rich card not confirmed; no automatic fallback"))
+    }
+
     pub async fn send_message(
         &self,
         chat_id: i64,
@@ -806,6 +830,66 @@ impl TgRichClient {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    async fn rich_fixture(replies: Vec<&'static str>) -> (TgRichClient, tokio::task::JoinHandle<Vec<String>>) {
+        use tokio::io::{AsyncReadExt, AsyncWriteExt};
+        let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let address = listener.local_addr().unwrap();
+        let task = tokio::spawn(async move {
+            let mut paths = Vec::new();
+            for reply in replies {
+                let (mut socket, _) = listener.accept().await.unwrap();
+                let mut bytes = Vec::new();
+                loop {
+                    let mut chunk = [0u8; 4096];
+                    let count = socket.read(&mut chunk).await.unwrap();
+                    if count == 0 { break; }
+                    bytes.extend_from_slice(&chunk[..count]);
+                    if let Some(end) = bytes.windows(4).position(|w| w == b"\r\n\r\n") {
+                        let headers = String::from_utf8_lossy(&bytes[..end]);
+                        let length = headers.lines().find_map(|line| {
+                            let (name, value) = line.split_once(':')?;
+                            name.eq_ignore_ascii_case("content-length").then(|| value.trim().parse::<usize>().ok()).flatten()
+                        }).unwrap_or(0);
+                        if bytes.len() >= end + 4 + length { break; }
+                    }
+                }
+                paths.push(String::from_utf8_lossy(&bytes).lines().next().unwrap_or("").to_string());
+                let wire = format!("HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{}", reply.len(), reply);
+                socket.write_all(wire.as_bytes()).await.unwrap();
+                socket.shutdown().await.unwrap();
+            }
+            paths
+        });
+        let mut client = TgRichClient::new("unused".to_string());
+        client.api_base = format!("http://{address}");
+        client.http = reqwest::Client::builder().no_proxy().timeout(std::time::Duration::from_secs(2)).build().unwrap();
+        (client, task)
+    }
+
+    #[tokio::test]
+    async fn native_rich_success_sends_once() {
+        let (client, server) = rich_fixture(vec![r#"{"ok":true,"result":{"message_id":42}}"#]).await;
+        assert_eq!(client.send_rich_card(1, "<h2>Title</h2><table></table>", "<b>Title</b>").await.unwrap(), 42);
+        let paths = server.await.unwrap();
+        assert_eq!(paths, vec!["POST /sendRichMessage HTTP/1.1"]);
+    }
+
+    #[tokio::test]
+    async fn native_rich_rejection_uses_compatible_fallback() {
+        let (client, server) = rich_fixture(vec![r#"{"ok":false,"error_code":404}"#, r#"{"ok":true,"result":{"message_id":43}}"#]).await;
+        assert_eq!(client.send_rich_card(1, "<h2>Title</h2>", "<b>Title</b>").await.unwrap(), 43);
+        assert_eq!(server.await.unwrap(), vec!["POST /sendRichMessage HTTP/1.1", "POST /sendMessage HTTP/1.1"]);
+    }
+
+    #[tokio::test]
+    async fn ambiguous_response_or_permission_failure_does_not_duplicate() {
+        for reply in ["not-json", r#"{"ok":false,"error_code":403}"#, r#"{"ok":true,"result":{}}"#] {
+            let (client, server) = rich_fixture(vec![reply]).await;
+            assert!(client.send_rich_card(1, "<h2>Title</h2>", "<b>Title</b>").await.is_err());
+            assert_eq!(server.await.unwrap().len(), 1);
+        }
+    }
 
     #[test]
     fn bundled_banners_are_png_and_reject_paths_or_unknown_names() {

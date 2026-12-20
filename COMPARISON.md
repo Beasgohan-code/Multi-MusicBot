@@ -108,3 +108,13 @@ claiming SDK integration or enabling unverified widget endpoints. New shared
 Unicode normalization closes literal tg-emoji tags in localized rich screens,
 while preserving custom-mode IDs and ordinary HTML. See REPLACEMENT.md for scope
 and current evidence: 30 offline checks; native/live tests still not run locally.
+
+
+### Native rich API source verification (supersedes previous fallback-only scope)
+
+Official tdlib/telegram-bot-api Client.cpp at 5df614c91dab8662cfbb24a501ec89949fdcfebb
+confirms sendRichMessage plus rich_message.html, table serialization and expandable
+blockquote entities. Native startup logging now uses that API with explicit
+rejection-only compatible fallback. The Python SDK is still not integrated.
+Public /start remains a banner caption with heading/expandable HTML; it is not
+claimed as a native rich table. Native Telegram/client acceptance remains pending.

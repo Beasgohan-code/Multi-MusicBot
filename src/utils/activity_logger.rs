@@ -1,6 +1,7 @@
 //! Minimal owner-enabled Telegram activity cards, never raw console logs/queries.
 use crate::core::AppState;
-use crate::utils::ui_cards::status_card;
+use crate::utils::ui_cards::{status_card, expandable_status_card, native_table_card};
+use crate::utils::premium_emoji::premium_enabled;
 use std::time::Duration;
 
 #[derive(Clone, Copy)]
@@ -8,6 +9,46 @@ pub enum ActivityEvent {
     Authenticated,
     Enabled,
     QueueAccepted { chat_id: i64, position: usize },
+}
+
+struct StartupDetails<'a> {
+    id: u64,
+    name: &'a str,
+    username: &'a str,
+    owners: &'a str,
+    assistants: usize,
+    healthy: usize,
+    calls: usize,
+    premium: bool,
+}
+
+fn startup_card(details: &StartupDetails<'_>) -> String {
+    startup_card_layout(details, false)
+}
+
+fn startup_card_layout(details: &StartupDetails<'_>, native: bool) -> String {
+    let id = details.id.to_string();
+    let username = format!("@{}", details.username);
+    let platform = format!("{} / {}", std::env::consts::OS, std::env::consts::ARCH);
+    let assistants = format!("{} / {} reported healthy", details.healthy, details.assistants);
+    let calls = format!("{} tracked calls", details.calls);
+    let transport = if cfg!(feature = "voice-native") { "Native voice compiled" } else { "Native voice disabled" };
+    let title = format!("🎵 {} · Startup", details.name);
+    let rows: &[(&str, &str)] = &[
+        ("🔑 Bot ID", &id),
+        ("🧑 Name", details.name),
+        ("🔗 Username", &username),
+        ("📡 Owners", details.owners),
+        ("🌐 Platform", &platform),
+        ("🦀 Runtime", concat!("Rust · Multi MusicBot v", env!("CARGO_PKG_VERSION"))),
+        ("⚙️ Transport", transport),
+        ("🤝 Assistants", &assistants),
+        ("🔊 Voice state", &calls),
+        ("🎨 UI mode", if details.premium { "Custom emoji requested" } else { "Unicode emoji · HTML cards" }),
+        ("🎧 Playback", "Not checked · start a group voice chat and use /play"),
+    ];
+    if native { native_table_card(&title, rows) }
+    else { expandable_status_card(&title, rows) }
 }
 
 fn event_card(event: ActivityEvent) -> String {
@@ -44,9 +85,38 @@ pub async fn emit(state: &AppState, event: ActivityEvent) {
     if !should_emit(destination, state.db.setting_bool(0, "logger", false), source_chat) {
         return;
     }
-    let result = tokio::time::timeout(Duration::from_secs(3), state.tg_rich.send_message(
-        destination, &event_card(event), None, None, true,
-    )).await;
+    let (card, native_card) = match event {
+        ActivityEvent::Authenticated => {
+            let info = match state.bot_info.read() {
+                Ok(info) => info.clone(),
+                Err(_) => {
+                    tracing::warn!("Startup identity unavailable; skipping identity card");
+                    return;
+                }
+            };
+            let owners = state.config.owner_ids.iter().map(u64::to_string).collect::<Vec<_>>().join(", ");
+            let details = StartupDetails {
+                id: info.id, name: &info.name, username: &info.username,
+                owners: if owners.is_empty() { "Not configured" } else { &owners },
+                assistants: state.assistants.count(), healthy: state.assistants.healthy_count(),
+                calls: state.voice.active_voice_chats().len(), premium: premium_enabled(),
+            };
+            (startup_card(&details), Some(startup_card_layout(&details, true)))
+        }
+        _ => (event_card(event), None),
+    };
+    let send = async {
+        match native_card {
+            Some(native) => state.tg_rich.send_rich_card(destination, &native, &card).await,
+            None => state.tg_rich.send_message(destination, &card, None, None, true).await,
+        }
+    };
+    // Allow startup's explicit rejection + compatible fallback two request slots.
+    let budget = match event {
+        ActivityEvent::Authenticated => Duration::from_secs(8),
+        _ => Duration::from_secs(3),
+    };
+    let result = tokio::time::timeout(budget, send).await;
     // Never forward raw request errors, bot tokens, media URLs or private queries.
     match result {
         Ok(Ok(_)) => {},
@@ -58,6 +128,21 @@ pub async fn emit(state: &AppState, event: ActivityEvent) {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn startup_identity_is_escaped_and_does_not_invent_voice_success() {
+        let card = startup_card(&StartupDetails {
+            id: 123, name: "Music <Bot>", username: "ExampleBot", owners: "456",
+            assistants: 2, healthy: 1, calls: 0, premium: false,
+        });
+        for expected in ["<blockquote expandable>", "Music &lt;Bot&gt;", "@ExampleBot",
+            "123", "456", "1 / 2 reported healthy", "0 tracked calls", "Unicode emoji", "Not checked"] {
+            assert!(card.contains(expected), "{expected}");
+        }
+        for not_claimed in ["Voice chat connected", "Ready to play", "Python", "PyTgCalls", "Premium UI active"] {
+            assert!(!card.contains(not_claimed), "{not_claimed}");
+        }
+    }
 
     #[test]
     fn logging_requires_destination_opt_in_and_no_self_events() {

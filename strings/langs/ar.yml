@@ -1193,3 +1193,5 @@ yt_resolution_failed_no_ytdlp : "فشل حل YouTube عبر Aoi Music API ولم
 yt_dlp_failed : "فشل yt-dlp: {0}"
 yt_unknown_title : "غير معروف"
 yt_dlp_no_stream_url : "لم يُرجع yt-dlp أي رابط بث"
+
+welcome_headline: "🎵 مجموعتك. موسيقاك."
