@@ -101,7 +101,7 @@
       "reason": "Rebrand visible bot identity; preserve source attribution and external provider identity. Best-effort opt-in normal shutdown card and Unix SIGTERM dispatcher stop; no cleanup success claims. Shutdown-aware process health, no-store response headers and nonblocking authorized metrics collection. Integrated Fiona-style bounded native liveness self-ping and lifecycle aliases."
     },
     "README.md": {
-      "sha256": "a81c003edd4561aeff2b50c935f3a4910386462a5d8c87ff60256296694b8876",
+      "sha256": "c960e6f158a2828a88f3a7e888ee3a9c94ffeb975f3c65ce1831d7be3fea8b55",
       "reason": "Visible rebrand, corrected port/build instructions, optional offline preflight and explicit verification limits. Document optional process health probe / register shared structured UI card formatter. Fresh startup clears offline pending updates; classic rich ping restored on request with accurate timing/resource labels. Real native-rich startup identity table with confirmed-rejection fallback / localized expandable public welcome; accurate runtime state only. Shutdown-aware process health, no-store response headers and nonblocking authorized metrics collection. Integrated Fiona-style bounded native liveness self-ping and lifecycle aliases."
     },
     "strings/langs/ar.yml": {

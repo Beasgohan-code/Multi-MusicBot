@@ -649,3 +649,19 @@ Added native config tests and real-loopback HTTP failure/recovery/cancelled-dela
 test. Native new tests/build not run locally (no Cargo); CI and actual Render
 ping/termination remain acceptance gates. Actual host termination still emits
 best-effort #BotStopped and cannot be prevented by a liveness task.
+
+## Bounded self-ping timing controls
+
+Added Fiona-named interval/timeout/start-delay environment settings to the native
+runtime. Defaults remain 300/10/25 seconds. Bounds are 30–3600/1–30/0–300;
+invalid, negative and overflowing values use defaults; valid extremes clamp.
+Connect and total request timeouts use the resolved timeout. Startup logs resolved
+numeric timings only, never target URL. No new dependency or more aggressive
+retry behavior. Existing cancellation and single sequential probe task retained.
+
+New static configuration contract observed RED then PASS; 63 local Python tests
+pass. Updated earlier static literal-timeout assertion to bounded setting contract
+because timeout is now configurable. Added native boundary-value tests and actual
+loopback hung-server cancellation test (accept connection, never send a response,
+cancel and require task exit within two seconds). Native new tests/build and live
+Render lifecycle remain unverified locally; CI must validate this revision.

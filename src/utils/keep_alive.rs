@@ -27,6 +27,16 @@ fn target(explicit: Option<&str>, render: Option<&str>, enabled: Option<&str>) -
     Ok(Some(url))
 }
 
+/// Invalid, negative or overflowing values use defaults; valid numbers clamp.
+fn bounded_seconds(value: Option<&str>, default: u64, min: u64, max: u64) -> Duration {
+    let seconds = value.and_then(|s| s.trim().parse::<u64>().ok()).unwrap_or(default);
+    Duration::from_secs(seconds.clamp(min, max))
+}
+
+fn timing(name: &str, default: u64, min: u64, max: u64) -> Duration {
+    bounded_seconds(std::env::var(name).ok().as_deref(), default, min, max)
+}
+
 async fn ping(client: &reqwest::Client, url: &reqwest::Url) -> bool {
     // Only headers/status are required; never accumulate the response body.
     client.get(url.clone()).send().await.map(|r| r.status().is_success()).unwrap_or(false)
@@ -63,20 +73,50 @@ pub async fn run(shutdown: CancellationToken) {
         Ok(None) => { info!("Keep-alive self-ping disabled or no public URL configured"); return; }
         Err(()) => { warn!("Keep-alive configuration rejected: use HTTP(S) without credentials, query or fragment"); return; }
     };
+    let interval = timing("KEEP_ALIVE_SELF_PING_INTERVAL", 300, 30, 3600);
+    let timeout = timing("KEEP_ALIVE_PING_TIMEOUT", 10, 1, 30);
+    let delay = timing("KEEP_ALIVE_SELF_PING_START_DELAY", 25, 0, 300);
     let client = match reqwest::Client::builder()
         .redirect(reqwest::redirect::Policy::none())
-        .timeout(Duration::from_secs(10))
+        .timeout(timeout)
+        .connect_timeout(timeout)
         .user_agent("MultiMusicBot-KeepAlive/1.0").build() {
         Ok(client) => client,
         Err(_) => { warn!("Keep-alive HTTP client unavailable"); return; }
     };
-    info!("Keep-alive self-ping enabled: 25s initial delay, 300s interval; no anti-sleep guarantee");
-    loop_with_timing(client, url, shutdown, Duration::from_secs(25), Duration::from_secs(300)).await;
+    info!(delay_secs = delay.as_secs(), interval_secs = interval.as_secs(),
+        timeout_secs = timeout.as_secs(), "Keep-alive self-ping enabled; no anti-sleep guarantee");
+    loop_with_timing(client, url, shutdown, delay, interval).await;
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn timing_handles_invalid_extreme_and_normal_values() {
+        for value in [None, Some("bad"), Some("-1"), Some("18446744073709551616")] {
+            assert_eq!(bounded_seconds(value, 300, 30, 3600).as_secs(), 300);
+        }
+        assert_eq!(bounded_seconds(Some("0"), 300, 30, 3600).as_secs(), 30);
+        assert_eq!(bounded_seconds(Some("99999"), 300, 30, 3600).as_secs(), 3600);
+        assert_eq!(bounded_seconds(Some(" 60 "), 300, 30, 3600).as_secs(), 60);
+        assert_eq!(bounded_seconds(Some("0"), 25, 0, 300).as_secs(), 0);
+    }
+
+    #[tokio::test]
+    async fn cancellation_interrupts_hung_request() {
+        let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let url = reqwest::Url::parse(&format!("http://{}/live", listener.local_addr().unwrap())).unwrap();
+        let stop = CancellationToken::new();
+        let client = reqwest::Client::builder().no_proxy().timeout(Duration::from_secs(30)).build().unwrap();
+        let task = tokio::spawn(loop_with_timing(client, url, stop.clone(), Duration::ZERO, Duration::from_secs(300)));
+        // Hold the connection open without any response. Cancellation must not
+        // wait for the 30-second request timeout or 300-second interval.
+        let (_socket, _) = tokio::time::timeout(Duration::from_secs(3), listener.accept()).await.unwrap().unwrap();
+        stop.cancel();
+        tokio::time::timeout(Duration::from_secs(2), task).await.unwrap().unwrap();
+    }
+
     #[test]
     fn configuration_is_safe_and_fiona_style() {
         assert!(target(None, None, None).unwrap().is_none());

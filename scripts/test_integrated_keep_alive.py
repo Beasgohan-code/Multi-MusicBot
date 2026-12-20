@@ -11,5 +11,10 @@ class IntegratedKeepAlive(unittest.TestCase):
         self.assertIn('.route("/live"', s)
         self.assertIn('.route("/ping"', s)
         s = (R/'src/utils/keep_alive.rs').read_text()
-        for item in ['RENDER_EXTERNAL_URL', 'KEEP_ALIVE_SELF_PING', 'KEEP_ALIVE_PING_URL', 'Policy::none()', 'shutdown.cancelled()', 'Duration::from_secs(10)']:
+        for item in ['RENDER_EXTERNAL_URL', 'KEEP_ALIVE_SELF_PING', 'KEEP_ALIVE_PING_URL', 'Policy::none()', 'shutdown.cancelled()', 'timing("KEEP_ALIVE_PING_TIMEOUT", 10, 1, 30)']:
             self.assertIn(item, s)
+
+    def test_bounded_timing_configuration(self):
+        s = (R/'src/utils/keep_alive.rs').read_text()
+        for name in ['KEEP_ALIVE_SELF_PING_INTERVAL', 'KEEP_ALIVE_PING_TIMEOUT', 'KEEP_ALIVE_SELF_PING_START_DELAY', 'bounded_seconds', 'cancellation_interrupts_hung_request']:
+            self.assertIn(name, s)

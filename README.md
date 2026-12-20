@@ -186,3 +186,15 @@ No destination or raw network errors are logged. Shutdown cancels the task.
 Use only URLs you control and follow hosting policies. A self-ping cannot wake a
 suspended process, override host termination or guarantee free-host uptime.
 The optional Python API remains available but is no longer needed for self-ping.
+
+Self-ping timings can be tuned with bounded settings:
+
+| Setting | Default | Allowed seconds |
+| --- | ---: | ---: |
+| `KEEP_ALIVE_SELF_PING_INTERVAL` | 300 | 30–3600 |
+| `KEEP_ALIVE_PING_TIMEOUT` | 10 | 1–30 |
+| `KEEP_ALIVE_SELF_PING_START_DELAY` | 25 | 0–300 |
+
+Valid integers outside the range are clamped; invalid/negative/overflowing input
+uses the default. Resolved timings are logged without the destination URL.
+Cancellation interrupts an in-flight request rather than waiting for its timeout.
