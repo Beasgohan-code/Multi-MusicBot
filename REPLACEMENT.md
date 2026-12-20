@@ -568,3 +568,43 @@ updated for new state. Native tests/build for this revision are not run locally
 (Cargo unavailable). Earlier 339e691 remote native CI completed successfully;
 it does not verify these changes. Actual deployment draining and authorized
 metrics/network-failure integration remain live acceptance gates.
+
+## Fiona-style optional Python health server
+
+Reviewed Fiona keep_alive.py and music/AoiMusic/core/keep_alive.py at
+3a56002f9ed74d209c5ea2e1a4008b29c848a410. The root file is a shim for an actual
+threaded health server. Independently implemented its API style in our existing
+tool: start_server, beat, set_ready, stop_server. No Fiona source was copied;
+its selftest dashboard/watchdog/self-ping internals are not claimed as included.
+This supersedes the previous one-shot-only scope.
+
+Default execution still performs the bounded one-shot Rust probe. Opt-in --serve
+starts a separate threaded server on KEEP_ALIVE_PORT (8081 default), polls the
+selected Rust HEALTH_URL/loopback:$PORT every 30 seconds, and sets readiness from
+successful process-health responses. Failures clear readiness on the next poll;
+blocked monitoring eventually makes the heartbeat stale. Direct loopback self-
+targeting is rejected. SIGTERM/Ctrl+C close the monitor. No automatic public
+self-ping, anti-sleep promise or production startup change is introduced.
+
+Imported API begins not-ready: readiness flag, fresh monotonic heartbeat (max_age
+120 seconds by default) and no false component are required for /health,/ready,/.
+/live,/ping are liveness-only. The runtime marker is python-health-sidecar with
+playback_verified=false, preventing the Rust probe from accepting sidecar health
+as Rust success. Responses have no-store/nosniff; unknown paths return JSON404;
+HEAD has no body. Component names must be short public strings and values bools;
+callers must never supply credentials/private data. Repeated starts reuse the
+running instance; stop is idempotent and allows a fresh not-ready restart.
+
+The Rust image, dependencies, Axum server, Render entrypoint and health path are
+unchanged. This optional Python tool is not copied into or run by that image;
+use a Python-equipped operator machine/separate environment if wanted. On Render,
+prefer the existing Rust /health endpoint. This stdlib threaded server is not a
+hardened/rate-limited public gateway. It does not verify audio, database or native
+voice readiness and cannot guarantee free-host uptime.
+
+Four new real HTTP API tests observed missing methods RED before implementation.
+Seven new tests pass: liveness/readiness, unhealthy components and controlled
+stale heartbeat/recovery, headers/unknown path, restart, invalid input, real
+loopback Rust-probe bridging, and actual CLI subprocess SIGTERM exit. All 60 local
+Python tests pass; startup shell syntax/diff checks pass. Earlier 44fbb99 native
+CI passed; no Rust source changes here. External Render behavior is NOT RUN.

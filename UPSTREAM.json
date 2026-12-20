@@ -101,7 +101,7 @@
       "reason": "Rebrand visible bot identity; preserve source attribution and external provider identity. Best-effort opt-in normal shutdown card and Unix SIGTERM dispatcher stop; no cleanup success claims. Shutdown-aware process health, no-store response headers and nonblocking authorized metrics collection."
     },
     "README.md": {
-      "sha256": "42777cbb007e205450601d90762b4aa2a790732b350f864ba5ad1b8836f2ea65",
+      "sha256": "70f7d444d247c94d192cc366ddcfee067c415f2892b2b79e8c3e0744b27e04ca",
       "reason": "Visible rebrand, corrected port/build instructions, optional offline preflight and explicit verification limits. Document optional process health probe / register shared structured UI card formatter. Fresh startup clears offline pending updates; classic rich ping restored on request with accurate timing/resource labels. Real native-rich startup identity table with confirmed-rejection fallback / localized expandable public welcome; accurate runtime state only. Shutdown-aware process health, no-store response headers and nonblocking authorized metrics collection."
     },
     "strings/langs/ar.yml": {
@@ -218,5 +218,14 @@
       "sha256": "fd6582f45ae3c38b1908e097fe84a2ab929133202b97c9aafb2fafb5d6ae7492",
       "origin": "Original AI-generated decorative bot UI artwork; no live status data."
     }
+  },
+  "healthReference": {
+    "repository": "https://github.com/Beasgohan-code/Fiona",
+    "commit": "3a56002f9ed74d209c5ea2e1a4008b29c848a410",
+    "paths": [
+      "keep_alive.py",
+      "music/AoiMusic/core/keep_alive.py"
+    ],
+    "usage": "Reviewed API and health semantics; independent optional stdlib Python implementation. Rust runtime remains unchanged; no original health implementation copied."
   }
 }

@@ -92,11 +92,11 @@ python3 keep_alive.py
 HEALTH_URL=https://multi-musicbot.onrender.com/health python3 keep_alive.py
 ```
 
-The optional standard-library script checks once and exits 0 for a recognized
-Rust process response, 1 otherwise. It does not verify playback or prevent free
-hosting suspension. It is not installed/run in the Rust Docker image. Use a
-permitted external scheduler/monitor if periodic checks are wanted; respect the
-hosting provider's policies. No tokens or database credentials are needed.
+By default the optional standard-library script checks once and exits 0 for a
+recognized Rust process response, 1 otherwise. It also provides a Fiona-style
+health server API and optional continuous monitor (see below). Neither mode
+verifies playback or prevents free hosting suspension. It is not installed/run
+in the Rust Docker image. No tokens or database credentials are needed.
 
 
 ## Offline messages and classic ping
@@ -130,3 +130,42 @@ readiness. It returns HTTP503/ok=false when the shutdown token is cancelled;
 during listener draining you may instead see connection failure. Health/metrics
 responses use no-store headers. Metrics scans run on a blocking worker after
 authentication; system percentages remain host-visible estimates.
+
+
+## Fiona-style optional Python keep-alive module
+
+The existing Rust HTTP server remains the production health service on `$PORT`.
+For an operator integration with Python 3.10+, `keep_alive.py` now also exposes
+`start_server`, `beat`, `set_ready`, and `stop_server` like Fiona's health module:
+
+```python
+from keep_alive import start_server, beat, set_ready, stop_server
+
+server = start_server(host="127.0.0.1", port=8081)
+# After YOUR integration has actually verified these components:
+beat({"telegram": True})
+set_ready(True)
+# Keep refreshing beat() from the real runtime; stale heartbeats fail readiness.
+# When shutting down:
+set_ready(False)
+stop_server(server)
+```
+
+The imported server starts **not ready**. `/live` and `/ping` check its liveness;
+`/health`, `/ready` and `/` require explicit readiness, a fresh heartbeat and no
+false component. Health of this Python process alone is not Rust bot readiness.
+Do not pass secrets or private values as component labels; snapshots are public.
+
+To run it as an **optional separate monitor** of the Rust process:
+
+```bash
+KEEP_ALIVE_PORT=8081 HEALTH_URL=http://127.0.0.1:8080/health python3 keep_alive.py --serve
+```
+
+Monitor mode polls Rust every 30 seconds and sets sidecar readiness from the
+result. `KEEP_ALIVE_PORT` defaults to **8081**, not the Rust `$PORT`; choose an
+unused port. It does not replace Render's existing health check or require a
+second server in the production container. Two local processes are only needed
+if you explicitly choose this optional operator setup. SIGTERM/Ctrl+C stop the
+monitor cleanly. Neither self-pinging nor an external monitor guarantees a free
+host will stay awake; follow hosting policies.
