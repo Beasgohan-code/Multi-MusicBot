@@ -15,6 +15,12 @@ pub struct SystemSnapshot {
     pub disk_percent: f32,
 }
 
+/// Host probing reads procfs and enumerates disks; never run it on a Tokio
+/// async worker. Failure is propagated instead of inventing zero-valued metrics.
+pub async fn collect_snapshot_async(started_at: Instant) -> Result<SystemSnapshot, tokio::task::JoinError> {
+    tokio::task::spawn_blocking(move || collect_snapshot(started_at)).await
+}
+
 pub fn collect_snapshot(started_at: Instant) -> SystemSnapshot {
     let mut sys = System::new_all();
     sys.refresh_cpu_usage();
@@ -67,5 +73,18 @@ pub fn format_uptime(secs: u64) -> String {
         format!("{hours}h {mins}m {s}s")
     } else {
         format!("{mins}m {s}s")
+    }
+}
+
+#[cfg(test)]
+mod async_tests {
+    use super::*;
+    #[tokio::test(flavor = "current_thread")]
+    async fn async_scan_returns_host_snapshot_without_fabricated_defaults() {
+        let snapshot = collect_snapshot_async(Instant::now()).await.unwrap();
+        assert!(snapshot.ram_total_mb > 0);
+        assert!(snapshot.ram_percent.is_finite());
+        assert!(snapshot.cpu_percent.is_finite());
+        assert!(snapshot.disk_percent.is_finite());
     }
 }

@@ -1053,3 +1053,19 @@ passing afterward. Native behavioral cases cover literal template arguments and
 integer-boundary position handling. Live Telegram download/seek/render acceptance
 has not been run. Broader management/music/tools review continues; this is not an
 assertion that all commands, translations or direct message paths are complete.
+
+## Responsiveness: remaining inline host-resource probes
+
+Moved `/speedtest`, privileged stats callbacks and owner `/usage` host scans to
+Tokio's blocking pool through `collect_snapshot_async`. `/ping` and web metrics
+already offloaded these scans. This prevents these procfs/disk scans from occupying
+an async worker; it does not claim a measured Telegram latency improvement or fix
+remote image/Telegram timeouts. Join failure is logged without fabricated stats.
+Two source regression checks observed RED then PASS; native test executes the
+async scan on a current-thread runtime and checks real host metric validity.
+
+Cbgram (abhiadi23/cbgram) and Wzgram (rjriajul/wzgram) repository metadata identifies
+Python and LGPL-3.0. They are not drop-in replacements for this Rust Teloxide /
+Ferogram deployment. No code/dependency imported and no performance superiority
+inferred from project descriptions. A transport rewrite is not justified by one
+20.6-second image-inclusive probe; live stage timings are still required.

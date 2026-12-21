@@ -6,7 +6,7 @@ use crate::core::AppState;
 use crate::utils::inline;
 use crate::utils::premium_emoji::{escape_html, pe, to_small_caps};
 use crate::utils::rich_msg::{format_lang, truncate_html, pbtn, pbtn_url, rich_md, BtnStyle, RichBtn, RichKeyboard};
-use crate::utils::sysinfo::{collect_snapshot, format_uptime};
+use crate::utils::sysinfo::{collect_snapshot, collect_snapshot_async, format_uptime};
 use std::sync::Arc;
 use tracing::warn;
 use teloxide::prelude::*;
@@ -914,7 +914,13 @@ pub async fn handle_bot_and_tools_command(
             }
             let _ = state.tg_rich.send_message(chat_id, &tf(state, &lang, "speedtest_running", &[&pe("LOADING")]), None, Some(msg.id.0), true).await;
             let measured = measure_download_speed().await;
-            let sys = collect_snapshot(state.started_at);
+            let sys = match collect_snapshot_async(state.started_at).await {
+                Ok(snapshot) => snapshot,
+                Err(_) => {
+                    warn!("Host resource scan failed; no metrics result available");
+                    return Ok(true);
+                }
+            };
             let speed_block = match measured {
                 Ok((mbps, bytes, secs, ttfb_ms)) => tf(
                     state,
@@ -1648,7 +1654,13 @@ pub async fn handle_tools_callback(
                     .await;
                 return Ok(true);
             }
-            let sys = collect_snapshot(state.started_at);
+            let sys = match collect_snapshot_async(state.started_at).await {
+                Ok(snapshot) => snapshot,
+                Err(_) => {
+                    warn!("Host resource scan failed; no metrics result available");
+                    return Ok(true);
+                }
+            };
             let users = state.db.count_collection(collections::TG_USERS).await;
             let chats = state.db.count_collection(collections::CHATS).await;
             let text = tf(

@@ -137,8 +137,8 @@
       "reason": "Exclude generated Python bytecode from optional offline operator tests."
     },
     "src/plugins/tools/mod.rs": {
-      "sha256": "7c626cf2475c3bcf11e3ff12ad42066fc38dd6341c10628aca169c6e97af697e",
-      "reason": "Mobile help layout and independent help artwork selection; preserve callbacks and text fallbacks. Add read-only image snapshots for player aliases without replacing the ticking panel; share existing photo/text delivery. Replace image-based ping with small text send timing; label one actual measurement and remove misleading callback/resource values. Fresh startup clears offline pending updates; classic rich ping restored on request with accurate timing/resource labels. Real native-rich startup identity table with confirmed-rejection fallback / localized expandable public welcome; accurate runtime state only. Integrate opt-in Mongo-backed Guardian media/edit defender with strict command permissions and help. Repair native regression expectations for Guardian category and genuinely missing translation fallback. Cross-command hardening: literal template arguments, saturating music positions and seek input, escaped rich media captions."
+      "sha256": "6d364fabe9d8c6f157082d0f8486e3a77f6fd17aa229e0c7b778a33f7557097f",
+      "reason": "Mobile help layout and independent help artwork selection; preserve callbacks and text fallbacks. Add read-only image snapshots for player aliases without replacing the ticking panel; share existing photo/text delivery. Replace image-based ping with small text send timing; label one actual measurement and remove misleading callback/resource values. Fresh startup clears offline pending updates; classic rich ping restored on request with accurate timing/resource labels. Real native-rich startup identity table with confirmed-rejection fallback / localized expandable public welcome; accurate runtime state only. Integrate opt-in Mongo-backed Guardian media/edit defender with strict command permissions and help. Repair native regression expectations for Guardian category and genuinely missing translation fallback. Cross-command hardening: literal template arguments, saturating music positions and seek input, escaped rich media captions. Offload remaining synchronous host scans from async Telegram handlers."
     },
     "src/config/mod.rs": {
       "sha256": "352d33d1757c634f0feea42e0d95adeafc09428444ad902032202554f43f5ffe",
@@ -169,8 +169,8 @@
       "reason": "Wire minimal opt-in Telegram activity delivery or accurate logger instructions; no raw query logging."
     },
     "src/plugins/sudo/mod.rs": {
-      "sha256": "afa3001b0446c72de642d1cd6015fdec1f1c6c9cade6376ccae94ab8c55af4d2",
-      "reason": "Wire minimal opt-in Telegram activity delivery or accurate logger instructions; no raw query logging."
+      "sha256": "f55c043a421778555c99479558007af983de0bec959c3afe79fce1e36c9de06c",
+      "reason": "Wire minimal opt-in Telegram activity delivery or accurate logger instructions; no raw query logging. Offload remaining synchronous host scans from async Telegram handlers."
     },
     "src/utils/mod.rs": {
       "sha256": "2db7c2bc2a1fcf7598b3279e02dd118c5d6031c18c62ab9bc2277cac045ace9a",
@@ -211,6 +211,10 @@
     "src/core/music/mod.rs": {
       "sha256": "f2d27ddffc918912738b4e4231b33527e4941be847b98d8bb7534c007b3834aa",
       "reason": " Cross-command hardening: literal template arguments, saturating music positions and seek input, escaped rich media captions."
+    },
+    "src/utils/sysinfo.rs": {
+      "sha256": "1a6f37bf8101e7a4074a485c60ac3a749c46ec854fab7dc7f99edb7b59da2cfc",
+      "reason": " Offload remaining synchronous host scans from async Telegram handlers."
     }
   },
   "uiReference": {

@@ -1097,7 +1097,13 @@ pub async fn handle_sudo_command(
             return Ok(true);
         }
         "usage" => {
-            let snap = crate::utils::sysinfo::collect_snapshot(state.started_at);
+            let snap = match crate::utils::sysinfo::collect_snapshot_async(state.started_at).await {
+                Ok(snapshot) => snapshot,
+                Err(_) => {
+                    tracing::warn!("Owner resource scan failed; no metrics result available");
+                    return Ok(true);
+                }
+            };
             let text = format!(
                 "{} {}",
                 pe("CPU_SERVER"),
