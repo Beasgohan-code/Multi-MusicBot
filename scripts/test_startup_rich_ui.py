@@ -16,8 +16,8 @@ class StartupRichUiContracts(unittest.TestCase):
         source = (ROOT / 'src/plugins/tools/mod.rs').read_text()
         self.assertIn('fn welcome_caption(', source)
         self.assertIn('welcome_headline', source)
-        self.assertIn('<blockquote expandable>', (ROOT / 'strings/langs/en.yml').read_text())
-        self.assertIn('let caption = welcome_caption(state, &lang, msg.from.as_ref());', source)
+        self.assertIn('<blockquote expandable>', source)
+        self.assertIn('let caption = welcome_caption(state, &lang);', source)
 
     def test_startup_log_is_after_backlog_clear(self):
         source = (ROOT / 'src/core/bot/mod.rs').read_text()
