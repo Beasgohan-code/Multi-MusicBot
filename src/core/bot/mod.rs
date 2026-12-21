@@ -1539,6 +1539,16 @@ async fn handle_chat_join_request(
     state: Arc<AppState>,
 ) -> ResponseResult<()> {
     let chat_id = req.chat.id.0;
+    // Opt-in join-request shield. Exemptions are not automatic approval grants.
+    if state.db.setting_bool(chat_id,"raid",false)
+        && !state.is_owner_or_sudo(req.from.id.0)
+        && !state.db.is_approved(chat_id,req.from.id.0) {
+        if bot.decline_chat_join_request(req.chat.id,req.from.id).await.is_err() {
+            tracing::warn!("Raid shield decline unconfirmed; not retried");
+        }
+        return Ok(());
+    }
+
     if !state.db.setting_bool(chat_id, "joinrequest", false) {
         return Ok(());
     }

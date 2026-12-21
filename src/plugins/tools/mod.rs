@@ -63,8 +63,8 @@ async fn send_help_media(state: &AppState, chat: i64, caption: &str, kb: &RichKe
     }
 }
 
-const HELP_COLS: usize = 2;
-const HELP_ROWS_PER_PAGE: usize = 5;
+const HELP_COLS: usize = 4;
+const HELP_ROWS_PER_PAGE: usize = 6;
 
 /// 9 Music help categories (exact order from `strings/helpers/en.yml`).
 const MUSIC_HELPER_KEYS: &[&str] = &[
@@ -124,16 +124,17 @@ fn help_emoji_key(label: &str) -> &'static str {
         "g-cast" => "MEGAPHONE",
         "bot" => "BOT",
         "p-list" => "QUEUE_LIST",
-        "b-list" => "BAN_BLOCK",
+        "b-list" => "LOGOUT_EXIT",
         "dev" => "TERMINAL_DEV",
-        "admins" => "SHIELD_ADMIN",
+        "admins" => "CROWN",
         "bans" => "BAN_BLOCK",
         "muting" => "VOLUME_MUTE",
         "warns" => "WARNING",
         "locks" => "LOCK",
         "purge" => "TRASH_DELETE",
-        "blacklists" => "BAN_BLOCK",
-        "security" | "guardian" => "SHIELD_CHECK",
+        "blacklists" => "FOLDER",
+        "security" => "SHIELD_CHECK",
+        "guardian" => "TIMER_COOLDOWN",
         "welcome" => "USERS_GROUP",
         "notes & filters" => "DOCUMENT_RULES",
         "group tools" => "SETTINGS",
@@ -142,7 +143,7 @@ fn help_emoji_key(label: &str) -> &'static str {
     }
 }
 
-/// Build a mobile-friendly two-column, five-row category grid.
+/// Build a four-column, six-row category grid.
 pub fn paginate_help_keyboard(state: &AppState, lang: &str, page_n: usize, close: bool) -> RichKeyboard {
     let mut cells: Vec<RichBtn> = Vec::new();
     let close_int = if close { 1 } else { 0 };
@@ -1942,7 +1943,18 @@ mod tests {
     }
 
     #[test]
-    fn help_pagination_uses_mobile_2x5_grid_and_22_categories() {
+    fn help_category_emojis_are_distinct_after_resolution() {
+        let mut seen=std::collections::HashSet::new();
+        for label in MUSIC_HELPER_KEYS.iter().chain(MANAGEMENT_MODULE_NAMES.iter()) {
+            let key=help_emoji_key(label);
+            let id=crate::utils::premium_emoji::emoji_id(key).expect("registered category icon");
+            assert!(seen.insert(id),"duplicate resolved premium emoji: {label} / {key}");
+        }
+        assert_eq!(seen.len(),22);
+    }
+
+    #[test]
+    fn help_pagination_uses_four_columns_and_22_categories() {
         // paginate_help_keyboard needs an AppState; test the grid math via
         // the category counts it is built from (9 music + 13 management).
         assert_eq!(MUSIC_HELPER_KEYS.len(), 9);
@@ -1950,8 +1962,8 @@ mod tests {
         assert!(MANAGEMENT_MODULE_NAMES.contains(&"Guardian"));
         let total = MUSIC_HELPER_KEYS.len() + MANAGEMENT_MODULE_NAMES.len();
         let rows = total.div_ceil(HELP_COLS);
-        assert_eq!(rows, 11);
-        assert_eq!(rows.div_ceil(HELP_ROWS_PER_PAGE), 3);
+        assert_eq!(rows, 6);
+        assert_eq!(rows.div_ceil(HELP_ROWS_PER_PAGE), 1);
     }
 
     #[test]

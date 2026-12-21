@@ -1188,3 +1188,41 @@ Environment overrides remain supported. Old builtin:* deployment overrides need
 removal; example config and README updated. Updated obsolete banner tests to
 assert deletion, supplied URLs, overrides and safe legacy-key rejection; new
 media-wiring tests observed RED then PASS before provenance refresh.
+
+## Four-column Help and incremental moderation completion
+
+Changed Help from2×5 pagination to4×6: all22 existing categories fit in one page,
+last row partial. Kept styles, callbacks, localization, Unicode mode and nav row.
+Assigned category keys with distinct glyphs and added a native assertion over
+resolved emoji IDs (Fiona may merge aliases). This avoids claiming uniqueness from
+key names alone. Less paging is a structural round-trip reduction, not a measured
+network/voice speedup. Earlier two-column notes above are historical.
+
+Added admin-only /unwarn removing one latest warning with Mongo $pop + returned
+post-update state. New command refuses offline success. Warning add/remove/reset
+share per-(chat,user) async locks; unrelated users are not serialized. Add/reset
+publish cache only after DB ack when connected. Lock entries last for process
+lifetime; multi-instance caches remain unsynchronized, not distributed fencing.
+Real-Mongo test covers concurrent removal, other users/chats, empty removal and
+restart. Existing offline add/reset test mode remains for legacy unit coverage.
+
+Plain /mute now accepts a leading strict1m–365d duration; invalid numeric-looking
+tokens fail usage rather than become permanent mutes. Existing reason-only mute
+remains permanent. /tmute also uses strict duration parsing (no clamping). Added
+native input boundary tests. Other moderation actions/permissions unchanged.
+
+Added /raid on|off as explicitly scoped join-request shield, not mass punishment.
+Enable checks bot Invite users permission. Mongo ack precedes cache publication;
+request handler checks shield before existing join-notification setting and
+attempts one decline for unapproved/non-owner/non-sudo requesters. No retry or
+success notice after unconfirmed decline. Off does not retroactively approve.
+Direct joins, old pending requests, current members and explicit admin approval
+flows are not blocked. Actor uses existing moderator gate; settings keyed by chat
+within existing per-bot database deployment isolation. Added real-Mongo persistence
+restart/scope/offline-failure tests and CI gate. New notices initially English;
+original7 help packs extended with translations. API/live moderation not tested.
+
+No three-page promotion-rights selector or universal full-rights grant shipped in
+this increment. Existing direct promotion must not be described as those features.
+Strict requester-bound, expiring callbacks plus grant-right intersection remain
+required before that panel can safely ship. This is not "everything faster/done".

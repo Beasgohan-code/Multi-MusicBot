@@ -40,7 +40,7 @@ const ALL_MANAGE_CMDS: &[&str] = &[
     // bans / mute / warns
     "ban", "sban", "tban", "unban", "kick", "kickme", "rban", "runban",
     "rkick", "rmute", "runmute", "mute", "tmute", "tempmute", "unmute",
-    "warn", "dwarn", "warns", "resetwarn", "resetwarns", "warnlimit",
+    "warn", "dwarn", "unwarn", "raid", "warns", "resetwarn", "resetwarns", "warnlimit",
     "strongwarn",
     // blacklists / locks / security / purge
     "blacklist", "addblacklist", "unblacklist", "blacklistmode", "blsticker",
@@ -98,6 +98,15 @@ pub fn parse_duration_secs(token: &str) -> Option<i64> {
     // Clamp to Telegram's temp-ban window: <30s or >366d becomes PERMANENT.
     let secs = val.checked_mul(mult)?;
     Some(secs.clamp(60, 366 * 86400))
+}
+
+/// Treat a duration-looking token as a duration or an error, never silently
+/// turn an invalid temporary mute into a permanent one.
+fn mute_duration(cmd: &str, rest: &str) -> Result<Option<i64>, ()> {
+    let first=rest.split_whitespace().next().unwrap_or("");
+    if cmd != "mute" || first.starts_with(|c: char|c.is_ascii_digit() || c=='-' || c=='+') {
+        crate::utils::antiflood::duration(first,60,365*86400).map(Some).ok_or(())
+    } else { Ok(None) }
 }
 
 pub fn parse_on_off(args: &str) -> Option<bool> {
@@ -1344,11 +1353,10 @@ pub async fn handle_manage_command(
                 .await;
             };
             let mut req = bot.restrict_chat_member(target_chat, target, ChatPermissions::empty());
-            if cmd != "mute" {
-                let Some(secs) = rest.split_whitespace().find_map(parse_duration_secs) else {
-                    return usage(bot, reply_chat, state, &lang, &trf(state, &lang, "manage_usage_tmute", &[cmd])).await;
-                };
-                req = req.until_date(Utc::now() + Duration::seconds(secs));
+            match mute_duration(cmd, &rest) {
+                Ok(Some(secs)) => { req=req.until_date(Utc::now()+Duration::seconds(secs)); }
+                Ok(None) => {}
+                Err(()) => { return usage(bot,reply_chat,state,&lang,"/mute [user] [1m–365d] [reason] (reply or user ID)").await; }
             }
             match req.await {
                 Ok(_) => {
@@ -1506,6 +1514,32 @@ pub async fn handle_manage_command(
                     ),
                 )
                 .await?;
+            }
+        }
+        "unwarn" => {
+            let Some((target,_))=resolve_target(bot,msg,args).await else {
+                return usage(bot,reply_chat,state,&lang,"/unwarn &lt;user&gt; or reply").await;
+            };
+            match state.db.remove_warn(chat_id,target.0).await {
+                Ok(count) => say(bot,reply_chat,format!("✅ Latest warning removed if present. User: <code>{}</code> · Remaining: {}",target.0,count)).await?,
+                Err(_) => say(bot,reply_chat,"⚠️ Warning removal not confirmed; no automatic retry. Check /warns.".into()).await?,
+            }
+        }
+        "raid" => {
+            let Some(enabled)=parse_on_off(args) else {
+                say(bot,reply_chat,format!("🛡️ Join-request raid shield: <b>{}</b>. Usage: /raid on|off. When on, new unapproved join requests are declined; existing members/direct invite joins are unaffected.",state.db.setting_bool(chat_id,"raid",false))).await?;
+                return Ok(true);
+            };
+            if enabled {
+                let bot_id=state.bot_info.read().map(|info|info.id).unwrap_or(0);
+                if !bot.get_chat_member(target_chat,UserId(bot_id)).await.map(|m|m.kind.can_invite_users()).unwrap_or(false) {
+                    say(bot,reply_chat,"⚠️ Bot needs Invite users administrator permission to decline join requests. Shield was not changed.".into()).await?;
+                    return Ok(true);
+                }
+            }
+            match state.db.set_setting_confirmed(chat_id,"raid",if enabled {"true"} else {"false"}).await {
+                Ok(()) => say(bot,reply_chat,format!("🛡️ Join-request raid shield <b>{}</b>. Saved to MongoDB. No existing members were removed.",if enabled {"on"} else {"off"})).await?,
+                Err(_) => say(bot,reply_chat,"⚠️ Raid setting not confirmed saved; inspect /raid before retrying.".into()).await?,
             }
         }
         "warns" => {
@@ -3021,6 +3055,18 @@ async fn tagall_members(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn mute_duration_never_silently_upgrades_bad_timers_to_permanent() {
+        assert_eq!(mute_duration("mute","30m lunch"),Ok(Some(1800)));
+        assert_eq!(mute_duration("mute","2h"),Ok(Some(7200)));
+        assert_eq!(mute_duration("mute","reason only"),Ok(None));
+        assert_eq!(mute_duration("mute",""),Ok(None));
+        for bad in ["0m","-2h","30x","99999999999999999w","30s"] {
+            assert_eq!(mute_duration("mute",bad),Err(()));
+        }
+        assert_eq!(mute_duration("tmute","work"),Err(()));
+    }
 
     #[test]
     fn tagging_truncation_never_silently_drops_a_member_link() {

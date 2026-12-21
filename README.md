@@ -378,3 +378,24 @@ win; remove old `builtin:*` overrides, which no longer refer to packaged assets.
 The code's fallback display name is Chisa; authenticated Telegram identity still
 comes from getMe. Set the account's public name in BotFather to match if needed.
 External URLs were not fetched/visually verified in this restricted workspace.
+
+### Help grid and moderation additions
+
+Help now shows22 categories in four columns (six category rows, last row partial),
+with distinct resolved premium emoji IDs and the Unicode override retained. All
+categories fit on one page, reducing paging round trips; no latency benchmark is
+claimed. Navigation controls keep their separate row.
+
+- `/unwarn` (reply or user ID): remove the latest warning, not all warnings.
+- `/mute 30m` / `/mute 2h` (reply): timed mute; invalid numeric durations are
+  rejected, not silently treated as permanent. Temporary range1m–365d.
+- `/raid on|off`: opt-in **join-request shield**, requiring bot Invite users
+  permission. Declines newly received unapproved requests while enabled. Owner,
+  sudo and approved users are exempt (not automatically approved).
+
+The shield does not stop direct invite joins, remove existing members, or drain
+old pending requests. Mongo-confirmed settings survive restart; caches are local
+and are not synchronized between replicas. These commands require chat moderation
+permission. Live Telegram acceptance is not certified. The requested three-page
+promotion-rights selector is **not implemented**; current promote/fullpromote
+remain direct actions with their existing permission set, not all Telegram rights.

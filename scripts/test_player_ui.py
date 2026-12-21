@@ -7,8 +7,8 @@ ROOT = Path(__file__).resolve().parents[1]
 class PlayerUiContracts(unittest.TestCase):
     def test_mobile_help_grid(self):
         text = (ROOT / 'src/plugins/tools/mod.rs').read_text()
-        self.assertIn('const HELP_COLS: usize = 2;', text)
-        self.assertIn('const HELP_ROWS_PER_PAGE: usize = 5;', text)
+        self.assertIn('const HELP_COLS: usize = 4;', text)
+        self.assertIn('const HELP_ROWS_PER_PAGE: usize = 6;', text)
 
     def test_transport_and_discovery_priority(self):
         text = (ROOT / 'src/utils/rich_panels.rs').read_text()

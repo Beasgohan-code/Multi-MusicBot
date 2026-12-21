@@ -99,6 +99,7 @@ pub struct Database {
     pub blacklisted_chats_cache: std::sync::Arc<DashMap<i64, ()>>,
     pub private_chats_cache: std::sync::Arc<DashMap<i64, ()>>,
     pub maintenance_mode: std::sync::Arc<std::sync::atomic::AtomicBool>,
+    warn_update_locks: std::sync::Arc<DashMap<(i64,u64),std::sync::Arc<tokio::sync::Mutex<()>>>>,
     pub warns_cache: std::sync::Arc<DashMap<(i64, u64), Vec<String>>>,
     pub locks_cache: std::sync::Arc<DashMap<i64, HashSet<String>>>,
     pub afk_cache: std::sync::Arc<DashMap<u64, (String, i64)>>,
@@ -159,6 +160,7 @@ impl Database {
             private_chats_cache: Default::default(),
             maintenance_mode: std::sync::Arc::new(std::sync::atomic::AtomicBool::new(false)),
             warns_cache: Default::default(),
+            warn_update_locks: Default::default(),
             locks_cache: Default::default(),
             afk_cache: Default::default(),
             rules_cache: Default::default(),
@@ -509,28 +511,46 @@ impl Database {
     // ── Group Management (Warns, Locks, Rules, Notes, Filters, AFK, Blacklists) ─
 
     pub async fn add_warn(&self, chat_id: i64, user_id: u64, reason: String) -> Result<usize> {
-        let mut entry = self.warns_cache.entry((chat_id, user_id)).or_default();
-        entry.push(reason.clone());
-        let count = entry.len();
-        drop(entry);
+        let lock=self.warn_update_locks.entry((chat_id,user_id)).or_default().clone();
+        let _guard=lock.lock().await;
         if let Some(col) = self.collection(collections::MGMT_WARNS) {
             let opts = UpdateOptions::builder().upsert(true).build();
             col.update_one(
                 doc! { "chat_id": chat_id, "user_id": user_id as i64 },
-                doc! { "$push": { "reasons": reason } },
+                doc! { "$push": { "reasons": &reason } },
             )
             .with_options(opts)
             .await?;
         }
+        let mut entry = self.warns_cache.entry((chat_id, user_id)).or_default();
+        entry.push(reason.clone());
+        let count = entry.len();
+        drop(entry);
+        Ok(count)
+    }
+
+    /// Remove the latest warning atomically in Mongo before publishing cache state.
+    pub async fn remove_warn(&self, chat_id: i64, user_id: u64) -> Result<usize> {
+        let lock=self.warn_update_locks.entry((chat_id,user_id)).or_default().clone();
+        let _guard=lock.lock().await;
+        let col=self.collection(collections::MGMT_WARNS).ok_or_else(||anyhow::anyhow!("MongoDB unavailable"))?;
+        let saved=col.find_one_and_update(doc!{"chat_id":chat_id,"user_id":user_id as i64},
+            doc!{"$pop":{"reasons":1}}).return_document(mongodb::options::ReturnDocument::After).await?;
+        let reasons: Vec<String>=saved.as_ref().and_then(|d|d.get_array("reasons").ok())
+            .map(|items|items.iter().filter_map(|v|v.as_str().map(str::to_string)).collect()).unwrap_or_default();
+        let count=reasons.len();
+        self.warns_cache.insert((chat_id,user_id),reasons);
         Ok(count)
     }
 
     pub async fn reset_warns(&self, chat_id: i64, user_id: u64) -> Result<()> {
-        self.warns_cache.remove(&(chat_id, user_id));
+        let lock=self.warn_update_locks.entry((chat_id,user_id)).or_default().clone();
+        let _guard=lock.lock().await;
         if let Some(col) = self.collection(collections::MGMT_WARNS) {
             col.delete_one(doc! { "chat_id": chat_id, "user_id": user_id as i64 })
                 .await?;
         }
+        self.warns_cache.remove(&(chat_id, user_id));
         Ok(())
     }
 
@@ -952,6 +972,14 @@ impl Database {
     pub fn setting_i64(&self, chat_id: i64, key: &str, default: i64) -> i64 {
         self.get_setting(chat_id, key).and_then(|v| v.parse().ok()).unwrap_or(default)
     }
+    /// Acknowledged setting write for new moderation controls (no offline success).
+    pub async fn set_setting_confirmed(&self, chat_id: i64, key: &str, value: &str) -> Result<()> {
+        let col=self.collection(collections::MGMT_SETTINGS).ok_or_else(||anyhow::anyhow!("MongoDB unavailable"))?;
+        col.update_one(doc!{"_id":format!("setting:{chat_id}:{key}")},
+            doc!{"$set":{"chat_id":chat_id,"key":key,"value":value}}).upsert(true).await?;
+        self.settings_cache.insert((chat_id,key.into()),value.into());
+        Ok(())
+    }
     pub fn set_setting(&self, chat_id: i64, key: &str, value: &str) {
         self.settings_cache.insert((chat_id, key.to_string()), value.to_string());
         self.persist(collections::MGMT_SETTINGS,
@@ -1178,4 +1206,38 @@ mod tests {
         db.set_lock(-1001, "url", true).await.unwrap();
         assert!(db.is_locked(-1001, "url"));
     }
+    #[tokio::test]
+    async fn new_moderation_writes_do_not_publish_offline_success() {
+        let db=Database::in_memory();
+        db.warns_cache.insert((-1,7),vec!["existing".into()]);
+        assert!(db.remove_warn(-1,7).await.is_err());
+        assert_eq!(db.get_warns(-1,7),vec!["existing"]);
+        assert!(db.set_setting_confirmed(-1,"raid","true").await.is_err());
+        assert!(db.get_setting(-1,"raid").is_none());
+    }
+    #[tokio::test]
+    #[ignore = "requires isolated MongoDB via GUARDIAN_TEST_MONGO_URI"]
+    async fn real_mongo_moderation_unwarn_and_raid_are_scoped() {
+        let uri=std::env::var("GUARDIAN_TEST_MONGO_URI").unwrap();
+        let name=format!("moderation_test_{}",mongodb::bson::oid::ObjectId::new().to_hex());
+        let db=Database::connect(&uri,&name).await.unwrap();
+        for reason in ["one","two","three"] {db.add_warn(-1,7,reason.into()).await.unwrap();}
+        db.add_warn(-2,7,"other chat".into()).await.unwrap();
+        db.add_warn(-1,8,"other user".into()).await.unwrap();
+        let (a,b)=tokio::join!(db.remove_warn(-1,7),db.remove_warn(-1,7));
+        let mut counts=vec![a.unwrap(),b.unwrap()];counts.sort_unstable();
+        assert_eq!(counts,vec![1,2]);
+        assert_eq!(db.get_warns(-1,7),vec!["one"]);
+        assert_eq!(db.get_warns(-2,7),vec!["other chat"]);
+        assert_eq!(db.get_warns(-1,8),vec!["other user"]);
+        assert_eq!(db.remove_warn(-1,999).await.unwrap(),0);
+        db.set_setting_confirmed(-1,"raid","true").await.unwrap();
+        let restarted=Database::connect(&uri,&name).await.unwrap();
+        restarted.load_caches().await;
+        assert!(restarted.setting_bool(-1,"raid",false));
+        assert!(!restarted.setting_bool(-2,"raid",false));
+        assert_eq!(restarted.get_warns(-1,7),vec!["one"]);
+        mongodb::Client::with_uri_str(&uri).await.unwrap().database(&name).drop().await.unwrap();
+    }
+
 }
