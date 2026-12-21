@@ -21,7 +21,7 @@ class ImportContracts(unittest.TestCase):
             self.assertNotIn('"AoiMusic"', (ROOT / name).read_text())
         for path in (ROOT / 'strings/langs').glob('*.yml'):
             self.assertNotIn('TeamAoi', path.read_text())
-        self.assertTrue((ROOT / 'README.md').read_text().startswith('# Multi MusicBot'))
+        self.assertTrue((ROOT / 'README.md').read_text().startswith('# Chisa'))
 
     def test_render_native_deployment(self):
         config = (ROOT / 'render.yaml').read_text()

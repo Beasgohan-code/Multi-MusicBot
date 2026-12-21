@@ -30,7 +30,7 @@ impl Default for BotInfo {
         Self {
             id: 0,
             username: "AoiMusicBot".to_string(),
-            name: "AoiMusic".to_string(),
+            name: "Chisa".to_string(),
         }
     }
 }
@@ -63,7 +63,7 @@ impl AppState {
         self.bot_info
             .read()
             .map(|b| format!("<a href=\"https://t.me/{}\">{}</a>", b.username, crate::utils::premium_emoji::escape_html(&b.name)))
-            .unwrap_or_else(|_| "<b>AoiMusic</b>".to_string())
+            .unwrap_or_else(|_| "<b>Chisa</b>".to_string())
     }
 }
 

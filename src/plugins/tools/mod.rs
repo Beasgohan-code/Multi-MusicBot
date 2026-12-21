@@ -54,6 +54,15 @@ async fn send_start_media(state: &AppState, chat: i64, caption: &str, kb: &RichK
     }
 }
 
+/// Help shares the selected MP4; off uses its independently configurable image.
+async fn send_help_media(state: &AppState, chat: i64, caption: &str, kb: &RichKeyboard, reply: i32) {
+    if state.config.start_video_url.eq_ignore_ascii_case("off") {
+        send_photo_or_text(state,chat,&state.config.help_img_url,caption,Some(kb),Some(reply)).await;
+    } else if state.tg_rich.send_start_video(chat,&state.config.start_video_url,caption,Some(kb),Some(reply)).await.is_err() {
+        warn!("Help video delivery unconfirmed; no automatic retry");
+    }
+}
+
 const HELP_COLS: usize = 2;
 const HELP_ROWS_PER_PAGE: usize = 5;
 
@@ -413,7 +422,7 @@ pub async fn handle_bot_and_tools_command(
             if args.trim().eq_ignore_ascii_case("help") {
                 let caption = help_header_text(state, &lang);
                 let kb = paginate_help_keyboard(state, &lang, 0, true);
-                send_photo_or_text(state, chat_id, &state.config.help_img_url, &caption, Some(&kb), Some(msg.id.0)).await;
+                send_help_media(state,chat_id,&caption,&kb,msg.id.0).await;
                 return Ok(true);
             }
 
@@ -428,7 +437,7 @@ pub async fn handle_bot_and_tools_command(
             if is_private {
                 let caption = help_header_text(state, &lang);
                 let kb = paginate_help_keyboard(state, &lang, 0, true);
-                send_photo_or_text(state, chat_id, &state.config.help_img_url, &caption, Some(&kb), Some(msg.id.0)).await;
+                send_help_media(state,chat_id,&caption,&kb,msg.id.0).await;
             } else {
                 let text = format!(
                     "{} <b>{}</b>\n\n{}",
@@ -438,7 +447,7 @@ pub async fn handle_bot_and_tools_command(
                 );
                 let kb = inline::private_help_panel(&state.i18n, &lang, &state.bot_username());
                 if text.chars().count() <= 1024 {
-                    send_photo_or_text(state, chat_id, &state.config.help_img_url, &text, Some(&kb), Some(msg.id.0)).await;
+                    send_help_media(state,chat_id,&text,&kb,msg.id.0).await;
                 } else {
                     let _ = state
                         .tg_rich

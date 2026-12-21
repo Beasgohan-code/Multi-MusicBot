@@ -1,4 +1,4 @@
-# Multi MusicBot (Rust)
+# Chisa (Rust)
 
 Rust Telegram music bot based on the upstream project recorded in [UPSTREAM.json](UPSTREAM.json) — Telegram Voice Chat Music, Video Streaming & Group Management Bot. Zero Python runtime required in production.
 
@@ -78,7 +78,7 @@ docker run --env-file .env -p 8080:8080 aoitgmusicbot-rust
 The startup logger attempts Telegram's native `sendRichMessage` with a real
 heading/table populated from bot identity and runtime state. An explicit API
 400/404 rejection falls back to an expandable HTML key/value card; transport
-uncertainty is not retried. The public Start screen retains its bundled banner,
+uncertainty is not retried. The public Start screen uses the selected MP4,
 adds a localized heading and expandable feature details. Playback is marked
 **Not checked**, never inferred from successful authentication alone.
 
@@ -365,3 +365,16 @@ are cached after successful sends, avoiding repeat origin fetches while the
 process runs. First delivery depends on Telegram and the video host; no measured
 speedup or live rendering is certified. Registration writes no longer delay the
 first response. Timeouts are not automatically retried to avoid duplicate posts.
+
+
+### Chisa media selection
+
+Start and Help share `START_VIDEO_URL` (the selected MP4). Ping defaults to
+`https://iili.io/Npq7fYdz.jpg`; stats and other static fallback cards use
+`https://iili.io/UVmYMGJV.jpg`. The three generated start/help/stats PNGs were removed.
+Fiona player rendering/assets are unchanged. `START_VIDEO_URL=off` uses the static
+start/help fallback image. Existing explicit image environment overrides still
+win; remove old `builtin:*` overrides, which no longer refer to packaged assets.
+The code's fallback display name is Chisa; authenticated Telegram identity still
+comes from getMe. Set the account's public name in BotFather to match if needed.
+External URLs were not fetched/visually verified in this restricted workspace.

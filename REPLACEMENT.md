@@ -1164,3 +1164,27 @@ cache population, caption-edit tracking, explicit rejection fallback and no retr
 on unknown/malformed/rate-limited outcomes. Config test covers default and off.
 This session initially had stale Git metadata; all203 tracked remote files were
 verified byte-identical before restoring index/HEAD without touching contents.
+
+## Chisa: user-selected artwork, shared start/help video
+
+Kept selected Catbox MP4 for /start, /help and help deep links using the same
+acknowledged video/file-ID-cache transport. Existing caption navigation works
+through editMessageCaption. Shared Help fallback uses HELP_IMG_URL when the
+video is explicitly off. Explicit400/404 video rejection falls back to text;
+uncertain delivery is not retried. Group help retains its existing long-text
+fallback when the response cannot fit a caption.
+
+Mapped first supplied JPG to ping and second to stats/other static config
+fallbacks. Removed only generated assets/ui/start.png,help.png,stats.png and their
+embedded upload branch. Remaining builtin:* references fail explicitly rather
+than access files; native regression checks this. Fiona renderer/cover artwork,
+fonts, emoji assets, source attribution and functional API identifiers retained.
+No external images downloaded (host outside available workspace network access),
+so content/Telegram compatibility and latency remain live acceptance, not claims.
+
+Chisa is the README/default display-name fallback; real Telegram getMe name and
+username remain authoritative, with no remote account-name change attempted.
+Environment overrides remain supported. Old builtin:* deployment overrides need
+removal; example config and README updated. Updated obsolete banner tests to
+assert deletion, supplied URLs, overrides and safe legacy-key rejection; new
+media-wiring tests observed RED then PASS before provenance refresh.

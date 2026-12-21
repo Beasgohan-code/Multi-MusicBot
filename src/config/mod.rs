@@ -368,46 +368,46 @@ impl AppConfig {
             heroku_app_name: get_opt("HEROKU_APP_NAME"),
             service_name: get_opt("SERVICE_NAME"),
             web_port: get_str("PORT").parse::<u16>().unwrap_or(8080),
-            help_img_url: get_opt("HELP_IMG_URL").unwrap_or_else(|| "builtin:help".to_string()),
+            help_img_url: get_opt("HELP_IMG_URL").unwrap_or_else(|| "https://iili.io/UVmYMGJV.jpg".to_string()),
             start_video_url: get_opt("START_VIDEO_URL").unwrap_or_else(|| "https://files.catbox.moe/m4i9nv.mp4".to_string()),
             start_img_url: get_opt("START_IMG_URL").unwrap_or_else(|| {
-                "builtin:start".to_string()
+                "https://iili.io/UVmYMGJV.jpg".to_string()
             }),
             ping_img_url: get_opt("PING_IMG_URL").unwrap_or_else(|| {
-                "builtin:stats".to_string()
+                "https://iili.io/Npq7fYdz.jpg".to_string()
             }),
             playlist_img_url: get_opt("PLAYLIST_IMG_URL").unwrap_or_else(|| {
-                "https://i.ibb.co/VrbBW39/file-00000000fc9c8208a9c65e000748c4d3.png".to_string()
+                "https://iili.io/UVmYMGJV.jpg".to_string()
             }),
             global_img_url: get_opt("GLOBAL_IMG_URL").unwrap_or_else(|| {
-                "https://i.ibb.co/VrbBW39/file-00000000fc9c8208a9c65e000748c4d3.png".to_string()
+                "https://iili.io/UVmYMGJV.jpg".to_string()
             }),
             stats_img_url: get_opt("STATS_IMG_URL").unwrap_or_else(|| {
-                "builtin:stats".to_string()
+                "https://iili.io/UVmYMGJV.jpg".to_string()
             }),
             telegram_audio_url: get_opt("TELEGRAM_AUDIO_URL").unwrap_or_else(|| {
-                "https://te.legra.ph/file/3d130381bf5945c139023.jpg".to_string()
+                "https://iili.io/UVmYMGJV.jpg".to_string()
             }),
             telegram_video_url: get_opt("TELEGRAM_VIDEO_URL").unwrap_or_else(|| {
-                "https://te.legra.ph/file/d3663021fb51e14a84aa9.jpg".to_string()
+                "https://iili.io/UVmYMGJV.jpg".to_string()
             }),
             stream_img_url: get_opt("STREAM_IMG_URL").unwrap_or_else(|| {
-                "https://te.legra.ph/file/248e6858de3f2e37393c1.jpg".to_string()
+                "https://iili.io/UVmYMGJV.jpg".to_string()
             }),
             soundcloud_img_url: get_opt("SOUNDCLOUD_IMG_URL").unwrap_or_else(|| {
-                "https://te.legra.ph/file/1b78431fe8de0e497c188.jpg".to_string()
+                "https://iili.io/UVmYMGJV.jpg".to_string()
             }),
             youtube_img_url: get_opt("YOUTUBE_IMG_URL").unwrap_or_else(|| {
-                "https://te.legra.ph/file/98622051acad1988886be.jpg".to_string()
+                "https://iili.io/UVmYMGJV.jpg".to_string()
             }),
             spotify_artist_img_url: get_opt("SPOTIFY_ARTIST_IMG_URL").unwrap_or_else(|| {
-                "https://te.legra.ph/file/c03f25028fa248401d519.jpg".to_string()
+                "https://iili.io/UVmYMGJV.jpg".to_string()
             }),
             spotify_album_img_url: get_opt("SPOTIFY_ALBUM_IMG_URL").unwrap_or_else(|| {
-                "https://te.legra.ph/file/9fe24bde84b1d31f685a9.jpg".to_string()
+                "https://iili.io/UVmYMGJV.jpg".to_string()
             }),
             spotify_playlist_img_url: get_opt("SPOTIFY_PLAYLIST_IMG_URL").unwrap_or_else(|| {
-                "https://te.legra.ph/file/7345db59ab5d2c5cb142a.jpg".to_string()
+                "https://iili.io/UVmYMGJV.jpg".to_string()
             }),
         })
     }
@@ -469,11 +469,11 @@ mod tests {
         assert_eq!(cfg.duration_limit_min, 90);
         assert_eq!(cfg.duration_limit_secs, 5400);
         assert_eq!(cfg.media_api_url, "https://www.aoinetwork.in");
-        assert_eq!(cfg.start_img_url, "builtin:start");
+        assert_eq!(cfg.start_img_url, "https://iili.io/UVmYMGJV.jpg");
         assert_eq!(cfg.start_video_url,"https://files.catbox.moe/m4i9nv.mp4");
-        assert_eq!(cfg.help_img_url, "builtin:help");
-        assert_eq!(cfg.stats_img_url, "builtin:stats");
-        assert_eq!(cfg.ping_img_url, "builtin:stats");
+        assert_eq!(cfg.help_img_url, "https://iili.io/UVmYMGJV.jpg");
+        assert_eq!(cfg.stats_img_url, "https://iili.io/UVmYMGJV.jpg");
+        assert_eq!(cfg.ping_img_url, "https://iili.io/Npq7fYdz.jpg");
         map.insert("START_VIDEO_URL", "off");
         map.insert("HELP_IMG_URL", "https://example.com/help.png");
         let custom = AppConfig::from_lookup(|k| map.get(k).map(|v| (*v).to_string())).unwrap();
