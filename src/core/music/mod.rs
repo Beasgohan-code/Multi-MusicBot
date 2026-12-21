@@ -312,9 +312,9 @@ impl QueueManager {
         }
         let track = q.tracks.front_mut()?;
         if track.duration_secs > 0 {
-            track.position_secs = (track.position_secs + delta_secs).min(track.duration_secs);
+            track.position_secs = track.position_secs.saturating_add(delta_secs).min(track.duration_secs);
         } else {
-            track.position_secs += delta_secs;
+            track.position_secs = track.position_secs.saturating_add(delta_secs);
         }
         Some(track.clone())
     }
@@ -322,7 +322,11 @@ impl QueueManager {
     pub fn seek(&self, chat_id: i64, delta_secs: i64) -> Option<u64> {
         let mut q = self.chats.get_mut(&chat_id)?;
         let track = q.tracks.front_mut()?;
-        let next = (track.position_secs as i64 + delta_secs).max(0) as u64;
+        let next = if delta_secs >= 0 {
+            track.position_secs.saturating_add(delta_secs as u64)
+        } else {
+            track.position_secs.saturating_sub(delta_secs.unsigned_abs())
+        };
         track.position_secs = if track.duration_secs > 0 {
             next.min(track.duration_secs.saturating_sub(1))
         } else {
@@ -385,6 +389,26 @@ mod tests {
             requested_by_id: 1,
             position_secs: 0,
         }
+    }
+
+    #[test]
+    fn extreme_positions_saturate_and_remain_chat_scoped() {
+        let qm = QueueManager::new();
+        let mut live = sample_track("live");
+        live.duration_secs = 0;
+        qm.enqueue(-1, live, false).unwrap();
+        qm.enqueue(-2, sample_track("bounded"), false).unwrap();
+        assert_eq!(qm.tick_position(-1, u64::MAX).unwrap().position_secs, u64::MAX);
+        assert_eq!(qm.tick_position(-1, 1).unwrap().position_secs, u64::MAX);
+        assert_eq!(qm.seek(-1, i64::MAX), Some(u64::MAX));
+        assert_eq!(qm.seek(-1, i64::MIN), Some(i64::MAX as u64));
+        assert_eq!(qm.seek(-1, i64::MIN), Some(0));
+        assert_eq!(qm.current(-2).unwrap().position_secs, 0);
+        assert_eq!(qm.seek(-2, i64::MAX), Some(199));
+        assert_eq!(qm.tick_position(-2, u64::MAX).unwrap().position_secs, 200);
+        qm.set_paused(-2, true);
+        assert_eq!(qm.tick_position(-2, 100).unwrap().position_secs, 200);
+        assert_eq!(qm.seek(-999, 10), None);
     }
 
     #[test]

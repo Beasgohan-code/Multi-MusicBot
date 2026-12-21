@@ -143,20 +143,33 @@ fn keyboard_to_json_mode(rows: &RichKeyboard, premium: bool) -> Value {
 
 /// Format a Python-style `{0}`, `{1}`, `{}` template string from `strings/langs/*.yml`.
 pub fn format_lang(template: &str, args: &[&str]) -> String {
-    let mut out = template.to_string();
-    for (i, arg) in args.iter().enumerate() {
-        let indexed = format!("{{{i}}}");
-        if out.contains(&indexed) {
-            out = out.replace(&indexed, arg);
-        }
-    }
-    for arg in args {
-        if let Some(pos) = out.find("{}") {
-            out.replace_range(pos..pos + 2, arg);
+    // Scan the template only. User-controlled names/titles/reasons may contain
+    // placeholder-shaped text and must never be interpreted as another template.
+    let mut out = String::with_capacity(template.len());
+    let mut rest = template;
+    let mut sequential = 0usize;
+    while let Some(open) = rest.find('{') {
+        out.push_str(&rest[..open]);
+        rest = &rest[open..];
+        let Some(close) = rest.find('}') else { break; };
+        let key = &rest[1..close];
+        let index = if key.is_empty() {
+            let index = sequential;
+            sequential = sequential.saturating_add(1);
+            Some(index)
+        } else if key.bytes().all(|b| b.is_ascii_digit())
+            && (key == "0" || !key.starts_with('0')) {
+            key.parse::<usize>().ok()
         } else {
-            break;
+            None
+        };
+        match index.and_then(|index| args.get(index)) {
+            Some(arg) => out.push_str(arg),
+            None => out.push_str(&rest[..=close]),
         }
+        rest = &rest[close + 1..];
     }
+    out.push_str(rest);
     out
 }
 
@@ -985,6 +998,21 @@ mod tests {
         let out3 = truncate_html(&html3, 100);
         assert!(out3.chars().count() <= 100);
         assert!(out3.contains("</tg-emoji>") || !out3.contains("<tg-emoji"), "{out3}");
+    }
+
+    #[test]
+    fn template_arguments_remain_literal_across_all_command_families() {
+        assert_eq!(format_lang("{0} / {1}", &["name {1} {}", "second"]),
+            "name {1} {} / second");
+        assert_eq!(format_lang("{} {}", &["title {}", "reason {0}"]),
+            "title {} reason {0}");
+        assert_eq!(format_lang("{1} {} {0} {}", &["A", "B"]), "B A A B");
+        assert_eq!(format_lang("{99} {01} {named} {", &["A"]),
+            "{99} {01} {named} {");
+        assert_eq!(format_lang("🎵 {0} {0}", &["曲名 {1}"]), "🎵 曲名 {1} 曲名 {1}");
+        assert_eq!(format_lang("{} {0}", &[]), "{} {0}");
+        assert_eq!(format_lang("{999999999999999999999999999999999}", &["A"]),
+            "{999999999999999999999999999999999}");
     }
 
     #[test]

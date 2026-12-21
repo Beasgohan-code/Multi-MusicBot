@@ -5,12 +5,12 @@ use crate::core::database::collections;
 use crate::core::AppState;
 use crate::utils::inline;
 use crate::utils::premium_emoji::{escape_html, pe, to_small_caps};
-use crate::utils::rich_msg::{format_lang, pbtn, pbtn_url, rich_md, BtnStyle, RichBtn, RichKeyboard};
+use crate::utils::rich_msg::{format_lang, truncate_html, pbtn, pbtn_url, rich_md, BtnStyle, RichBtn, RichKeyboard};
 use crate::utils::sysinfo::{collect_snapshot, format_uptime};
 use std::sync::Arc;
 use tracing::warn;
 use teloxide::prelude::*;
-use teloxide::types::{ChatKind, InputFile};
+use teloxide::types::{ChatKind, InputFile, ParseMode};
 
 /// Localized string lookup (falls back to English, then the key itself).
 fn t(state: &AppState, lang: &str, key: &str) -> String {
@@ -710,12 +710,15 @@ pub async fn handle_bot_and_tools_command(
                     }
                     let send = if want_video {
                         bot.send_video(msg.chat.id, InputFile::file(&path))
-                            .caption(meta.title.clone())
+                            .caption(truncate_html(&escape_html(&meta.title), 1024))
+                            .parse_mode(ParseMode::Html)
                             .duration(meta.duration_secs.min(u32::MAX as u64) as u32)
                             .await
                             .map(|_| ())
                     } else {
                         bot.send_audio(msg.chat.id, InputFile::file(&path))
+                            .caption(truncate_html(&escape_html(&meta.title), 1024))
+                            .parse_mode(ParseMode::Html)
                             .title(meta.title.clone())
                             .duration(meta.duration_secs.min(u32::MAX as u64) as u32)
                             .await

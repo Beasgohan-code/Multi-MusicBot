@@ -1024,3 +1024,32 @@ returns: this change does not loosen that safety rule. Added native abort, panic
 cross-chat isolation and completion-snapshot/restart tests. The wiring regression
 check was observed RED before the fix and PASS afterward. Live Telegram remains
 outside this offline acceptance; sessions remain process-local.
+
+## Cross-command improvement pass: management, music and tools
+
+Shared localized-template rendering now scans the template once rather than
+replacing inside previously inserted arguments. Titles, user names, moderation
+reasons and other arguments containing `{1}` or `{}` stay literal. Indexed and
+sequential placeholders remain supported, missing arguments remain visible, and
+Unicode arguments are retained. This benefits management, owner, music and tools
+callers without changing their authorization or trusting unescaped HTML input.
+Callers must still HTML-escape untrusted arguments where appropriate.
+
+Music `/seek` and `/seekback` no longer panic on i64::MIN. Existing ten-second
+fallback and command-controlled direction are retained. Queue seek arithmetic
+handles the full unsigned position range, negative deltas and integer extrema
+without wrapping; periodic playback ticks saturate too. Tests cover bounded and
+unknown-duration tracks, paused ticks, absent chats and tenant isolation. This
+is arithmetic correctness, not a claim of transactional voice acknowledgements:
+queue/voice seek rollback and callback acknowledgement consistency need further work.
+
+Tool audio/video downloads now attach escaped, bounded HTML captions through the
+shared emoji/Unicode formatter. Audio title metadata remains unchanged. Size
+limits and temporary-file cleanup are preserved. No change to media sourcing,
+download permissions or Telegram eligibility is implied.
+
+Four local regression wiring checks were observed failing before fixes and
+passing afterward. Native behavioral cases cover literal template arguments and
+integer-boundary position handling. Live Telegram download/seek/render acceptance
+has not been run. Broader management/music/tools review continues; this is not an
+assertion that all commands, translations or direct message paths are complete.

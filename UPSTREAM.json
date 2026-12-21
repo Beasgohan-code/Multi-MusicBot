@@ -137,16 +137,16 @@
       "reason": "Exclude generated Python bytecode from optional offline operator tests."
     },
     "src/plugins/tools/mod.rs": {
-      "sha256": "814935c36fe0abdc1ae8926e0b5d4ee2e117f60bdbcbc76c2b77c6cd4a7ebfed",
-      "reason": "Mobile help layout and independent help artwork selection; preserve callbacks and text fallbacks. Add read-only image snapshots for player aliases without replacing the ticking panel; share existing photo/text delivery. Replace image-based ping with small text send timing; label one actual measurement and remove misleading callback/resource values. Fresh startup clears offline pending updates; classic rich ping restored on request with accurate timing/resource labels. Real native-rich startup identity table with confirmed-rejection fallback / localized expandable public welcome; accurate runtime state only. Integrate opt-in Mongo-backed Guardian media/edit defender with strict command permissions and help. Repair native regression expectations for Guardian category and genuinely missing translation fallback."
+      "sha256": "7c626cf2475c3bcf11e3ff12ad42066fc38dd6341c10628aca169c6e97af697e",
+      "reason": "Mobile help layout and independent help artwork selection; preserve callbacks and text fallbacks. Add read-only image snapshots for player aliases without replacing the ticking panel; share existing photo/text delivery. Replace image-based ping with small text send timing; label one actual measurement and remove misleading callback/resource values. Fresh startup clears offline pending updates; classic rich ping restored on request with accurate timing/resource labels. Real native-rich startup identity table with confirmed-rejection fallback / localized expandable public welcome; accurate runtime state only. Integrate opt-in Mongo-backed Guardian media/edit defender with strict command permissions and help. Repair native regression expectations for Guardian category and genuinely missing translation fallback. Cross-command hardening: literal template arguments, saturating music positions and seek input, escaped rich media captions."
     },
     "src/config/mod.rs": {
       "sha256": "352d33d1757c634f0feea42e0d95adeafc09428444ad902032202554f43f5ffe",
       "reason": "Bundled Start/help/stats/ping artwork defaults and optional HELP_IMG_URL override with native config assertions."
     },
     "src/utils/rich_msg.rs": {
-      "sha256": "8caee350b40375e2c0aef21221c98251bbd9ce509fc5e71a01da7349505ba750",
-      "reason": "Normalize custom emoji wrappers before all rich send/edit truncation and Markdown conversion; retain banner upload and keyboard fallback behavior. Default shared rich text/caption sends and edits to non-nested blockquote layout before truncation. Share bounded streaming image downloads to avoid accumulating oversized remote image responses. Real native-rich startup identity table with confirmed-rejection fallback / localized expandable public welcome; accurate runtime state only. Prefer pinned Fiona supplemental emoji packs and promote shared HTML text glyphs with Unicode compatibility override. Require checked message acknowledgement IDs and omit raw JSON API error descriptions after Eldian source comparison."
+      "sha256": "84b8755a760a6d03793e3b802455c78b929b5be1b2be3079ba72ea611d37cb3c",
+      "reason": "Normalize custom emoji wrappers before all rich send/edit truncation and Markdown conversion; retain banner upload and keyboard fallback behavior. Default shared rich text/caption sends and edits to non-nested blockquote layout before truncation. Share bounded streaming image downloads to avoid accumulating oversized remote image responses. Real native-rich startup identity table with confirmed-rejection fallback / localized expandable public welcome; accurate runtime state only. Prefer pinned Fiona supplemental emoji packs and promote shared HTML text glyphs with Unicode compatibility override. Require checked message acknowledgement IDs and omit raw JSON API error descriptions after Eldian source comparison. Cross-command hardening: literal template arguments, saturating music positions and seek input, escaped rich media captions."
     },
     ".env.example": {
       "sha256": "9e26de142a0a3eba459921b090f720583c3fa30b1d9ff0733145991aadcc6af9",
@@ -203,6 +203,14 @@
     "tests/command_inventory.rs": {
       "sha256": "0a72e6776e9245079b51c4df76f609d13ea7e3a575cdcba0f51bb7086e2c3b79",
       "reason": " Include actual Guardian plugin when verifying advertised help commands; do not exempt Guardian commands."
+    },
+    "src/plugins/admins/mod.rs": {
+      "sha256": "f2dbb88c667242ae83202c8330efcd0ee47b65e40900cdbd0fb2b76e295c273c",
+      "reason": " Cross-command hardening: literal template arguments, saturating music positions and seek input, escaped rich media captions."
+    },
+    "src/core/music/mod.rs": {
+      "sha256": "f2d27ddffc918912738b4e4231b33527e4941be847b98d8bb7534c007b3834aa",
+      "reason": " Cross-command hardening: literal template arguments, saturating music positions and seek input, escaped rich media captions."
     }
   },
   "uiReference": {

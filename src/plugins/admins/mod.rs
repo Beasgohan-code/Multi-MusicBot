@@ -21,6 +21,26 @@ fn trf(state: &Arc<AppState>, lang: &str, key: &str, args: &[&str]) -> String {
     format_lang(&state.i18n.get(lang, key), args)
 }
 
+/// Preserve the existing ten-second default and signed-input compatibility,
+/// without panicking on i64::MIN supplied by a chat user.
+fn seek_delta(args: &str, backwards: bool) -> i64 {
+    let magnitude = args.trim().parse::<i64>().unwrap_or(10).saturating_abs();
+    if backwards { -magnitude } else { magnitude }
+}
+
+#[cfg(test)]
+mod input_tests {
+    use super::seek_delta;
+    #[test]
+    fn seek_input_is_total_and_direction_is_command_controlled() {
+        for (input, expected) in [("",10), ("bad",10), (" -12 ",12), ("0",0),
+            ("9223372036854775807",i64::MAX), ("-9223372036854775808",i64::MAX)] {
+            assert_eq!(seek_delta(input, false), expected);
+            assert_eq!(seek_delta(input, true), -expected);
+        }
+    }
+}
+
 pub async fn handle_admin_music_command(
     bot: &Bot,
     msg: &Message,
@@ -230,8 +250,7 @@ pub async fn handle_admin_music_command(
                 .await;
         }
         "seek" | "seekback" => {
-            let secs = args.trim().parse::<i64>().unwrap_or(10);
-            let delta = if cmd.contains("back") { -secs.abs() } else { secs.abs() };
+            let delta = seek_delta(args, cmd == "seekback");
             let text = match state.queue.seek(target_chat, delta) {
                 Some(pos) => {
                     // Actually seek the stream (was only moving a counter).
