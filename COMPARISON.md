@@ -182,3 +182,34 @@ assets/emoji/UPSTREAM.json. This broadens premium text/semantic lookup coverage,
 not bot eligibility or direct-Teloxide coverage. Actual color/emoji appearance
 varies by Telegram client and permissions. No claim that this is universally
 better or that live playback was tested.
+
+## Refreshed Aoi Python review and focused Rust upgrade
+
+GitHub main is still0f1a1306d24927101577440bec8c3c7a2ea87405 (MIT). Re-read
+AoiMusic/plugins/bot/start.py, plugins/tools/ping.py and utils/premium_emoji.py.
+The start module contains multiple rich/button/media flows; ping includes resource
+stats and a text fallback; emoji helpers centralize custom HTML/buttons. Our
+classic photo ping and Unicode override are intentionally preserved, not replaced
+with a Python runtime or a cosmetic compatibility claim.
+
+| Area | Our implementation and limits |
+| --- | --- |
+| Voice/music | Native Rust queue/control transport; offline/native CI exists. No live join/end/reconnect parity or performance win established. |
+| Moderation | Mongo-backed opt-in Guardian extends delayed edit/media controls; explicit permissions/revision checks. Real-Mongo claim test passed at427cfce; production Telegram deletion not certified. |
+| Localization |47 selectable packs, but only original7 are key-complete. New40 remain partly translated; source-derived expansion tracked, not silently filled with English. |
+| Premium UI | Fiona-pinned data, shared conversion and explicit override. This increment includes saved media-note captions and explicit /report notifications; unknown glyphs/images/remaining direct sends are outside scope. |
+| Tag-all | New per-chat session ownership, duplicate-start rejection, cancellation retaining ownership until completion, /tagstatus confirmed progress, deduplicated recipient IDs and per-batch moderator recheck. Process-local; does not resume after restart or claim exhaustive member enumeration. |
+
+Tag-all improvements address our own observed flag race: an old task could clear
+a shared boolean while a newer task was running. A lease now owns one registry
+entry and releases it by identity on drop. Cancellation cannot recall an already
+in-flight Telegram request. Failed/unknown sends stop without retry or counting
+that batch. Long custom text/emoji names cannot silently remove links while still
+increasing the confirmed count: over-budget batches fall back to compact ID links.
+No upstream code copied. New progress/duplicate/completion notices are currently
+English; existing source-pack help advertises /tagstatus in original7 languages.
+
+This is not "everything complete": AI/DJ/recognition features remain excluded,
+remaining language strings need translation, and native voice/recovery requires
+live acceptance. Existing successful prior native CI is not evidence that this
+new source passed; this increment must run its own CI before merge.

@@ -319,3 +319,19 @@ The repaired source at `427cfce` passed GitHub Actions run `50619411652`: native
 Rust suites in both Unicode/premium emoji modes, Guardian's isolated real-MongoDB
 claim test, and the locked native release build. Live Telegram playback and
 production Guardian deletion remain separate acceptance gates—not verified by CI.
+
+### Safer tag-all sessions and `/tagstatus`
+
+Only one tag-all session may own a chat at a time. `/tagstatus` shows active
+confirmed-mention progress and cancellation state; the same existing tag-all
+moderator permissions apply. `/canceltag` wakes the between-batch wait, but an
+already in-flight batch may still finish. Recipient IDs are deduplicated; each
+batch rechecks moderator permission and stops on unconfirmed delivery, without
+retrying it. A final notice reports acknowledged mentions—not guaranteed user
+notifications. Long content falls back to short ID mentions if necessary to keep
+all links. Session state is process-local, not replayed after restart.
+
+Saved media-note captions and explicit `/report` output now pass through the
+premium/Unicode HTML boundary too. Images, unknown emoji and other direct paths
+are not automatically converted. Keep `PREMIUM_EMOJIS=false` if your bot cannot
+send custom emoji; permissions/eligibility are not granted by this preference.

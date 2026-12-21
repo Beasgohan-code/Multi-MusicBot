@@ -978,3 +978,37 @@ Final documentation-only follow-up does not alter the tested Rust source.
 82 local Python checks, bash syntax and diff whitespace checks pass. Actual live
 Telegram authorization, media playback, delivery/emoji appearance and Guardian
 production deletion remain NOT RUN; CI is not deployment or live proof.
+
+## Aoi comparison follow-up: tagging ownership, status and richer moderation UI
+
+Verified fetched active branch files all196 byte-identical to origin/arena branch
+before restoring stale local Git/index metadata (soft reset + read-tree only).
+No working-file contents removed. Re-read current pinned Aoi main0f1a1306;
+COMPARISON.md records specific reference files and truthful feature gaps.
+
+New native tag-session registry replaces shared DB tagging boolean. Atomic entry
+claim rejects duplicate starts; identity-checked RAII release covers preparation
+failure, completion and task panic/abort. Cancel marks the current token but keeps
+ownership until the running task exits, preventing old-task/new-task flag races.
+No sessions or member lists are resumed from old DB flags after restart. Adds
+/tagstatus (same moderator gate), total/confirmed/cancel-pending status, ID dedup,
+per-batch permission recheck, positive message ID acknowledgement counting and
+failure-stop without retry. Cancellation wakes inter-batch wait, not an API call
+already sent. Notice of ended session distinguishes unconfirmed/stopped outcomes.
+If rich text truncation loses any intended member link, compact numeric-ID links
+replace the verbose batch. Posted mention != guaranteed Telegram notification.
+Assistant/full-member enumeration limits and1000-member fetch cap remain; no new
+claim of complete membership, multi-instance coordination or graceful task drain.
+Progress/duplicate/completion messages initially English; source7 help updated.
+
+Extended existing premium formatting to saved photo/video/animation/document/
+audio/voice note captions and explicit report output, preserving parse mode and
+Unicode override. No arbitrary ID replacement, no retrofit of images/native
+widgets/unknown/direct paths. Kept Fiona artwork and current music controls.
+
+Two static contracts observed RED then PASS. Added native ownership/cancel/restart/
+cross-chat/concurrent-start tests plus overlong-batch mention retention test.
+84 local Python checks pass after provenance updates; native current CI/build and
+live Telegram permissions/cancel/deletion/playback remain unverified at this stage.
+Previous427cfce native both-mode tests, real-Mongo test and release success are
+historical evidence only, not certification of this increment.

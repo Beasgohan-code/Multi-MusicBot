@@ -20,6 +20,9 @@ use teloxide::types::{
     Recipient, ReplyParameters, UserId,
 };
 
+static TAG_SESSIONS: once_cell::sync::Lazy<crate::utils::tag_sessions::TagSessions> =
+    once_cell::sync::Lazy::new(crate::utils::tag_sessions::TagSessions::default);
+
 pub const LOCK_TYPES: &[&str] = &[
     "all", "msg", "media", "sticker", "gif", "game", "inline", "url", "photo",
     "video", "audio", "voice", "document", "forward", "bot", "command", "emoji",
@@ -56,7 +59,7 @@ const ALL_MANAGE_CMDS: &[&str] = &[
     "setgoodbye", "resetwelcome", "resetgoodbye", "cleanwelcome",
     "cleanservice", "welcomemute", "joinrequest", "approve", "unapprove",
     "approved", "approval", "unapproveall", "reports", "report", "tagall",
-    "all", "mentionall", "canceltag", "tagoff", "setlog", "unsetlog",
+    "all", "mentionall", "canceltag", "tagoff", "tagstatus", "setlog", "unsetlog",
     "logchannel", "connect", "disconnect", "connection", "export", "import",
     "id", "info", "afk",
 ];
@@ -268,6 +271,17 @@ pub fn parse_export_json(raw: &str) -> Option<ExportData> {
 
 // ── Async helpers ───────────────────────────────────────────────────────────
 
+/// Keep every member link even when a supplied header/name expands in premium mode.
+fn tag_batch_html(text: &str, mentions: &[String], ids: &[u64]) -> String {
+    let rendered = truncate_html(&format!("{text}\n{}",mentions.join(" ")),4096);
+    if ids.iter().all(|id|rendered.contains(&format!("tg://user?id={id}\""))) {
+        rendered
+    } else {
+        let compact = ids.iter().map(|id|format!("<a href=\"tg://user?id={id}\">{id}</a>")).collect::<Vec<_>>().join(" ");
+        truncate_html(&format!("📣 {compact}"),4096)
+    }
+}
+
 /// i18n shortcut: `state.i18n.get(lang, key)`.
 fn tr(state: &Arc<AppState>, lang: &str, key: &str) -> String {
     state.i18n.get(lang, key)
@@ -383,12 +397,12 @@ async fn send_note(
         let file = InputFile::file_id(FileId(file_id));
         let cap = if caption.is_empty() { None } else { Some(caption) };
         let sent = match kind.as_str() {
-            "photo" => bot.send_photo(chat, file).caption(cap.unwrap_or_default()).parse_mode(ParseMode::Html).await.map(|_| ()),
-            "video" => bot.send_video(chat, file).caption(cap.unwrap_or_default()).parse_mode(ParseMode::Html).await.map(|_| ()),
-            "animation" => bot.send_animation(chat, file).caption(cap.unwrap_or_default()).parse_mode(ParseMode::Html).await.map(|_| ()),
-            "document" => bot.send_document(chat, file).caption(cap.unwrap_or_default()).parse_mode(ParseMode::Html).await.map(|_| ()),
-            "audio" => bot.send_audio(chat, file).caption(cap.unwrap_or_default()).parse_mode(ParseMode::Html).await.map(|_| ()),
-            "voice" => bot.send_voice(chat, file).caption(cap.unwrap_or_default()).parse_mode(ParseMode::Html).await.map(|_| ()),
+            "photo" => bot.send_photo(chat, file).caption(truncate_html(cap.as_deref().unwrap_or_default(), 1024)).parse_mode(ParseMode::Html).await.map(|_| ()),
+            "video" => bot.send_video(chat, file).caption(truncate_html(cap.as_deref().unwrap_or_default(), 1024)).parse_mode(ParseMode::Html).await.map(|_| ()),
+            "animation" => bot.send_animation(chat, file).caption(truncate_html(cap.as_deref().unwrap_or_default(), 1024)).parse_mode(ParseMode::Html).await.map(|_| ()),
+            "document" => bot.send_document(chat, file).caption(truncate_html(cap.as_deref().unwrap_or_default(), 1024)).parse_mode(ParseMode::Html).await.map(|_| ()),
+            "audio" => bot.send_audio(chat, file).caption(truncate_html(cap.as_deref().unwrap_or_default(), 1024)).parse_mode(ParseMode::Html).await.map(|_| ()),
+            "voice" => bot.send_voice(chat, file).caption(truncate_html(cap.as_deref().unwrap_or_default(), 1024)).parse_mode(ParseMode::Html).await.map(|_| ()),
             "video_note" => bot.send_video_note(chat, file).await.map(|_| ()),
             "sticker" => bot.send_sticker(chat, file).await.map(|_| ()),
             _ => {
@@ -2446,7 +2460,7 @@ pub async fn handle_manage_command(
                     // Report group me jata hai (connected PM se bhi), warna
                     // admins ko mention notification hi nahi milega.
                     let dest = if via_connect { target_chat } else { reply_chat };
-                    let mut req = bot.send_message(dest, text).parse_mode(ParseMode::Html);
+                    let mut req = bot.send_message(dest, truncate_html(&text, 4096)).parse_mode(ParseMode::Html);
                     if !via_connect {
                         if let Some(reply) = msg.reply_to_message() {
                             req = req.reply_parameters(ReplyParameters::new(reply.id));
@@ -2471,14 +2485,19 @@ pub async fn handle_manage_command(
 
         // ── TagAll ──
         "tagall" | "all" | "mentionall" => {
-            state.db.set_setting(chat_id, "tagging", "1");
+            let Some(session) = TAG_SESSIONS.start(chat_id) else {
+                say(bot, reply_chat, "📣 A tagging session is already active. Use /tagstatus or /canceltag; wait for it to finish before restarting.".into()).await?;
+                return Ok(true);
+            };
             let (members, from_userbot) = tagall_members(bot, state, chat_id, target_chat).await;
+            let mut seen = std::collections::HashSet::new();
             let members: Vec<(u64, String)> = members
                 .into_iter()
-                .filter(|(id, _)| *id != uid)
+                .filter(|(id, _)| *id != uid && *id > 0 && seen.insert(*id))
                 .collect();
+            if session.is_cancelled() { return Ok(true); }
+            session.set_total(members.len());
             if members.is_empty() {
-                state.db.set_setting(chat_id, "tagging", "0");
                 say(bot, reply_chat, tr(state, &lang, "manage_tagall_no_members")).await?;
                 return Ok(true);
             }
@@ -2502,40 +2521,46 @@ pub async fn handle_manage_command(
             let state2 = Arc::clone(state);
             let user_label = tr(state, &group_lang, "manage_user_label");
             tokio::spawn(async move {
+                let mut unconfirmed = false;
                 for batch in members.chunks(5) {
-                    if !state2.db.setting_bool(chat_id, "tagging", false) {
+                    // Retain original moderator privilege rules, rechecked each batch.
+                    if session.is_cancelled() || !state2.can_moderate(&bot2, chat_id, uid).await {
                         break;
                     }
-                    let mentions: Vec<String> = batch
-                        .iter()
-                        .map(|(id, name)| mention_html(*id, name, &user_label))
-                        .collect();
-                    let _ = bot2
-                        .send_message(target_chat, truncate_html(&format!("{text}\n{}", mentions.join(" ")), 4096))
-                        .parse_mode(ParseMode::Html)
-                        .await;
-                    tokio::time::sleep(std::time::Duration::from_secs(2)).await;
+                    if session.is_cancelled() { break; }
+                    let mentions: Vec<String> = batch.iter()
+                        .map(|(id, name)| mention_html(*id, name, &user_label)).collect();
+                    let ids = batch.iter().map(|(id,_)|*id).collect::<Vec<_>>();
+                    match bot2.send_message(target_chat, tag_batch_html(&text,&mentions,&ids))
+                        .parse_mode(ParseMode::Html).await {
+                        Ok(sent) if sent.id.0 > 0 => session.confirm(batch.len()),
+                        _ => { unconfirmed = true; break; } // no retry on ambiguity
+                    }
+                    tokio::select! {
+                        _ = session.cancelled() => break,
+                        _ = tokio::time::sleep(std::time::Duration::from_secs(2)) => {}
+                    }
                 }
-                state2.db.set_setting(chat_id, "tagging", "0");
+                let progress = session.snapshot();
+                let note = if unconfirmed { " A batch was not confirmed and was not retried." }
+                    else if progress.confirmed < progress.total { " Stopped before completing all batches." }
+                    else { "" };
+                let _ = say(&bot2, reply_chat, format!(
+                    "📣 Tagging ended. Confirmed mentions: {}/{}.{}",progress.confirmed,progress.total,note)).await;
+                // Lease drop releases only this session, never a replacement task.
             });
         }
+        "tagstatus" => {
+            let text = match TAG_SESSIONS.snapshot(chat_id) {
+                Some(progress) => format!("📣 Tagging: {}/{} confirmed. Cancellation requested: {}. An in-flight batch may still finish.",
+                    progress.confirmed,progress.total,progress.cancelled),
+                None => "ℹ️ No tagging session is active in this chat.".into(),
+            };
+            say(bot,reply_chat,text).await?;
+        }
         "canceltag" | "tagoff" => {
-            let was = state.db.setting_bool(chat_id, "tagging", false);
-            state.db.set_setting(chat_id, "tagging", "0");
-            say(
-                bot,
-                reply_chat,
-                tr(
-                    state,
-                    &lang,
-                    if was {
-                        "manage_tagging_stopped"
-                    } else {
-                        "manage_no_tagging_session"
-                    },
-                ),
-            )
-            .await?;
+            let was = TAG_SESSIONS.cancel(chat_id);
+            say(bot,reply_chat,tr(state,&lang,if was {"manage_tagging_stopped"} else {"manage_no_tagging_session"})).await?;
         }
 
         // ── Log channel ──
@@ -2983,6 +3008,15 @@ async fn tagall_members(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn tagging_truncation_never_silently_drops_a_member_link() {
+        let ids = vec![11_u64,22,33,44,55];
+        let mentions = ids.iter().map(|id|mention_html(*id,&"Long name ".repeat(100),"User")).collect::<Vec<_>>();
+        let html = tag_batch_html(&"📣".repeat(1000),&mentions,&ids);
+        assert!(html.chars().count() <= 4096);
+        for id in ids { assert!(html.contains(&format!("tg://user?id={id}\""))); }
+    }
 
     #[test]
     fn duration_parsing() {

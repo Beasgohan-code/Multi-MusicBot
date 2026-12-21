@@ -12,3 +12,5 @@ pub mod ui_cards;
 pub mod image_download;
 
 pub mod keep_alive;
+
+pub mod tag_sessions;
