@@ -45,6 +45,15 @@ async fn send_photo_or_text(
     }
 }
 
+/// Start-only media choice; help/ping/player artwork is unchanged.
+async fn send_start_media(state: &AppState, chat: i64, caption: &str, kb: &RichKeyboard, reply: i32) {
+    if state.config.start_video_url.eq_ignore_ascii_case("off") {
+        send_photo_or_text(state,chat,&state.config.start_img_url,caption,Some(kb),Some(reply)).await;
+    } else if state.tg_rich.send_start_video(chat,&state.config.start_video_url,caption,Some(kb),Some(reply)).await.is_err() {
+        warn!("Start video delivery unconfirmed; no automatic retry");
+    }
+}
+
 const HELP_COLS: usize = 2;
 const HELP_ROWS_PER_PAGE: usize = 5;
 
@@ -379,16 +388,24 @@ pub async fn handle_bot_and_tools_command(
 
     match (cmd, resolved) {
         ("start", _) | (_, "START_COMMAND") => {
-            if let Some(u) = msg.from.as_ref() {
-                let _ = state.db.add_served_user(u.id.0 as i64).await;
-            }
+            // Served-user bookkeeping is not an authorization gate. Do not make
+            // the first visible response wait for Mongo round trips.
+            let registration_state=Arc::clone(state);
+            let user_id=msg.from.as_ref().map(|user|user.id.0 as i64);
+            tokio::spawn(async move {
+                if let Some(id)=user_id {
+                    if registration_state.db.add_served_user(id).await.is_err() { warn!("Start served-user registration failed"); }
+                }
+                if !is_private && registration_state.db.add_served_chat(chat_id).await.is_err() {
+                    warn!("Start served-chat registration failed");
+                }
+            });
             if !is_private {
-                let _ = state.db.add_served_chat(chat_id).await;
                 let uptime = format_uptime(state.started_at.elapsed().as_secs());
                 let tpl = state.i18n.get(&lang, "start_7");
                 let text = rich_md(&format_lang(&tpl, &[&uptime]));
                 let kb = inline::start_pannel(&state.i18n, &lang, &state.config, &state.bot_username());
-                send_photo_or_text(state, chat_id, &state.config.start_img_url, &text, Some(&kb), Some(msg.id.0)).await;
+                send_start_media(state,chat_id,&text,&kb,msg.id.0).await;
                 return Ok(true);
             }
 
@@ -403,7 +420,7 @@ pub async fn handle_bot_and_tools_command(
             // Private /start main welcome card
             let caption = welcome_caption(state, &lang);
             let kb = inline::private_panel(&state.i18n, &lang, &state.config, &state.bot_username());
-            send_photo_or_text(state, chat_id, &state.config.start_img_url, &caption, Some(&kb), Some(msg.id.0)).await;
+            send_start_media(state,chat_id,&caption,&kb,msg.id.0).await;
             Ok(true)
         }
 

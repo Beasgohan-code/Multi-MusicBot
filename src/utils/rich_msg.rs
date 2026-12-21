@@ -414,6 +414,40 @@ impl TgRichClient {
         Err(anyhow!("rich card not confirmed; no automatic fallback"))
     }
 
+    /// One video attempt, cached by file ID after a valid acknowledgement.
+    /// Only explicit API rejection allows text fallback; timeout is ambiguous.
+    pub async fn send_start_video(
+        &self, chat_id: i64, source: &str, caption: &str,
+        keyboard: Option<&RichKeyboard>, reply_to: Option<i32>,
+    ) -> Result<i32> {
+        let key=format!("video:{source}");
+        let video=self.photo_file_ids.get(&key).map(|entry|entry.clone()).unwrap_or_else(||source.to_string());
+        let mut payload=json!({"chat_id":chat_id,"video":video,"caption":truncate_html(caption,1024),
+            "parse_mode":"HTML","supports_streaming":true});
+        if let Some(kb)=keyboard { payload["reply_markup"]=keyboard_to_json(kb); }
+        if let Some(id)=reply_to { payload["reply_to_message_id"]=json!(id); }
+        let response=self.http.post(format!("{}/{}",self.api_base,"sendVideo")).json(&payload)
+            .timeout(std::time::Duration::from_secs(8)).send().await
+            .map_err(|_|anyhow!("start video transport failed; delivery uncertain, not retried"))?;
+        let value: Value=response.json().await
+            .map_err(|_|anyhow!("start video response unreadable; delivery uncertain, not retried"))?;
+        if value.get("ok").and_then(Value::as_bool)==Some(true) {
+            let result=&value["result"];
+            let id=acknowledged_message_id(result)?;
+            self.track_photo(chat_id,id,true); // video captions use editMessageCaption too
+            if let Some(fid)=result.pointer("/video/file_id").and_then(Value::as_str).filter(|id|!id.is_empty()) {
+                self.photo_file_ids.insert(key,fid.to_string());
+            }
+            return Ok(id);
+        }
+        if value.get("ok").and_then(Value::as_bool)==Some(false)
+            && matches!(value.get("error_code").and_then(Value::as_i64),Some(400|404)) {
+            self.photo_file_ids.remove(&key);
+            return self.send_message(chat_id,caption,keyboard,reply_to,true).await;
+        }
+        Err(anyhow!("start video not acknowledged; no automatic retry"))
+    }
+
     pub async fn send_message(
         &self,
         chat_id: i64,
@@ -879,6 +913,30 @@ mod tests {
         client.api_base = format!("http://{address}");
         client.http = reqwest::Client::builder().no_proxy().timeout(std::time::Duration::from_secs(2)).build().unwrap();
         (client, task)
+    }
+
+    #[tokio::test]
+    async fn start_video_ack_caches_id_and_uses_caption_edits() {
+        let (client,server)=rich_fixture(vec![r#"{"ok":true,"result":{"message_id":17,"video":{"file_id":"cached-video"}}}"#,
+            r#"{"ok":true,"result":{"message_id":18}}"#]).await;
+        assert_eq!(client.send_start_video(1,"https://example.com/start.mp4","Hello",None,None).await.unwrap(),17);
+        assert_eq!(client.photo_file_ids.get("video:https://example.com/start.mp4").unwrap().as_str(),"cached-video");
+        assert_eq!(*client.msg_is_photo.get(&(1,17)).unwrap(),true);
+        client.send_start_video(1,"https://example.com/start.mp4","Hello",None,None).await.unwrap();
+        assert_eq!(server.await.unwrap(),vec!["POST /sendVideo HTTP/1.1";2]);
+    }
+    #[tokio::test]
+    async fn start_video_only_explicit_rejection_allows_text_fallback() {
+        let (client,server)=rich_fixture(vec![r#"{"ok":false,"error_code":400}"#,
+            r#"{"ok":true,"result":{"message_id":19}}"#]).await;
+        assert_eq!(client.send_start_video(1,"bad","Hello",None,None).await.unwrap(),19);
+        assert_eq!(server.await.unwrap(),vec!["POST /sendVideo HTTP/1.1","POST /sendMessage HTTP/1.1"]);
+        for reply in [r#"{"ok":true,"result":{}}"#,r#"{"ok":false,"error_code":429}"#,"invalid"] {
+            let (client,server)=rich_fixture(vec![reply]).await;
+            assert!(client.send_start_video(1,"source","Hello",None,None).await.is_err());
+            assert!(client.photo_file_ids.is_empty());
+            assert_eq!(server.await.unwrap().len(),1);
+        }
     }
 
     #[tokio::test]

@@ -355,3 +355,13 @@ message counters are process-local and reset on restart/configuration change.
 Admins, owner/sudo and approved users remain exempt. The bot needs Telegram delete,
 ban/restrict permissions for the selected action. Cleanup is best-effort and
 cannot delete messages it never tracked; live Telegram acceptance is still needed.
+
+### Start video
+
+`/start` now uses the requested MP4 by default. Override `START_VIDEO_URL` with a
+Telegram-compatible MP4 URL or video file ID; set it to `off` to use the existing
+`START_IMG_URL` artwork. Captions and keyboards are preserved. Telegram file IDs
+are cached after successful sends, avoiding repeat origin fetches while the
+process runs. First delivery depends on Telegram and the video host; no measured
+speedup or live rendering is certified. Registration writes no longer delay the
+first response. Timeouts are not automatically retried to avoid duplicate posts.

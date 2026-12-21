@@ -1134,3 +1134,33 @@ no-reason and supplied-reason cases. Live Telegram appearance remains unverified
 
 Reapplied only AFK after the requested restore. Start presentation remains exactly
 as at1cc5a5d; no management welcome or Home/navigation changes were restored.
+
+## Start video and faster response path
+
+User-authorized MP4 now defaults via START_VIDEO_URL to
+https://files.catbox.moe/m4i9nv.mp4. Both group/private /start use sendVideo with
+streaming support, existing captions/keyboards and reply context. Help deep links,
+ping, help artwork and music controls are unchanged. START_VIDEO_URL=off restores
+START_IMG_URL/static media. No video was downloaded or inspected in this sandbox:
+Catbox is outside available network hosts, and Telegram compatibility/size remains
+live acceptance. This is start-response media, not a deployment/log startup clip.
+
+Successful positive message acknowledgement caches the video file_id in memory;
+subsequent starts reuse it. Cache resets on restart and is bot-client-local.
+Video caption tracking uses editMessageCaption so existing navigation works.
+Exactly one video request per start, with an8s request deadline instead of a
+photo URL/download/upload retry chain. Only explicit400/404 API rejection permits
+text fallback; timeout/invalid JSON/missing ID/rate limit do not retry or fabricate
+success, since delivery may be ambiguous. A rejected cached ID is evicted without
+another video attempt in the same command. No guaranteed latency benchmark claim.
+
+Served-user/chat writes run as best-effort background bookkeeping, not awaited
+before sending the start response. These writes are not permissions or grants;
+failures are logged, and process shutdown can lose pending registration. Other
+command authorization and durable moderation settings are unchanged.
+
+Two local wiring tests observed RED then PASS. Native tests cover positive ack,
+cache population, caption-edit tracking, explicit rejection fallback and no retry
+on unknown/malformed/rate-limited outcomes. Config test covers default and off.
+This session initially had stale Git metadata; all203 tracked remote files were
+verified byte-identical before restoring index/HEAD without touching contents.

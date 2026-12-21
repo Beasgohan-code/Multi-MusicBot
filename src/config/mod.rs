@@ -110,6 +110,7 @@ pub struct AppConfig {
 
     // --- Default Media Image URLs ---
     pub start_img_url: String,
+    pub start_video_url: String,
     pub help_img_url: String,
     pub ping_img_url: String,
     pub playlist_img_url: String,
@@ -368,6 +369,7 @@ impl AppConfig {
             service_name: get_opt("SERVICE_NAME"),
             web_port: get_str("PORT").parse::<u16>().unwrap_or(8080),
             help_img_url: get_opt("HELP_IMG_URL").unwrap_or_else(|| "builtin:help".to_string()),
+            start_video_url: get_opt("START_VIDEO_URL").unwrap_or_else(|| "https://files.catbox.moe/m4i9nv.mp4".to_string()),
             start_img_url: get_opt("START_IMG_URL").unwrap_or_else(|| {
                 "builtin:start".to_string()
             }),
@@ -468,12 +470,15 @@ mod tests {
         assert_eq!(cfg.duration_limit_secs, 5400);
         assert_eq!(cfg.media_api_url, "https://www.aoinetwork.in");
         assert_eq!(cfg.start_img_url, "builtin:start");
+        assert_eq!(cfg.start_video_url,"https://files.catbox.moe/m4i9nv.mp4");
         assert_eq!(cfg.help_img_url, "builtin:help");
         assert_eq!(cfg.stats_img_url, "builtin:stats");
         assert_eq!(cfg.ping_img_url, "builtin:stats");
+        map.insert("START_VIDEO_URL", "off");
         map.insert("HELP_IMG_URL", "https://example.com/help.png");
         let custom = AppConfig::from_lookup(|k| map.get(k).map(|v| (*v).to_string())).unwrap();
         assert_eq!(custom.help_img_url, "https://example.com/help.png");
+        assert_eq!(custom.start_video_url,"off");
 
         let dbg = format!("{cfg:?}");
         assert!(!dbg.contains("super_secret_hash"));
