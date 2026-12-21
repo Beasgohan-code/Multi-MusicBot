@@ -1226,3 +1226,7 @@ No three-page promotion-rights selector or universal full-rights grant shipped i
 this increment. Existing direct promotion must not be described as those features.
 Strict requester-bound, expiring callbacks plus grant-right intersection remain
 required before that panel can safely ship. This is not "everything faster/done".
+
+Native CI caught that locked Teloxide has no ChatMemberKind::can_invite_users()
+convenience method. The raid bot-rights check now explicitly accepts Owner or
+Administrator.can_invite_users, rejecting other kinds and lookup errors.

@@ -1532,7 +1532,11 @@ pub async fn handle_manage_command(
             };
             if enabled {
                 let bot_id=state.bot_info.read().map(|info|info.id).unwrap_or(0);
-                if !bot.get_chat_member(target_chat,UserId(bot_id)).await.map(|m|m.kind.can_invite_users()).unwrap_or(false) {
+                if !bot.get_chat_member(target_chat,UserId(bot_id)).await.map(|m|match m.kind {
+                    teloxide::types::ChatMemberKind::Owner(_) => true,
+                    teloxide::types::ChatMemberKind::Administrator(admin) => admin.can_invite_users,
+                    _ => false,
+                }).unwrap_or(false) {
                     say(bot,reply_chat,"⚠️ Bot needs Invite users administrator permission to decline join requests. Shield was not changed.".into()).await?;
                     return Ok(true);
                 }

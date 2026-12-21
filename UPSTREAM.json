@@ -197,7 +197,7 @@
       "reason": " Integrate opt-in Mongo-backed Guardian media/edit defender with strict command permissions and help."
     },
     "src/plugins/manage/mod.rs": {
-      "sha256": "4391ac8a8979ba93e5b167eb404050ff95b642637c7cbe075ad355691dec3545",
+      "sha256": "d740b95e2bf4edffa419b03f97d8f900a64ee981311cc5fc3d055de2c1ea36ee",
       "reason": " Separate @all tag command from admin-report mentions and promote direct moderation/tag text emoji. Add race-safe tag sessions/status and premium formatting for notes/reports following Aoi source comparison. Release completed tagging lease before notification and skip final throttle. Extend antiflood detection, actions, confirmed Mongo configuration and admin commands. AFK-only card update: full linked display name, optional escaped reason and separate return duration. Four-column distinct-emoji Help; unwarn, strict timed mute and acknowledged join-request raid shield."
     },
     "tests/command_inventory.rs": {
