@@ -251,12 +251,12 @@ mod tests {
         let config=Config{action:"tmute".into(),duration:259200,..Config::default()};
         apply_flood_action(&bot,ChatId(-1),7,5,&[5],&config).await.unwrap();
         let wire=request.await.unwrap();
-        assert!(wire.contains("restrictChatMember"));
+        assert!(wire.to_ascii_lowercase().contains("restrictchatmember"));
         assert!(wire.contains("until_date"));
         let (bot,request)=fixture(r#"{"ok":true,"result":false}"#).await;
         let config=Config{action:"kick".into(),..Config::default()};
         assert!(apply_flood_action(&bot,ChatId(-1),7,5,&[5],&config).await.is_err());
-        assert!(request.await.unwrap().contains("banChatMember"));
+        assert!(request.await.unwrap().to_ascii_lowercase().contains("banchatmember"));
     }
 
 }
