@@ -2536,18 +2536,23 @@ pub async fn handle_manage_command(
                         Ok(sent) if sent.id.0 > 0 => session.confirm(batch.len()),
                         _ => { unconfirmed = true; break; } // no retry on ambiguity
                     }
+                    let progress = session.snapshot();
+                    if progress.confirmed >= progress.total { break; }
                     tokio::select! {
                         _ = session.cancelled() => break,
                         _ = tokio::time::sleep(std::time::Duration::from_secs(2)) => {}
                     }
                 }
                 let progress = session.snapshot();
+                // No more batches can be sent. Release before the best-effort notice,
+                // which may be slow or fail independently of tagging completion.
+                drop(session);
                 let note = if unconfirmed { " A batch was not confirmed and was not retried." }
                     else if progress.confirmed < progress.total { " Stopped before completing all batches." }
                     else { "" };
                 let _ = say(&bot2, reply_chat, format!(
                     "📣 Tagging ended. Confirmed mentions: {}/{}.{}",progress.confirmed,progress.total,note)).await;
-                // Lease drop releases only this session, never a replacement task.
+                // The completed worker no longer owns any registry entry.
             });
         }
         "tagstatus" => {

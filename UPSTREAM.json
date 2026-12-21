@@ -197,8 +197,8 @@
       "reason": " Integrate opt-in Mongo-backed Guardian media/edit defender with strict command permissions and help."
     },
     "src/plugins/manage/mod.rs": {
-      "sha256": "dc1e217705a385aaf3501d14e75ea7a815d4a00a513aaffc75522f6edc6a49fe",
-      "reason": " Separate @all tag command from admin-report mentions and promote direct moderation/tag text emoji. Add race-safe tag sessions/status and premium formatting for notes/reports following Aoi source comparison."
+      "sha256": "9d28d40e3618e0c1f69dfe92ebc3e3f992bf54e634aadbd846fba372a16b8b1a",
+      "reason": " Separate @all tag command from admin-report mentions and promote direct moderation/tag text emoji. Add race-safe tag sessions/status and premium formatting for notes/reports following Aoi source comparison. Release completed tagging lease before notification and skip final throttle."
     },
     "tests/command_inventory.rs": {
       "sha256": "0a72e6776e9245079b51c4df76f609d13ea7e3a575cdcba0f51bb7086e2c3b79",

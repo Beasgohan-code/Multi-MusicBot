@@ -1012,3 +1012,15 @@ cross-chat/concurrent-start tests plus overlong-batch mention retention test.
 live Telegram permissions/cancel/deletion/playback remain unverified at this stage.
 Previous427cfce native both-mode tests, real-Mongo test and release success are
 historical evidence only, not certification of this increment.
+
+## Tag-all completion lifecycle follow-up
+
+The completed worker now releases its session lease before the best-effort final
+Telegram notice. A stalled or failed notice can no longer block a new tagging
+session; final progress is an owned snapshot, not a live registry reference.
+The last acknowledged batch also skips the unnecessary two-second throttle wait.
+Cancellation during an in-flight batch still retains ownership until that call
+returns: this change does not loosen that safety rule. Added native abort, panic,
+cross-chat isolation and completion-snapshot/restart tests. The wiring regression
+check was observed RED before the fix and PASS afterward. Live Telegram remains
+outside this offline acceptance; sessions remain process-local.

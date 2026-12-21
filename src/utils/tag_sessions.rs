@@ -104,4 +104,53 @@ mod tests {
         drop(leases);
         assert!(registry.start(-1).is_some());
     }
+    #[tokio::test]
+    async fn aborted_worker_releases_ownership_before_restart() {
+        let registry = TagSessions::default();
+        let lease = registry.start(-42).unwrap();
+        let worker = tokio::spawn(async move {
+            let _lease = lease;
+            std::future::pending::<()>().await;
+        });
+        worker.abort();
+        assert!(worker.await.unwrap_err().is_cancelled());
+        let next = registry.start(-42).expect("aborted worker must release ownership");
+        assert!(!next.is_cancelled());
+        assert_eq!(next.snapshot().confirmed, 0);
+        assert!(registry.start(-42).is_none());
+    }
+
+    #[tokio::test]
+    async fn panicking_worker_releases_only_its_own_chat() {
+        let registry = TagSessions::default();
+        let lease = registry.start(-42).unwrap();
+        let other = registry.start(-43).unwrap();
+        let worker = tokio::spawn(async move {
+            let _lease = lease;
+            panic!("simulated worker panic");
+        });
+        assert!(worker.await.unwrap_err().is_panic());
+        assert!(registry.start(-42).is_some());
+        assert!(registry.start(-43).is_none());
+        assert!(!other.is_cancelled());
+    }
+
+    #[test]
+    fn completion_release_is_independent_of_notification_lifetime() {
+        let registry = TagSessions::default();
+        let lease = registry.start(-42).unwrap();
+        lease.set_total(5);
+        lease.confirm(5);
+        let final_notice = lease.snapshot();
+        drop(lease);
+        let next = registry.start(-42).unwrap();
+        assert_eq!(final_notice.confirmed, 5);
+        assert_eq!(next.snapshot().confirmed, 0);
+        assert!(registry.cancel(-42));
+        assert!(next.is_cancelled());
+        // Keeping a completion snapshot alive must not remove or cancel a new owner.
+        drop(final_notice);
+        assert!(registry.start(-42).is_none());
+    }
+
 }

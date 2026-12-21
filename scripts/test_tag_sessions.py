@@ -12,3 +12,10 @@ class TagSessionContracts(unittest.TestCase):
         s=(R/'src/plugins/manage/mod.rs').read_text()
         self.assertIn('caption(truncate_html(',s)
         self.assertIn('send_message(dest, truncate_html(&text, 4096))',s)
+
+    def test_release_precedes_completion_network_request(self):
+        s=(R/'src/plugins/manage/mod.rs').read_text()
+        end=s.index('let progress = session.snapshot();')
+        notice=s.index('let _ = say(&bot2',end)
+        self.assertIn('drop(session);',s[end:notice])
+        self.assertIn('if progress.confirmed >= progress.total { break; }',s)
