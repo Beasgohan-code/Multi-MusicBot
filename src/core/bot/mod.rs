@@ -1087,8 +1087,8 @@ async fn handle_message(bot: Bot, msg: Message, state: Arc<AppState>) -> Respons
     // ── AFK: clear own status (+ welcome back), `brb` sets it ──
     let setting_afk = text_lower == "brb"
         || text_lower.starts_with("brb ")
-        || text_lower.starts_with("/afk");
-    if sender_id != 0 {
+        || parse_command(text).is_some_and(|(command,_)| command == "afk");
+    if sender_id != 0 && !setting_afk {
         if let Some((_, since)) = state.db.afk_cache.remove(&sender_id) {
             if is_group && !setting_afk {
                 if let Some(u) = msg.from.as_ref() {
@@ -1096,16 +1096,11 @@ async fn handle_message(bot: Bot, msg: Message, state: Arc<AppState>) -> Respons
                     let _ = bot
                         .send_message(
                             msg.chat.id,
-                            tfd(
-                                &state,
-                                &lang,
-                                "afk_welcome_back",
-                                "✨ <b>Welcome back, {0}!</b> You were AFK for <code>{1}</code>.",
-                                &[
-                                    &user_mention_html(u),
-                                    &fmt_duration(chrono::Utc::now().timestamp() - since.1),
-                                ],
-                            ),
+                            crate::utils::rich_msg::truncate_html(&crate::utils::ui_cards::afk_card(
+                                &t(&state,&lang,"afk_status_return"),u.id.0,&u.full_name(),
+                                &fmt_duration(chrono::Utc::now().timestamp().saturating_sub(since.1)),
+                                &t(&state,&lang,"afk_status_reason"),"",
+                            ),4096),
                         )
                         .parse_mode(ParseMode::Html)
                         .reply_parameters(ReplyParameters::new(msg.id))
@@ -1117,12 +1112,7 @@ async fn handle_message(bot: Bot, msg: Message, state: Arc<AppState>) -> Respons
     if text_lower == "brb" || text_lower.starts_with("brb ") {
         if let Some(u) = msg.from.as_ref() {
             let lang = state.db.get_lang(chat_id).await;
-            let reason = text.trim()[3..].trim().to_string();
-            let reason = if reason.is_empty() {
-                td(&state, &lang, "afk_default_reason", "AFK")
-            } else {
-                reason
-            };
+            let reason = text.trim()[3..].trim().chars().take(300).collect::<String>();
             state
                 .db
                 .afk_cache
@@ -1130,13 +1120,10 @@ async fn handle_message(bot: Bot, msg: Message, state: Arc<AppState>) -> Respons
             let _ = bot
                 .send_message(
                     msg.chat.id,
-                    tfd(
-                        &state,
-                        &lang,
-                        "afk_now",
-                        "🕐 <b>{0} is now AFK!</b>\nReason: {1}",
-                        &[&user_mention_html(u), &escape_html(&reason)],
-                    ),
+                    crate::utils::rich_msg::truncate_html(&crate::utils::ui_cards::afk_card(
+                        &t(&state,&lang,"afk_status_set"),u.id.0,&u.full_name(),"",
+                        &t(&state,&lang,"afk_status_reason"),&reason,
+                    ),4096),
                 )
                 .parse_mode(ParseMode::Html)
                 .reply_parameters(ReplyParameters::new(msg.id))
@@ -1184,21 +1171,15 @@ async fn handle_message(bot: Bot, msg: Message, state: Arc<AppState>) -> Respons
             let lines: Vec<String> = afk_hits
                 .iter()
                 .map(|(target, reason, since)| {
-                    tfd(
-                        &state,
-                        &lang,
-                        "afk_mention",
-                        "🕐 <a href=\"tg://user?id={0}\">User</a> is <b>AFK</b> (<code>{1}</code> ago)\nReason: {2}",
-                        &[
-                            &target.to_string(),
-                            &fmt_duration(chrono::Utc::now().timestamp() - since),
-                            &escape_html(reason),
-                        ],
+                    crate::utils::ui_cards::afk_card(
+                        &t(&state,&lang,"afk_status_mention"),*target,&target.to_string(),
+                        &fmt_duration(chrono::Utc::now().timestamp().saturating_sub(*since)),
+                        &t(&state,&lang,"afk_status_reason"),reason,
                     )
                 })
                 .collect();
             let _ = bot
-                .send_message(msg.chat.id, lines.join("\n"))
+                .send_message(msg.chat.id, crate::utils::rich_msg::truncate_html(&lines.join("\n\n"),4096))
                 .parse_mode(ParseMode::Html)
                 .reply_parameters(ReplyParameters::new(msg.id))
                 .await;
