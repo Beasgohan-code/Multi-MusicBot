@@ -1129,3 +1129,24 @@ card, while old start_1 translations are retained intact. New greeting tests cov
 HTML-special names, literal placeholder-like names, quote structure and no-user
 fallback. Two wiring regressions observed RED then PASS. Real Telegram visual
 acceptance remains required; the existing shared caption limit/fallback applies.
+
+## AFK presentation and optional reasons
+
+Unified `/afk` and `brb` status messages with a shared escaped-name HTML card:
+clock + linked full display name + small-cap AFK confirmation. Return message has
+a separate welcome line and elapsed-time line (e.g.11s). Reason appears only when
+provided; blank/absent reasons no longer turn into a synthetic "AFK" reason.
+Reasons are trimmed and limited to300 Unicode characters before storage; supplied
+markup is escaped, not interpreted. Reply/mention notices share the same optional
+reason layout and bounded premium/Unicode output. Mention notices use linked IDs
+when the target's display name is not available; no external profile lookup added.
+
+AFK updates now preserve current state until replacement, and setting detection
+uses exact parsed command names across prefixes rather than `/afk...` substring
+matching. Normal group messages still clear AFK once and display elapsed time;
+existing private-message clearing behavior is unchanged. Cache remains user-global
+and process-local, not per-chat or Mongo durable; this pass does not change that
+contract. New templates translated in original7 locales; others use English
+fallback, retaining legacy translation keys intact. Static regressions observed
+RED then PASS; native renderer test covers HTML-special names, literal placeholders,
+no-reason and supplied-reason cases. Live Telegram appearance remains unverified.

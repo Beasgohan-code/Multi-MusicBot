@@ -2945,26 +2945,12 @@ pub async fn handle_manage_command(
         }
         "afk" => {
             if let Some(u) = msg.from.as_ref() {
-                let reason = if args.trim().is_empty() {
-                    "AFK".to_string()
-                } else {
-                    args.trim().to_string()
-                };
-                state
-                    .db
-                    .afk_cache
-                    .insert(u.id.0, (reason.clone(), Utc::now().timestamp()));
-                say(
-                    bot,
-                    reply_chat,
-                    trf(
-                        state,
-                        &lang,
-                        "manage_afk",
-                        &[&escape_html(&u.first_name), &escape_html(&reason)],
-                    ),
-                )
-                .await?;
+                let reason = args.trim().chars().take(300).collect::<String>();
+                state.db.afk_cache.insert(u.id.0,(reason.clone(),Utc::now().timestamp()));
+                say(bot,reply_chat,crate::utils::ui_cards::afk_card(
+                    &tr(state,&lang,"afk_status_set"),u.id.0,&u.full_name(),"",
+                    &tr(state,&lang,"afk_status_reason"),&reason,
+                )).await?;
             }
         }
         _ => return Ok(false),

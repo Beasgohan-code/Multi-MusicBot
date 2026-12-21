@@ -1200,3 +1200,7 @@ welcome_headline: "ᴡᴇʟᴄᴏᴍᴇ ᴛᴏ"
 
 help_mgmt_guardian: "<b>Guardian — media and edit defender</b>\n\n/setdelay 5m — set both timers.\n/editdelay 5m — edits only; media timer off.\n/mediadelay 5m — media only; edit timer off.\nUse off instead of a duration to disable timers. Range: 1 minute–6 hours.\n/guard on or /guard off — enable/disable; off by default.\n/permit and /unpermit — reply to a user.\n/permitlist — permitted user IDs.\nDot prefixes work too.\n\nOnly bot owner, chat owner, or admins with BOTH Ban users + Add admins rights may configure Guardian. Bot needs Delete messages rights. Setting changes cancel previous pending jobs. Permits apply only to Guardian, not other moderation rules. Timers start when the update is observed; edits do not extend an existing deadline. Network failures and crashes can prevent deletion."
 manager_start: "<i>ʏᴏᴜʀ ɢʀᴏᴜᴘꜱ, ᴍᴀᴅᴇ ᴇᴀꜱɪᴇʀ.</i>\n\n<b>ʜᴇʏ, {1}!</b>\nɪ’ᴍ {0}, ʏᴏᴜʀ ᴠᴇʀꜱᴀᴛɪʟᴇ ɢʀᴏᴜᴘ ᴍᴀɴᴀɢᴇᴍᴇɴᴛ ᴀꜱꜱɪꜱᴛᴀɴᴛ.\n\n<blockquote expandable><b>ᴡʜᴀᴛ ɪ ᴄᴀɴ ᴅᴏ</b>\n\n❶ ꜱᴇᴀᴍʟᴇꜱꜱ ɢʀᴏᴜᴘ ᴍᴀɴᴀɢᴇᴍᴇɴᴛ\n❷ ᴘᴏᴡᴇʀꜰᴜʟ ᴍᴏᴅᴇʀᴀᴛɪᴏɴ ᴛᴏᴏʟꜱ\n❸ ꜰᴜɴ &amp; ᴇɴɢᴀɢɪɴɢ ꜰᴇᴀᴛᴜʀᴇꜱ</blockquote>\n\nᴛᴀᴘ <b>ʜᴇʟᴘ</b> ᴛᴏ ᴇxᴘʟᴏʀᴇ ᴍᴏᴅᴜʟᴇꜱ ᴀɴᴅ ᴄᴏᴍᴍᴀɴᴅꜱ."
+afk_status_set: "🕒 <b>{0}</b> ɪꜱ ɴᴏᴡ ᴀꜰᴋ!"
+afk_status_return: "✨ <b>ᴡᴇʟᴄᴏᴍᴇ ʙᴀᴄᴋ, {0}!</b>\n\n⏱️ ʏᴏᴜ ᴡᴇʀᴇ ᴀꜰᴋ ꜰᴏʀ <code>{1}</code>."
+afk_status_mention: "🕒 <b>{0}</b> ɪꜱ ᴀꜰᴋ.\n⏱️ ᴀᴡᴀʏ ꜰᴏʀ <code>{1}</code>."
+afk_status_reason: "<b>ʀᴇᴀꜱᴏɴ:</b> {0}"
