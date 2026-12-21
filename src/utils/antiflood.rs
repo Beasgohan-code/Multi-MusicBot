@@ -119,19 +119,19 @@ impl Tracker {
 pub async fn apply_flood_action(bot: &Bot, chat: ChatId, user: u64, current: i32, ids: &[i32], config: &Config) -> Result<()> {
     if !config.validate() { bail!("invalid antiflood configuration"); }
     let until = chrono::Utc::now() + chrono::Duration::seconds(config.duration);
-    let confirmed = match config.action.as_str() {
+    let _confirmed = match config.action.as_str() {
         "ban" => bot.ban_chat_member(chat,UserId(user)).await?,
         "tban" => bot.ban_chat_member(chat,UserId(user)).until_date(until).await?,
         "mute" => bot.restrict_chat_member(chat,UserId(user),ChatPermissions::empty()).await?,
         "tmute" => bot.restrict_chat_member(chat,UserId(user),ChatPermissions::empty()).until_date(until).await?,
         "kick" => {
-            if !bot.ban_chat_member(chat,UserId(user)).await? { bail!("ban unconfirmed; not unbanning"); }
+            // Teloxide True rejects false/malformed acknowledgements during decoding.
+            bot.ban_chat_member(chat,UserId(user)).await?;
             bot.unban_chat_member(chat,UserId(user)).only_if_banned(true).await?
         }
         "delete" => bot.delete_message(chat,MessageId(current)).await?,
         _ => bail!("invalid antiflood action"),
     };
-    if !confirmed { bail!("antiflood action not acknowledged"); }
     if config.clear {
         for id in ids {
             if config.action == "delete" && *id == current { continue; }

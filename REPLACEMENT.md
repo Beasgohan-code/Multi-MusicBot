@@ -1104,3 +1104,9 @@ change, timer expiration, exemptions, failed-save publication, temporary API exp
 and failed-kick handling; an isolated real-Mongo persistence/restart/chat-scope
 test is wired into CI. Local API fixtures are not live Telegram acceptance.
 Help extended in original7 locales; new operational notices remain English.
+
+Native CI first caught a locked-Teloxide API mismatch: successful moderation
+methods return `types::True`, not bool. Removed bool operators; successful
+`True` deserialization is the acknowledgement, while false/malformed replies are
+errors. The failed-kick fixture specifically checks that false cannot advance to
+unban. This preserves the strict success boundary rather than accepting false.
