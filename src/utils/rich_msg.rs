@@ -404,6 +404,14 @@ impl TgRichClient {
         Err(anyhow!("rich card not confirmed; no automatic fallback"))
     }
 
+    /// Copy a same-chat saved filter source, preserving Telegram's supported entities/media.
+    pub async fn copy_filter_message(&self, chat:i64, source:i32, reply:i32, keyboard:Option<&Value>)->Result<i32> {
+        let mut payload=json!({"chat_id":chat,"from_chat_id":chat,"message_id":source,"reply_to_message_id":reply});
+        if let Some(markup)=keyboard {payload["reply_markup"]=markup.clone();}
+        let result=self.post_json("copyMessage",&payload).await?;
+        acknowledged_message_id(&result)
+    }
+
     /// One video attempt, cached by file ID after a valid acknowledgement.
     /// Only explicit API rejection allows text fallback; timeout is ambiguous.
     pub async fn send_start_video(
@@ -892,6 +900,16 @@ mod tests {
         client.api_base = format!("http://{address}");
         client.http = reqwest::Client::builder().no_proxy().timeout(std::time::Duration::from_secs(2)).build().unwrap();
         (client, task)
+    }
+
+    #[tokio::test]
+    async fn copied_filter_requires_positive_ack_without_retry() {
+        let (client,server)=rich_fixture(vec![r#"{"ok":true,"result":{"message_id":42}}"#]).await;
+        assert_eq!(client.copy_filter_message(-1,10,11,None).await.unwrap(),42);
+        assert_eq!(server.await.unwrap(),vec!["POST /copyMessage HTTP/1.1"]);
+        let (client,server)=rich_fixture(vec![r#"{"ok":true,"result":{}}"#]).await;
+        assert!(client.copy_filter_message(-1,10,11,None).await.is_err());
+        assert_eq!(server.await.unwrap().len(),1);
     }
 
     #[tokio::test]

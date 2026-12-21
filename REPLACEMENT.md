@@ -1264,3 +1264,42 @@ change). Existing styled-card tests retained; original7 AFK help packs updated.
 Other locale packs retain old help text. Prior moderation increment native CI
 50756431287 completed successfully before this AFK work; not evidence for this
 new increment, which needs its own native run.
+
+## Filters and greeting increment (no CI checking requested)
+
+Reused existing filters collection/cache and matcher. Reply-saved filters now
+store a versioned same-chat source reference plus supported URL keyboard. Sending
+uses copyMessage, preserving Telegram-supported entities/custom emojis/media
+without flattening text. Source must remain accessible; protected/cross-chat
+sources and non-URL keyboards are rejected at save time. Unknown stored envelopes
+fail without dumping serialized content or retrying an ambiguous copy. Legacy and
+explicit-text filters keep plain-text behavior. This is not support for every
+native rich message, callback keyboard or new button-markup syntax.
+
+Added /unfilter alias with acknowledged DB removal. /unfilterall and existing
+/removeallfilters now create styled confirm/cancel buttons. Session nonce is
+random, bound to requester, origin chat/message and target, expires after120s,
+and is consumed atomically after current moderator recheck. Cross-user/chat,
+expired/replayed callbacks cannot delete. Removal conditions each Mongo delete on
+snapshot trigger+reply; new keys/changed values survive. Cache publishes only on
+ack; local per-chat locks serialize filter writes. Same-content ABA is not
+versioned, multi-instance caches remain unsynchronized, partial/ambiguous errors
+are explicitly reported (no retry). Confirmations are process-local and limited
+to1024 pending entries /1000 filters per confirmation. Source-copy notifications
+are not a durable backup; deleted original messages may stop filter replies.
+
+Greeting named fillings now cover all10 requested fields with single-pass,
+escaped substitution. Only templates requesting {count} add a member-count call.
+/welcome without args shows status+text preview. Added moderator-only /botperms
+and Mongo-acknowledged /cleangoodbye toggle; goodbye watcher deletes prior bot
+notice best-effort and records the next acknowledged ID. Existing welcome/rules
+save handlers remain text-only; media greetings, formatting-preserving rules and
+buttonurl/~/:same/style/disabled syntax are explicitly deferred, not advertised.
+Original7 help packs extended; new operational notices initially English.
+
+Local source contracts observed RED then PASS. Added native unit/HTTP-fixture
+cases for literal named filling, escaping, copy ack/no-retry, protected/cross-chat
+capture, URL/action keyboards, confirmation binding/expiry and offline failure.
+Native tests were not executed locally (no cargo); no CI checks/waits or live
+Telegram tests performed, per request. This increment requires native validation
+before merge and must not inherit earlier CI success claims.

@@ -105,6 +105,7 @@ pub struct Database {
     pub afk_cache: std::sync::Arc<DashMap<u64, crate::utils::afk::Status>>,
     pub rules_cache: std::sync::Arc<DashMap<i64, String>>,
     pub notes_cache: std::sync::Arc<DashMap<(i64, String), String>>,
+    filter_update_locks: std::sync::Arc<DashMap<i64,std::sync::Arc<tokio::sync::Mutex<()>>>>,
     pub filters_cache: std::sync::Arc<DashMap<(i64, String), String>>,
     pub approved_cache: std::sync::Arc<DashMap<i64, HashSet<u64>>>,
     pub blacklist_words_cache: std::sync::Arc<DashMap<i64, HashSet<String>>>,
@@ -166,6 +167,7 @@ impl Database {
             rules_cache: Default::default(),
             notes_cache: Default::default(),
             filters_cache: Default::default(),
+            filter_update_locks: Default::default(),
             approved_cache: Default::default(),
             blacklist_words_cache: Default::default(),
             settings_cache: Default::default(),
@@ -1043,13 +1045,31 @@ impl Database {
             .filter(|e| e.key().0 == chat_id).map(|e| e.key().1.clone()).collect();
         v.sort(); v
     }
-    pub async fn delete_filter(&self, chat_id: i64, trigger: &str) -> bool {
-        let key = trigger.to_ascii_lowercase();
-        let had = self.filters_cache.remove(&(chat_id, key.clone())).is_some();
-        if let Some(col) = self.collection(collections::MGMT_FILTERS) {
-            let _ = col.delete_one(doc! { "chat_id": chat_id, "trigger": &key }).await;
+    pub async fn delete_filter(&self, chat_id:i64, trigger:&str)->bool {
+        self.delete_filter_confirmed(chat_id,trigger).await.unwrap_or(false)
+    }
+    pub async fn delete_filter_confirmed(&self,chat:i64,trigger:&str)->Result<bool> {
+        let lock=self.filter_update_locks.entry(chat).or_default().clone();let _guard=lock.lock().await;
+        let key=trigger.to_ascii_lowercase();
+        let col=self.collection(collections::MGMT_FILTERS).ok_or_else(||anyhow::anyhow!("MongoDB unavailable"))?;
+        let result=col.delete_one(doc!{"chat_id":chat,"trigger":&key}).await?;
+        self.filters_cache.remove(&(chat,key));
+        Ok(result.deleted_count>0)
+    }
+    /// Delete only unchanged snapshot contents; no blanket delete_many race.
+    pub async fn delete_filter_snapshot(&self, chat:i64, snapshot:&[(String,String)])->Result<usize> {
+        let lock=self.filter_update_locks.entry(chat).or_default().clone();
+        let _guard=lock.lock().await;
+        let col=self.collection(collections::MGMT_FILTERS).ok_or_else(||anyhow::anyhow!("MongoDB unavailable"))?;
+        let mut count=0;
+        for (trigger,reply) in snapshot {
+            let result=col.delete_one(doc!{"chat_id":chat,"trigger":trigger,"reply":reply}).await?;
+            if result.deleted_count>0 {
+                count+=1;
+                self.filters_cache.remove_if(&(chat,trigger.clone()),|_,current|current==reply);
+            }
         }
-        had
+        Ok(count)
     }
     pub async fn clear_filters(&self, chat_id: i64) -> usize {
         let names = self.list_filters(chat_id);
@@ -1162,17 +1182,20 @@ impl Database {
     }
 
     pub async fn save_filter(&self, chat_id: i64, trigger: &str, reply: String) -> Result<()> {
+        let lock=self.filter_update_locks.entry(chat_id).or_default().clone();
+        let _guard=lock.lock().await;
         let key = trigger.to_ascii_lowercase();
-        self.filters_cache.insert((chat_id, key.clone()), reply.clone());
         if let Some(col) = self.collection(collections::MGMT_FILTERS) {
             let opts = UpdateOptions::builder().upsert(true).build();
             col.update_one(
                 doc! { "chat_id": chat_id, "trigger": &key },
-                doc! { "$set": { "reply": reply } },
+                doc! { "$set": { "reply": &reply } },
             )
             .with_options(opts)
             .await?;
         }
+        else {return Err(anyhow::anyhow!("MongoDB unavailable"));}
+        self.filters_cache.insert((chat_id, key.clone()), reply.clone());
         Ok(())
     }
 }
@@ -1180,6 +1203,17 @@ impl Database {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[tokio::test]
+    async fn filter_writes_do_not_publish_without_mongo() {
+        let db=Database::in_memory();
+        assert!(db.save_filter(-1,"key","reply".into()).await.is_err());
+        assert!(db.list_filters(-1).is_empty());
+        db.filters_cache.insert((-1,"key".into()),"old".into());
+        assert!(db.delete_filter_confirmed(-1,"key").await.is_err());
+        assert!(db.delete_filter_snapshot(-1,&[("key".into(),"old".into())]).await.is_err());
+        assert_eq!(db.list_filters(-1),vec!["key"]);
+    }
 
     #[test]
     fn preserves_all_43_mongodb_collections() {

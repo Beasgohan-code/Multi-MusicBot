@@ -55,9 +55,9 @@ const ALL_MANAGE_CMDS: &[&str] = &[
     // notes / filters / rules / welcome / group tools / afk
     "rules", "setrules", "clearrules", "save", "get", "notes", "saved",
     "clear", "removeallnotes", "filter", "filters", "stopfilter",
-    "delfilter", "removeallfilters", "welcome", "goodbye", "setwelcome",
+    "delfilter", "unfilter", "unfilterall", "removeallfilters", "welcome", "goodbye", "setwelcome",
     "setgoodbye", "resetwelcome", "resetgoodbye", "cleanwelcome",
-    "cleanservice", "welcomemute", "joinrequest", "approve", "unapprove",
+    "cleangoodbye", "botperms", "cleanservice", "welcomemute", "joinrequest", "approve", "unapprove",
     "approved", "approval", "unapproveall", "reports", "report", "tagall",
     "all", "mentionall", "canceltag", "tagoff", "tagstatus", "setlog", "unsetlog",
     "logchannel", "connect", "disconnect", "connection", "export", "import",
@@ -2303,14 +2303,14 @@ pub async fn handle_manage_command(
             };
             let explicit = split.next().unwrap_or("").trim();
             let reply_text = if !explicit.is_empty() {
-                Some(explicit.to_string())
+                explicit.to_string()
+            } else if let Some(reply)=msg.reply_to_message() {
+                match crate::utils::saved_filters::capture(reply,chat_id) {
+                    Ok(stored)=>stored,
+                    Err(error)=>{say(bot,reply_chat,escape_html(&error.to_string())).await?;return Ok(true);}
+                }
             } else {
-                msg.reply_to_message()
-                    .and_then(|r| r.text().or_else(|| r.caption()))
-                    .map(|t| t.to_string())
-            };
-            let Some(reply_text) = reply_text else {
-                return usage(bot, reply_chat, state, &lang, &tr(state, &lang, "manage_usage_filter")).await;
+                return usage(bot,reply_chat,state,&lang,"/filter &lt;keyword&gt; (reply to a message) or /filter &lt;keyword&gt; &lt;text&gt;").await;
             };
             match state.db.save_filter(chat_id, trigger, reply_text).await {
                 Ok(()) => {
@@ -2330,25 +2330,33 @@ pub async fn handle_manage_command(
                 say(bot, reply_chat, truncate_lines(state, &lang, &lines, &trf(state, &lang, "manage_list_header", &[&to_small_caps(&tr(state, &lang, "manage_title_filters")), &triggers.len().to_string()]))).await?;
             }
         }
-        "stopfilter" | "delfilter" => {
+        "stopfilter" | "delfilter" | "unfilter" => {
             let trigger = args.trim().to_ascii_lowercase();
             if trigger.is_empty() {
                 return usage(bot, reply_chat, state, &lang, &trf(state, &lang, "manage_usage_keyword", &[cmd])).await;
             }
-            if state.db.delete_filter(chat_id, &trigger).await {
-                say(bot, reply_chat, format!("{} {}", pe("CHECK_CIRCLE"), trf(state, &lang, "manage_filter_deleted", &[&escape_html(&trigger)]))).await?;
-            } else {
-                say(bot, reply_chat, trf(state, &lang, "manage_filter_not_found", &[&escape_html(&trigger)])).await?;
+            match state.db.delete_filter_confirmed(chat_id,&trigger).await {
+                Ok(true)=>say(bot,reply_chat,trf(state,&lang,"manage_filter_deleted",&[&escape_html(&trigger)])).await?,
+                Ok(false)=>say(bot,reply_chat,trf(state,&lang,"manage_filter_not_found",&[&escape_html(&trigger)])).await?,
+                Err(_)=>say(bot,reply_chat,"Filter deletion not confirmed; inspect /filters before retrying.".into()).await?,
             }
         }
-        "removeallfilters" => {
-            let n = state.db.clear_filters(chat_id).await;
-            say(bot, reply_chat, format!("{} {}", pe("CHECK_CIRCLE"), trf(state, &lang, "manage_filters_deleted", &[&n.to_string()]))).await?;
+        "removeallfilters" | "unfilterall" => {
+            if crate::utils::saved_filters::request_clear(state,msg,chat_id,uid).await.is_err() {
+                say(bot,reply_chat,"Could not create filter deletion confirmation. Nothing was deleted.".into()).await?;
+            }
         }
 
         // ── Welcome / goodbye (settings; enforcement group D) ──
         "welcome" => {
-            return handle_toggle(bot, reply_chat, state, &lang, chat_id, "welcome_on", "welcome", args, true).await;
+            if args.trim().is_empty() {
+                let enabled=state.db.setting_bool(chat_id,"welcome_on",true);
+                let template=state.db.get_setting(chat_id,"welcome_text").unwrap_or_else(||"Welcome {mention} to {chatname}!".into());
+                let title=bot.get_chat(target_chat).await.ok().and_then(|chat|chat.title().map(str::to_string)).unwrap_or_default();
+                let count=if template.contains("{count}") {bot.get_chat_member_count(target_chat).await.ok()}else{None};
+                let preview=msg.from.as_ref().map(|user|crate::core::bot::format_member_template(&template,user,&title,chat_id,count,&state.bot_username())).unwrap_or(template);
+                say(bot,reply_chat,format!("Welcome enabled: <b>{enabled}</b>\n\n<b>Preview</b>\n{preview}")).await?;
+            } else {return handle_toggle(bot, reply_chat, state, &lang, chat_id, "welcome_on", "welcome", args, true).await;}
         }
         "goodbye" => {
             return handle_toggle(bot, reply_chat, state, &lang, chat_id, "goodbye_on", "goodbye", args, true).await;
@@ -2384,6 +2392,21 @@ pub async fn handle_manage_command(
         }
         "cleanwelcome" => {
             return handle_toggle(bot, reply_chat, state, &lang, chat_id, "cleanwelcome", "cleanwelcome", args, false).await;
+        }
+        "cleangoodbye" => {
+            if let Some(enabled)=parse_on_off(args) {
+                match state.db.set_setting_confirmed(chat_id,"cleangoodbye",if enabled {"true"}else{"false"}).await {
+                    Ok(())=>say(bot,reply_chat,format!("Goodbye cleanup saved: {enabled}.")).await?,
+                    Err(_)=>say(bot,reply_chat,"Goodbye cleanup setting not confirmed saved.".into()).await?,
+                }
+            } else {say(bot,reply_chat,format!("Goodbye cleanup: {}. Usage: /cleangoodbye on|off",state.db.setting_bool(chat_id,"cleangoodbye",false))).await?;}
+        }
+        "botperms" => {
+            let id=state.bot_info.read().map(|info|info.id).unwrap_or(0);
+            match bot.get_chat_member(target_chat,UserId(id)).await {
+                Ok(member)=>say(bot,reply_chat,format!("<b>Current bot membership and permissions</b>\n<pre>{}</pre>",escape_html(&serde_json::to_string_pretty(&member.kind).unwrap_or_default()))).await?,
+                Err(_)=>say(bot,reply_chat,"Bot permissions could not be fetched.".into()).await?,
+            }
         }
         "cleanservice" => {
             return handle_toggle(bot, reply_chat, state, &lang, chat_id, "cleanservice", "cleanservice", args, false).await;

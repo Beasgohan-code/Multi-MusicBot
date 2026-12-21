@@ -18,3 +18,5 @@ pub mod tag_sessions;
 pub mod antiflood;
 
 pub mod afk;
+
+pub mod saved_filters;

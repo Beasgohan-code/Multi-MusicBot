@@ -1345,10 +1345,9 @@ async fn handle_message(bot: Bot, msg: Message, state: Arc<AppState>) -> Respons
                 }
             }
             if let Some((_, reply)) = best {
-                let _ = bot
-                    .send_message(msg.chat.id, reply)
-                    .reply_parameters(ReplyParameters::new(msg.id))
-                    .await;
+                if crate::utils::saved_filters::send(&state,&msg,&reply).await.is_err() {
+                    tracing::warn!("Filter delivery unconfirmed; no automatic retry");
+                }
             }
         }
     }
@@ -1392,14 +1391,18 @@ async fn handle_edited_message(
     Ok(())
 }
 
-/// Fill `{first} {mention} {chatname} {id}` in a welcome/goodbye template.
-/// Template HTML is the admin's own; substituted values are escaped
-/// (except the mention link itself).
-fn format_member_template(tpl: &str, user: &User, chat_title: &str) -> String {
-    tpl.replace("{first}", &escape_html(&user.first_name))
-        .replace("{mention}", &user_mention_html(user))
-        .replace("{chatname}", &escape_html(chat_title))
-        .replace("{id}", &user.id.0.to_string())
+/// Expand only known placeholders; all user/chat values are escaped once.
+pub(crate) fn format_member_template(tpl: &str, user: &User, chat_title: &str, chat_id:i64, count:Option<u32>, bot_user:&str) -> String {
+    crate::utils::saved_filters::fill_named(tpl,&[
+        ("first",escape_html(&user.first_name)),
+        ("last",escape_html(user.last_name.as_deref().unwrap_or(""))),
+        ("fullname",escape_html(&user.full_name())),
+        ("username",user.username.as_ref().map(|name|format!("@{}",escape_html(name))).unwrap_or_default()),
+        ("mention",user_mention_html(user)),("id",user.id.0.to_string()),
+        ("chatname",escape_html(chat_title)),("chatid",chat_id.to_string()),
+        ("count",count.map(|count|count.to_string()).unwrap_or_else(||"?".into())),
+        ("botuser",format!("@{}",escape_html(bot_user))),
+    ])
 }
 
 async fn handle_chat_member(
@@ -1488,7 +1491,8 @@ async fn handle_chat_member(
                     "👋 Welcome {mention} to <b>{chatname}</b>!",
                 )
             });
-        let mut text = format_member_template(&tpl, user, &chat_title);
+        let count=if tpl.contains("{count}") {bot.get_chat_member_count(chat.id).await.ok()} else {None};
+        let mut text = format_member_template(&tpl, user, &chat_title,chat_id,count,&state.bot_username());
         if welcomemute && markup.is_some() {
             text.push_str(&td(
                 &state,
@@ -1498,7 +1502,7 @@ async fn handle_chat_member(
             ));
         }
         let mut req = bot
-            .send_message(chat.id, text)
+            .send_message(chat.id, crate::utils::rich_msg::truncate_html(&text,4096))
             .parse_mode(ParseMode::Html);
         if let Some(kb) = markup {
             req = req.reply_markup(kb);
@@ -1521,11 +1525,15 @@ async fn handle_chat_member(
                     "👋 {first} left <b>{chatname}</b>.",
                 )
             });
-        let text = format_member_template(&tpl, &update.old_chat_member.user, &chat_title);
-        let _ = bot
-            .send_message(chat.id, text)
-            .parse_mode(ParseMode::Html)
-            .await;
+        let count=if tpl.contains("{count}") {bot.get_chat_member_count(chat.id).await.ok()} else {None};
+        let text = format_member_template(&tpl, &update.old_chat_member.user, &chat_title,chat_id,count,&state.bot_username());
+        if state.db.setting_bool(chat_id,"cleangoodbye",false) {
+            let last=state.db.setting_i64(chat_id,"last_goodbye_msg",0);
+            if let Ok(id)=i32::try_from(last) {if id>0 {let _=bot.delete_message(chat.id,teloxide::types::MessageId(id)).await;}}
+        }
+        if let Ok(sent)=bot.send_message(chat.id,crate::utils::rich_msg::truncate_html(&text,4096)).parse_mode(ParseMode::Html).await {
+            state.db.set_setting(chat_id,"last_goodbye_msg",&sent.id.0.to_string());
+        }
     }
     Ok(())
 }
@@ -1766,6 +1774,7 @@ async fn handle_callback(bot: Bot, q: CallbackQuery, state: Arc<AppState>) -> Re
             let _ = state.tg_rich.answer_callback(&q.id.0, None, false).await;
             return Ok(());
         }
+        if crate::utils::saved_filters::callback(&bot,&q,&state,data).await {return Ok(());}
         if tools::handle_tools_callback(&bot, &q, &state, data).await? {
             return Ok(());
         }
@@ -1815,6 +1824,18 @@ async fn handle_inline_query(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn greeting_fillings_escape_user_data_without_recursive_expansion() {
+        let user:User=serde_json::from_value(serde_json::json!({"id":7,"is_bot":false,"first_name":"A {id} <x>","last_name":"B & C","username":"tester"})).unwrap();
+        let result=format_member_template("{first}|{last}|{fullname}|{username}|{mention}|{id}|{chatname}|{count}|{chatid}|{botuser}",
+            &user,"Group <x>",-1,Some(22),"ChisaBot");
+        assert!(result.contains("A {id} &lt;x&gt;"));
+        assert!(result.contains("B &amp; C"));
+        assert!(result.contains("@tester"));
+        assert!(result.contains("tg://user?id=7"));
+        assert!(result.ends_with("|7|Group &lt;x&gt;|22|-1|@ChisaBot"));
+    }
 
     #[test]
     fn all_mentions_route_only_to_tagall_not_admin_reports() {

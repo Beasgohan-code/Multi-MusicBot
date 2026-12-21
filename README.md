@@ -413,3 +413,27 @@ Notices/copies are scheduled for deletion after3 minutes while the process runs;
 cleanup is best-effort and needs permissions. Restarts lose AFK state and timers.
 Original media and AFK confirmation/welcome-back messages are not deleted. No live
 Telegram media acceptance is certified. Each event reports at most5 AFK users.
+
+### Saved-message filters and greeting controls
+
+Reply to a message with `/filter keyword` to save a same-chat Telegram source copy.
+Supported entities/custom emoji/media/stickers are copied by Telegram; keep the
+original message available. Only URL keyboards are accepted—callback/payment/
+login actions cannot be safely replayed. Unsupported rich-message types, deleted
+sources and protected content are not guaranteed. Explicit `/filter key text`
+and legacy filters retain plain-text behavior. Button-markup syntax is not yet
+implemented; save a message that already has supported URL buttons instead.
+
+`/unfilter key` removes one. `/unfilterall` and `/removeallfilters` show a styled
+confirmation bound to its requester, message, target chat and2-minute deadline.
+Permissions are rechecked on click. Only unchanged snapshot contents are deleted;
+new keys/changed contents survive. Identical-content remove/recreate is not a
+versioned revision. Confirmation tokens are process-local and expire on restart.
+
+`/welcome` now shows status and a text preview. `/cleangoodbye on|off` cleans the
+previous goodbye; `/botperms` fetches current bot membership/rights. Named greeting
+fillings: `{first}` `{last}` `{fullname}` `{username}` `{mention}` `{id}` `{chatname}`
+`{count}` `{chatid}` `{botuser}`. Values are escaped and never recursively expanded.
+Member count is fetched only if requested (`?` on API failure). Greeting media,
+button-markup parsing, rich rules and universal rich-message preservation remain
+unfinished. No CI run was inspected or awaited for this increment, as requested.
