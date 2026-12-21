@@ -1110,3 +1110,22 @@ methods return `types::True`, not bool. Removed bool operators; successful
 `True` deserialization is the acknowledgement, while false/malformed replies are
 errors. The failed-kick fixture specifically checks that false cannot advance to
 unban. This preserves the strict success boundary rather than accepting false.
+
+## Personalized management start card
+
+Replaced the private start presentation with the requested management welcome:
+bold welcome plus live bot identity, italic tagline, separately spaced personal
+greeting, short introduction, numbered three-feature list in an expandable quote,
+and Help prompt. Telegram user names are escaped and linked by actual ID, never
+hardcoded to the example account. Shared renderer is used for private /start and
+Back/Home callbacks, preserving static imagery, Add Me/help/support keyboards and
+deep-link help behavior. Group /start status is unchanged.
+
+No manager/worker role registry exists in this checkout; the common bot start
+handler is updated, so deployments running this code share it. This does not
+create a worker service or claim a separate manager factory. Added manager_start
+copy in original7 locales; other locale packs fall back to English for this new
+card, while old start_1 translations are retained intact. New greeting tests cover
+HTML-special names, literal placeholder-like names, quote structure and no-user
+fallback. Two wiring regressions observed RED then PASS. Real Telegram visual
+acceptance remains required; the existing shared caption limit/fallback applies.
