@@ -46,7 +46,7 @@ const ALL_MANAGE_CMDS: &[&str] = &[
     "blacklist", "addblacklist", "unblacklist", "blacklistmode", "blsticker",
     "addblsticker", "unblsticker", "rmblsticker", "blstickermode",
     "locktypes", "lock", "unlock", "locks", "nightmode", "rmnight",
-    "setflood", "setfloodmode", "flood", "biolink", "biofree", "biounfree",
+    "setflood", "setfloodmode", "setfloodtimer", "floodmode", "clearflood", "flood", "biolink", "biofree", "biounfree",
     "biofreelist", "antiedit", "abuse", "abusestats", "nsfw", "nsfwfree",
     "nsfwunfree", "nsfwlist", "autodemote", "setautodemote", "cleanblue",
     "ignoreblue", "unignoreblue", "listblue", "lockdown", "del", "purge",
@@ -67,7 +67,7 @@ const ALL_MANAGE_CMDS: &[&str] = &[
 /// Python me bina admin check wale (U) commands.
 const PUBLIC_CMDS: &[&str] = &[
     "admins", "staff", "bots", "pinned", "kickme", "warns", "blacklist",
-    "blsticker", "locktypes", "locks", "flood", "biofreelist", "abusestats",
+    "blsticker", "locktypes", "locks", "biofreelist", "abusestats",
     "nsfwlist", "listblue", "mediastatus", "msgstatus", "rules", "get",
     "notes", "saved", "filters", "approved", "approval", "report",
     "logchannel", "disconnect", "connection", "id", "info", "afk",
@@ -1784,48 +1784,70 @@ pub async fn handle_manage_command(
         }
 
         // ── Security ──
-        "setflood" => {
-            let a = args.trim().to_ascii_lowercase();
-            if a.is_empty() {
-                let limit = state.db.setting_i64(chat_id, "flood_limit", 0);
-                say(bot, reply_chat, format!("{} {}", pe("CHECK"), trf(state, &lang, "manage_flood_limit", &[&if limit > 0 { limit.to_string() } else { tr(state, &lang, "manage_off_lower") }]))).await?;
-            } else if matches!(a.as_str(), "off" | "0" | "disable") {
-                state.db.set_setting(chat_id, "flood_limit", "0");
-                say(bot, reply_chat, format!("{} {}", pe("CHECK_CIRCLE"), tr(state, &lang, "manage_antiflood_off"))).await?;
-            } else {
-                match a.parse::<i64>() {
-                    Ok(n) if (2..=100).contains(&n) => {
-                        state.db.set_setting(chat_id, "flood_limit", &n.to_string());
-                        say(bot, reply_chat, format!("{} {}", pe("CHECK_CIRCLE"), trf(state, &lang, "manage_flood_limit_set", &[&n.to_string()]))).await?;
-                    }
-                    _ => return usage(bot, reply_chat, state, &lang, &tr(state, &lang, "manage_usage_setflood")).await,
-                }
+        "setflood" | "setfloodtimer" | "setfloodmode" | "floodmode" | "clearflood" | "flood" => {
+            use crate::utils::antiflood::{self, Config};
+            // Migrate existing 10-second behavior only when an admin explicitly saves.
+            let mut config = antiflood::load(&state.db, chat_id).unwrap_or_else(|| {
+                let old = state.db.setting_i64(chat_id, "flood_limit", 0);
+                if (2..=100).contains(&old) {
+                    Config { timed_count:old as usize, window:10,
+                        action:state.db.get_setting(chat_id,"flood_mode").unwrap_or_else(||"mute".into()),
+                        ..Config::default() }
+                } else { Config::default() }
+            });
+            if cmd == "flood" || (cmd == "setflood" && args.trim().is_empty()) {
+                say(bot,reply_chat,format!(
+                    "🌊 <b>Antiflood</b>\nConsecutive: {}\nTimer: {} messages / {}s\nAction: {} (temporary: {}s)\nClear tracked flood messages: {}\nCounters are process-local; admins and approved users are exempt.",
+                    config.consecutive,config.timed_count,config.window,escape_html(&config.action),config.duration,config.clear)).await?;
+                return Ok(true);
             }
-        }
-        "setfloodmode" => {
-            return handle_mode(bot, reply_chat, state, &lang, chat_id, "flood_mode", "setfloodmode", args, &["mute", "kick", "ban"], "mute").await;
-        }
-        "flood" => {
-            let limit = state.db.setting_i64(chat_id, "flood_limit", 0);
-            let mode = state.db.get_setting(chat_id, "flood_mode").unwrap_or_else(|| "mute".to_string());
-            say(
-                bot,
-                reply_chat,
-                trf(
-                    state,
-                    &lang,
-                    "manage_flood_status",
-                    &[
-                        &if limit > 0 {
-                            trf(state, &lang, "manage_flood_on", &[&limit.to_string()])
-                        } else {
-                            tr(state, &lang, "manage_flood_off")
-                        },
-                        &mode,
-                    ],
-                ),
-            )
-            .await?;
+            let words=args.split_whitespace().map(str::to_ascii_lowercase).collect::<Vec<_>>();
+            let off=words.len()==1 && matches!(words[0].as_str(),"off"|"no"|"0"|"disable");
+            let valid = match cmd {
+                "setflood" => {
+                    if off { config.consecutive=0; config.timed_count=0; true }
+                    else if words.len()==1 {
+                        if let Ok(n)=words[0].parse::<usize>() {
+                            config.consecutive=n; (2..=100).contains(&n)
+                        } else { false }
+                    } else { false }
+                }
+                "setfloodtimer" => {
+                    if off { config.timed_count=0; true }
+                    else if words.len()==2 {
+                        match (words[0].parse::<usize>(),antiflood::duration(&words[1],1,3600)) {
+                            (Ok(n),Some(secs)) if (2..=100).contains(&n) => { config.timed_count=n;config.window=secs;true }
+                            _=>false,
+                        }
+                    } else { false }
+                }
+                "clearflood" => {
+                    if words.len()==1 {
+                        if let Some(value)=parse_on_off(&words[0]) { config.clear=value;true } else {false}
+                    } else {false}
+                }
+                _ => {
+                    if words.is_empty() || words.len()>2 {false}
+                    else {
+                        let temporary=matches!(words[0].as_str(),"tban"|"tmute");
+                        let action_ok=["ban","mute","kick","tban","tmute","delete"].contains(&words[0].as_str());
+                        if temporary && words.len()==2 {
+                            if let Some(secs)=antiflood::duration(&words[1],60,365*86400) {
+                                config.action=words[0].clone();config.duration=secs;true
+                            } else {false}
+                        } else if !temporary && action_ok && words.len()==1 {
+                            config.action=words[0].clone();true
+                        } else {false}
+                    }
+                }
+            };
+            if !valid || !config.validate() {
+                say(bot,reply_chat,"🌊 Usage: /setflood &lt;2–100/off/no&gt;; /setfloodtimer &lt;2–100&gt; &lt;1s–1h&gt; (or off); /floodmode ban|mute|kick|delete OR tban|tmute &lt;1m–365d&gt;; /clearflood yes|no. Example: /floodmode tban 3d".into()).await?;
+            } else if antiflood::save(&state.db,chat_id,&config).await.is_ok() {
+                say(bot,reply_chat,"🌊 Antiflood settings saved to MongoDB. Use /flood to inspect.".into()).await?;
+            } else {
+                say(bot,reply_chat,"⚠️ Antiflood settings were not confirmed saved. Please check MongoDB availability and use /flood before retrying.".into()).await?;
+            }
         }
         "biolink" => {
             return handle_toggle(bot, reply_chat, state, &lang, chat_id, "biolink", "biolink", args, false).await;

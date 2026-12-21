@@ -25,7 +25,7 @@ use teloxide::types::{
 };
 use tracing::info;
 
-const PREFIXES: &[char] = &['/', '!', '%', ',', '@', '#'];
+const PREFIXES: &[char] = &['/', '.', '!', '%', ',', '@', '#'];
 
 fn t(state: &AppState, lang: &str, key: &str) -> String {
     state.i18n.get(lang, key)
@@ -566,6 +566,7 @@ async fn enforce_message(
     anon_admin: bool,
 ) -> bool {
     let chat_id = msg.chat.id.0;
+    crate::utils::antiflood::interrupt(chat_id,msg.from.as_ref().map(|u|u.id.0));
     let Some(sender) = msg.from.as_ref() else {
         return false;
     };
@@ -581,7 +582,9 @@ async fn enforce_message(
         .unwrap_or_default();
     let bl_words = db.blacklist_words(chat_id);
     let blstickers = setting_word_list(state, chat_id, "blstickers");
-    let flood_limit = db.setting_i64(chat_id, "flood_limit", 0);
+    let flood_config = crate::utils::antiflood::load(db, chat_id);
+    let upgraded_flood = db.get_setting(chat_id, crate::utils::antiflood::KEY).is_some();
+    let flood_limit = if upgraded_flood { 0 } else { db.setting_i64(chat_id, "flood_limit", 0) };
     let biolink = db.setting_bool(chat_id, "biolink", false);
     let abuse = db.setting_bool(chat_id, "abuse", false);
     let nsfw = db.setting_bool(chat_id, "nsfw", false);
@@ -594,6 +597,7 @@ async fn enforce_message(
         || !bl_words.is_empty()
         || !blstickers.is_empty()
         || flood_limit >= 2
+        || flood_config.as_ref().is_some_and(|c| c.enabled())
         || biolink
         || abuse
         || nsfw
@@ -603,9 +607,11 @@ async fn enforce_message(
         return false;
     }
     if privileged || anon_admin || db.is_approved(chat_id, user_id) {
+        crate::utils::antiflood::interrupt(chat_id,None);
         return false;
     }
     if is_admin_cached(bot, state, chat_id, user_id).await {
+        crate::utils::antiflood::interrupt(chat_id,None);
         return false;
     }
 
@@ -689,6 +695,22 @@ async fn enforce_message(
         };
         if has_link {
             let _ = bot.delete_message(msg.chat.id, msg.id).await;
+            return true;
+        }
+    }
+
+    // Upgraded flood path; legacy fixed-window settings remain unchanged until saved.
+    if let Some(config) = flood_config.as_ref() {
+        if let Some(ids) = crate::utils::antiflood::observe(chat_id,user_id,msg.id.0,chrono::Utc::now().timestamp(),config) {
+            match crate::utils::antiflood::apply_flood_action(bot,msg.chat.id,user_id,msg.id.0,&ids,config).await {
+                Ok(()) => {
+                    let notice=format!("🌊 Antiflood action confirmed: <b>{}</b> for {}.",
+                        escape_html(&config.action),user_mention_html(sender));
+                    let _ = bot.send_message(msg.chat.id,crate::utils::rich_msg::truncate_html(&notice,4096))
+                        .parse_mode(ParseMode::Html).await;
+                }
+                Err(_) => { tracing::warn!("Antiflood action unconfirmed; not retried"); }
+            }
             return true;
         }
     }

@@ -58,6 +58,12 @@ jobs:
         run: |
           set -o pipefail
           cargo test --locked --features voice-native real_mongo_atomic_claim_is_scoped_and_durable -- --include-ignored 2>&1 | tee native-test.log
+      - name: Test antiflood persistence against isolated real MongoDB
+        env:
+          GUARDIAN_TEST_MONGO_URI: mongodb://127.0.0.1:27017
+        run: |
+          set -o pipefail
+          cargo test --locked --features voice-native real_mongo_antiflood_settings_are_scoped_and_durable -- --include-ignored 2>&1 | tee native-test.log
       - name: Build deployable native release
         run: |
           set -o pipefail

@@ -1069,3 +1069,38 @@ Python and LGPL-3.0. They are not drop-in replacements for this Rust Teloxide /
 Ferogram deployment. No code/dependency imported and no performance superiority
 inferred from project descriptions. A transport rewrite is not justified by one
 20.6-second image-inclusive probe; live stage timings are still required.
+
+## Antiflood feature completion
+
+Added admin-only `/setfloodtimer`, `/floodmode`, `/clearflood` and restricted `/flood`
+settings inspection to the existing management permission gate. `/setfloodmode`
+remains an alias; dot prefix now routes through the shared command parser.
+`/setflood 7` configures consecutive eligible messages; another sender (including
+an exempt sender) interrupts that run. `/setfloodtimer 10 30s` counts each user's
+messages in a half-open sliding window. Either detector can trigger. `/setflood
+no|off` disables both; `/setfloodtimer off` disables only the timer. Counts2–100,
+windows1s–1h; tban/tmute require explicit1m–365d duration, strictly validated,
+not clamped into Telegram's accidental-permanent range. New configs default to
+delete; legacy fixed10s settings/mute default remain active until an explicit save.
+
+Actions ban/mute/kick/tban/tmute/delete use acknowledged Bot API operations.
+Kick unbans only after a confirmed ban; false/error/uncertain replies do not earn
+success notices or retries. Clearflood deletes only recorded messages belonging
+to the triggering user; cleanup errors are logged separately, not called success.
+It cannot recover messages predating a restart, removed counters or bot visibility.
+
+New configuration is one Mongo document per chat with deterministic unique _id;
+cache publishes after acknowledged persistence, with explicit failure reply.
+Configuration counters reset on save/change. Existing settings hydration restores
+configs on boot. Counters are atomic per-chat/process and bounded (4096 chats,
+1000 active timed senders per chat,100-message thresholds); overflow drops new
+tracking rather than inventing punishments. Replay/out-of-order messages ignored.
+No distributed counter coordination; cached admin exemptions retain their existing
+staleness limits. Earlier enforcement rules may consume a message before counting.
+Multi-bot Mongo database isolation remains a deployment requirement.
+
+Added native tests for boundaries, duplicates, other senders/chats, reset/config
+change, timer expiration, exemptions, failed-save publication, temporary API expiry
+and failed-kick handling; an isolated real-Mongo persistence/restart/chat-scope
+test is wired into CI. Local API fixtures are not live Telegram acceptance.
+Help extended in original7 locales; new operational notices remain English.

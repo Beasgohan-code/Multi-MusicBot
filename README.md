@@ -335,3 +335,23 @@ Saved media-note captions and explicit `/report` output now pass through the
 premium/Unicode HTML boundary too. Images, unknown emoji and other direct paths
 are not automatically converted. Keep `PREMIUM_EMOJIS=false` if your bot cannot
 send custom emoji; permissions/eligibility are not granted by this preference.
+
+### Antiflood controls (chat moderators)
+
+- `/flood` — inspect settings (also `.flood`).
+- `/setflood 7` — trigger at seven consecutive eligible messages.
+- `/setflood off` or `/setflood no` — disable both detectors.
+- `/setfloodtimer 10 30s` — trigger at ten messages from one user inside30s;
+  `/setfloodtimer off` disables only this detector.
+- `/floodmode ban|mute|kick|delete` — permanent action or delete-only.
+- `/floodmode tban 3d` / `/floodmode tmute 1h` — temporary action.
+- `/clearflood yes|no` — additionally delete the user's tracked flood messages.
+- `/setfloodmode` remains an alias for `/floodmode`.
+
+New setups default to **delete**. Counts:2–100; timer windows:1s–1h; temporary
+actions:1m–365d. Existing fixed-window configurations keep their old behavior until
+an admin saves an upgraded configuration. Settings require Mongo acknowledgement;
+message counters are process-local and reset on restart/configuration change.
+Admins, owner/sudo and approved users remain exempt. The bot needs Telegram delete,
+ban/restrict permissions for the selected action. Cleanup is best-effort and
+cannot delete messages it never tracked; live Telegram acceptance is still needed.
