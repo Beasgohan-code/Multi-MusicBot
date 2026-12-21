@@ -65,6 +65,8 @@ anyhow = "1"
 thiserror = "2"
 
 [dev-dependencies]
+# Existing Tokio dependency: virtual-time unit tests only, no new package.
+tokio = { version = "1.43", features = ["test-util"] }
 wiremock = "0.6"
 tempfile = "3"
 tower = { version = "0.5", features = ["util"] }

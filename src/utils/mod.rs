@@ -16,3 +16,5 @@ pub mod keep_alive;
 pub mod tag_sessions;
 
 pub mod antiflood;
+
+pub mod afk;

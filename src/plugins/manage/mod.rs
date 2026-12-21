@@ -61,7 +61,7 @@ const ALL_MANAGE_CMDS: &[&str] = &[
     "approved", "approval", "unapproveall", "reports", "report", "tagall",
     "all", "mentionall", "canceltag", "tagoff", "tagstatus", "setlog", "unsetlog",
     "logchannel", "connect", "disconnect", "connection", "export", "import",
-    "id", "info", "afk",
+    "id", "info", "afk", "brb",
 ];
 
 /// Python me bina admin check wale (U) commands.
@@ -70,7 +70,7 @@ const PUBLIC_CMDS: &[&str] = &[
     "blsticker", "locktypes", "locks", "biofreelist", "abusestats",
     "nsfwlist", "listblue", "mediastatus", "msgstatus", "rules", "get",
     "notes", "saved", "filters", "approved", "approval", "report",
-    "logchannel", "disconnect", "connection", "id", "info", "afk",
+    "logchannel", "disconnect", "connection", "id", "info", "afk", "brb",
     // connect ke andar target-group admin check hota hai.
     "connect",
 ];
@@ -657,7 +657,7 @@ pub async fn handle_manage_command(
     };
     let chat_id: i64 = match (is_private, connected) {
         (true, Some(target))
-            if !matches!(cmd, "connect" | "disconnect" | "connection" | "afk" | "info" | "id") =>
+            if !matches!(cmd, "connect" | "disconnect" | "connection" | "afk" | "brb" | "info" | "id") =>
         {
             target
         }
@@ -2981,10 +2981,10 @@ pub async fn handle_manage_command(
             }
             say(bot, reply_chat, lines.join("\n")).await?;
         }
-        "afk" => {
+        "afk" | "brb" => {
             if let Some(u) = msg.from.as_ref() {
                 let reason = args.trim().chars().take(300).collect::<String>();
-                state.db.afk_cache.insert(u.id.0,(reason.clone(),Utc::now().timestamp()));
+                state.db.afk_cache.insert(u.id.0,crate::utils::afk::Status::from_message(msg,&reason));
                 say(bot,reply_chat,crate::utils::ui_cards::afk_card(
                     &tr(state,&lang,"afk_status_set"),u.id.0,&u.full_name(),"",
                     &tr(state,&lang,"afk_status_reason"),&reason,

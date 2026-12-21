@@ -1085,9 +1085,10 @@ async fn handle_message(bot: Bot, msg: Message, state: Arc<AppState>) -> Respons
     }
 
     // ── AFK: clear own status (+ welcome back), `brb` sets it ──
-    let setting_afk = text_lower == "brb"
-        || text_lower.starts_with("brb ")
-        || parse_command(text).is_some_and(|(command,_)| command == "afk");
+    let bare_afk=crate::utils::afk::bare_reason(text);
+    let setting_afk = bare_afk.is_some() || parse_command_full(text).is_some_and(|(command,_,mention)|
+        (command == "afk" || command == "brb")
+        && mention.is_none_or(|name|name.eq_ignore_ascii_case(&state.bot_username())));
     if sender_id != 0 && !setting_afk {
         if let Some((_, since)) = state.db.afk_cache.remove(&sender_id) {
             if is_group && !setting_afk {
@@ -1098,7 +1099,7 @@ async fn handle_message(bot: Bot, msg: Message, state: Arc<AppState>) -> Respons
                             msg.chat.id,
                             crate::utils::rich_msg::truncate_html(&crate::utils::ui_cards::afk_card(
                                 &t(&state,&lang,"afk_status_return"),u.id.0,&u.full_name(),
-                                &fmt_duration(chrono::Utc::now().timestamp().saturating_sub(since.1)),
+                                &fmt_duration(chrono::Utc::now().timestamp().saturating_sub(since.since)),
                                 &t(&state,&lang,"afk_status_reason"),"",
                             ),4096),
                         )
@@ -1109,14 +1110,13 @@ async fn handle_message(bot: Bot, msg: Message, state: Arc<AppState>) -> Respons
             }
         }
     }
-    if text_lower == "brb" || text_lower.starts_with("brb ") {
+    if let Some(reason) = bare_afk {
         if let Some(u) = msg.from.as_ref() {
             let lang = state.db.get_lang(chat_id).await;
-            let reason = text.trim()[3..].trim().chars().take(300).collect::<String>();
             state
                 .db
                 .afk_cache
-                .insert(u.id.0, (reason.clone(), chrono::Utc::now().timestamp()));
+                .insert(u.id.0, crate::utils::afk::Status::from_message(&msg,&reason));
             let _ = bot
                 .send_message(
                     msg.chat.id,
@@ -1133,14 +1133,14 @@ async fn handle_message(bot: Bot, msg: Message, state: Arc<AppState>) -> Respons
     }
 
     // ── AFK mention/reply notification ──
-    if is_group && !text.is_empty() {
+    if is_group {
         let mut targets: Vec<u64> = Vec::new();
         if let Some(reply) = msg.reply_to_message() {
             if let Some(u) = reply.from.as_ref() {
                 targets.push(u.id.0);
             }
         }
-        for entity in msg.entities().into_iter().flatten() {
+        for entity in msg.entities().into_iter().flatten().chain(msg.caption_entities().into_iter().flatten()) {
             if let MessageEntityKind::TextMention { user } = &entity.kind {
                 targets.push(user.id.0);
             }
@@ -1156,33 +1156,30 @@ async fn handle_message(bot: Bot, msg: Message, state: Arc<AppState>) -> Respons
             }
         }
         let mut seen: HashSet<u64> = HashSet::new();
-        let mut afk_hits: Vec<(u64, String, i64)> = Vec::new();
+        let mut afk_hits: Vec<(u64, crate::utils::afk::Status)> = Vec::new();
         for target in targets {
             if target == sender_id || !seen.insert(target) {
                 continue;
             }
             if let Some(entry) = state.db.afk_cache.get(&target) {
-                let (reason, since) = entry.value().clone();
-                afk_hits.push((target, reason, since));
+                afk_hits.push((target, entry.value().clone()));
             }
         }
         if !afk_hits.is_empty() {
             let lang = state.db.get_lang(chat_id).await;
+            afk_hits.truncate(5);
             let lines: Vec<String> = afk_hits
                 .iter()
-                .map(|(target, reason, since)| {
+                .map(|(target, status)| {
                     crate::utils::ui_cards::afk_card(
-                        &t(&state,&lang,"afk_status_mention"),*target,&target.to_string(),
-                        &fmt_duration(chrono::Utc::now().timestamp().saturating_sub(*since)),
-                        &t(&state,&lang,"afk_status_reason"),reason,
+                        &t(&state,&lang,"afk_status_mention"),*target,&status.name,
+                        &fmt_duration(chrono::Utc::now().timestamp().saturating_sub(status.since)),
+                        &t(&state,&lang,"afk_status_reason"),&status.reason,
                     )
                 })
                 .collect();
-            let _ = bot
-                .send_message(msg.chat.id, crate::utils::rich_msg::truncate_html(&lines.join("\n\n"),4096))
-                .parse_mode(ParseMode::Html)
-                .reply_parameters(ReplyParameters::new(msg.id))
-                .await;
+            let attachments=afk_hits.iter().filter_map(|(_,status)|status.media_for(chat_id)).collect();
+            crate::utils::afk::send_notification(&bot,&msg,&lines.join("\n\n"),attachments).await;
         }
     }
 

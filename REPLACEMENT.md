@@ -1230,3 +1230,37 @@ required before that panel can safely ship. This is not "everything faster/done"
 Native CI caught that locked Teloxide has no ChatMemberKind::can_invite_users()
 convenience method. The raid bot-rights check now explicitly accepts Owner or
 Administrator.can_invite_users, rejecting other kinds and lookup errors.
+
+## AFK shortcuts, attachments and timed notice cleanup
+
+Added /brb and .brb as public aliases, plus exact unprefixed `off [reason]` alongside
+`brb [reason]`. Prefix AFK detection now honors the target bot username, so a
+command addressed to another bot is not considered our status update. Preserved
+styled linked-name confirmation/return and optional escaped300-character reasons.
+Status is a single atomic map entry (reason,time,name,optional attachment) rather
+than split maps, so replacement/return removes the associated attachment too.
+
+Reply to supported photo/video/GIF/sticker/audio/voice/document with /afk or its
+aliases to capture a Telegram file ID. Protected content and non-media replies
+are excluded. Media is reused only in its source chat; cross-chat AFK status is
+still visible under the existing user-global AFK model, but private attachments
+are never broadcast to other groups. No new downloads or third-party URLs used.
+No attachment on a replacement command clears the old attachment. Notices now
+use stored display names, support caption mentions and media-only replies, dedup
+recipients, and cap each incoming event at5 AFK users/attachment copies.
+
+Mention/reply text and each successfully acknowledged attachment copy get their
+own180s best-effort deletion timer from acknowledgement. Text is sent first;
+failed/ambiguous attachment sends do not retry, and no deletion is scheduled for
+an unknown ID. AFK confirmation/return messages and original media are not deleted.
+Timers and AFK state remain process-local: restarts/crashes can leave notices;
+missing delete rights/API failures are logged, not reported as cleanup success.
+No durable auto-delete guarantee or live Telegram media acceptance claimed.
+
+Native tests cover7 media types, protected/unsupported media, same/cross-chat scope,
+exact/unicode/length-bounded bare triggers and virtual-time180s scheduling. Added
+Tokio test-util as a dev-only feature on the existing dependency (MIT; no package
+change). Existing styled-card tests retained; original7 AFK help packs updated.
+Other locale packs retain old help text. Prior moderation increment native CI
+50756431287 completed successfully before this AFK work; not evidence for this
+new increment, which needs its own native run.

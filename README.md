@@ -399,3 +399,17 @@ and are not synchronized between replicas. These commands require chat moderatio
 permission. Live Telegram acceptance is not certified. The requested three-page
 promotion-rights selector is **not implemented**; current promote/fullpromote
 remain direct actions with their existing permission set, not all Telegram rights.
+
+### AFK shortcuts and attachments
+
+Use `/afk [reason]`, `.afk [reason]`, `/brb [reason]`, `brb [reason]`, or plain
+`off [reason]`. Reply to a photo, video, GIF, sticker, audio, voice or document to
+attach it. Protected content is excluded and attachments are reused **only in the
+same chat**. Replacing AFK without a media reply removes the prior attachment.
+Normal messages clear AFK. Reasons are optional and limited to300 characters.
+
+Replies/mentions show name, duration and reason, with an attached copy if allowed.
+Notices/copies are scheduled for deletion after3 minutes while the process runs;
+cleanup is best-effort and needs permissions. Restarts lose AFK state and timers.
+Original media and AFK confirmation/welcome-back messages are not deleted. No live
+Telegram media acceptance is certified. Each event reports at most5 AFK users.

@@ -8,7 +8,7 @@ class AfkCards(unittest.TestCase):
             self.assertIn('afk_card(',s)
             self.assertIn('afk_status_set',s)
         s=(R/'src/plugins/manage/mod.rs').read_text()
-        block=s.split('        "afk" => {',1)[1].split('_ => return Ok(false)',1)[0]
+        block=s.split('        "afk" | "brb" => {',1)[1].split('_ => return Ok(false)',1)[0]
         self.assertNotIn('"AFK".to_string()',block)
     def test_status_update_does_not_clear_existing_afk(self):
         s=(R/'src/core/bot/mod.rs').read_text()

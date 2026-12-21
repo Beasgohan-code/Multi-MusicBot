@@ -102,7 +102,7 @@ pub struct Database {
     warn_update_locks: std::sync::Arc<DashMap<(i64,u64),std::sync::Arc<tokio::sync::Mutex<()>>>>,
     pub warns_cache: std::sync::Arc<DashMap<(i64, u64), Vec<String>>>,
     pub locks_cache: std::sync::Arc<DashMap<i64, HashSet<String>>>,
-    pub afk_cache: std::sync::Arc<DashMap<u64, (String, i64)>>,
+    pub afk_cache: std::sync::Arc<DashMap<u64, crate::utils::afk::Status>>,
     pub rules_cache: std::sync::Arc<DashMap<i64, String>>,
     pub notes_cache: std::sync::Arc<DashMap<(i64, String), String>>,
     pub filters_cache: std::sync::Arc<DashMap<(i64, String), String>>,
