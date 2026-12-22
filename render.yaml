@@ -1,0 +1,31 @@
+# Single bot consumer: do not scale horizontally with the same bot/session credentials.
+services:
+  - type: web
+    name: multi-musicbot
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /health
+    numInstances: 1
+    autoDeploy: false
+    envVars:
+      - key: PORT
+        value: "10000"
+      - key: API_ID
+        sync: false
+      - key: API_HASH
+        sync: false
+      - key: BOT_TOKEN
+        sync: false
+      - key: STRING_SESSIONS
+        sync: false
+      - key: MONGO_DB_URI
+        sync: false
+      - key: OWNER_ID
+        sync: false
+      - key: LOGGER_ID
+        sync: false
+      - key: MEDIA_API_URL
+        value: https://www.aoinetwork.in
+      - key: MEDIA_API_KEY
+        sync: false

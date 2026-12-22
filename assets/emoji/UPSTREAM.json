@@ -1,0 +1,36 @@
+{
+  "repository": "https://github.com/Beasgohan-code/Fiona",
+  "commit": "3a56002f9ed74d209c5ea2e1a4008b29c848a410",
+  "license": "licenses/Fiona-AoiMusic-MIT.txt",
+  "files": {
+    "assets/emoji/summon.json": {
+      "source": "music/AoiMusic/utils/emoji_pack_summon.json",
+      "sha256": "21587ed7d9b89c0f9c22b8e12a83cf75bbaa84827ab8c28d1234c4d3bd38efb6",
+      "entries": 60
+    },
+    "assets/emoji/rijif.json": {
+      "source": "music/AoiMusic/utils/emoji_pack_rijif.json",
+      "sha256": "cc0eea7b4b3a6060c4ed722718dbf85b837cdb51dd3be9e56958d2b74b74d6bb",
+      "entries": 200
+    },
+    "assets/emoji/news.json": {
+      "source": "music/AoiMusic/utils/emoji_pack_news.json",
+      "sha256": "83bf8e8d505ea2f3811c6ef6c2f93355aadaca013e189e84063b827522631afa",
+      "entries": 100
+    },
+    "assets/emoji/nyxa.json": {
+      "source": "music/AoiMusic/utils/emoji_pack_nyxa.json",
+      "sha256": "c39cf9d47252d17000b62dc0175302443c5df8c71966d33e7cec2122607edb5d",
+      "entries": 25
+    }
+  },
+  "derivedFiles": {
+    "assets/emoji/base.json": {
+      "source": "music/AoiMusic/utils/custom_emoji_pack.py",
+      "sourceSha256": "6781d071dd1379e1cf681c8f2ac137a032ea8903ad2ffbf3fc9376755e73952f",
+      "sha256": "7a8d59c2f866d8d1dac5da3e5bbc38aff698714adf27e84ac283c4e97fd21f3b",
+      "entries": 147,
+      "method": "ast.literal_eval of initial CUSTOM_EMOJI_ENTRIES list; no code execution"
+    }
+  }
+}

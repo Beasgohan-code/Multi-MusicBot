@@ -1,0 +1,279 @@
+{
+  "repository": "https://github.com/MrZyro/AoiRustTgMusicBot",
+  "commit": "ec4444f3cd65c477fa006688f8546708d8539445",
+  "notes": "79 upstream files imported at pinned commit. Original hashes retained in files; localChanges records intentional branding patches. Original project attribution and MIT package declaration preserved. Technical identifiers and external service identity remain unchanged.",
+  "files": {
+    ".dockerignore": "57e88b3c35f312d451f92d1b29d14d186b8ed4943bf3e938ceef5210f3d83b44",
+    ".env.example": "bdd5ee8c86e041381b8bdfa594700bdcf1a5acc12bf796ce59d5d8ac98e23a04",
+    ".github/workflows/release.yml": "7a0bb4631520d030dee1f9f0b5a3c00f891fe167b444a75ce70c652c6962ed58",
+    ".gitignore": "09a427ee32b39ef8c25a4d6123fa7831df2dba34b04aa68c439014c84d3ff156",
+    "Cargo.lock": "c4ec68ff1934bd588a453c2503f835d602e07a7f2eaeb53e2c64a2bcf937be1d",
+    "Cargo.toml": "e636df4ab7b87be409aedbc7273be5f1e9e8feb2f4c07b4ede39ddeb2d01da0a",
+    "Dockerfile": "c50e5a497bfe111b71e55089df2b7204ebc57a716f08c07fbfb82486311452b1",
+    "FIXES.md": "cecadfc4ecdfdce48f3871443e600529047719644d2364265100623f18ac1e15",
+    "Procfile": "b3c2b411ffea446a33a86f1dfb5bfe31356bfcb23e9a999c9e83211924cc9295",
+    "README.md": "bdfe82e992d4a93870465ecaf44d8e688f522fc0f5508bc1b412efcb41ffe773",
+    "aoi.json": "19ff6c07d2cf94c847e51d8a1d5018dec87c2d5a053c98d1125a54f605d09829",
+    "app.json": "c041f90755e6660503f8e2688c6f2209e7301b3a2fd0ca87fa39c70f71e26a35",
+    "assets/assfont.ttf": "e92aceba3c95fabe12edf01ae248f613f6d97eef3bdb7009200cb3fae53df609",
+    "assets/font.ttf": "3d081a1e7273a2d8ff6632187a73624e639f78586a14c227a27067c2b6be8353",
+    "assets/font2.ttf": "2cb35ce1a08cfbff367f8f4d7960fe7754abc0460f0f4d7ac46d3af924a9d0f3",
+    "assets/now_playing_base.png": "62d5b953b84580fbdf84cb4ded61952eba8e3768c2b2186022db9ecf32d0f1c8",
+    "assets/now_playing_template.html": "a492e219419198b08a9ee1953d1f6e4dc36cf06f6892e48b52b962623a9f9016",
+    "cookies/example.txt": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+    "heroku.yml": "f5655bda8968d75fc9125e1f83133bcfc7c1f47bd1fdf2183600b59db3841f87",
+    "src/config/mod.rs": "63b4cc9ee82a1015d55781b4cb89d125a58f6f3b8e5e45ba4d5ddfc66eeb98b2",
+    "src/core/bot/mod.rs": "2529b466b6c36a3e039ea6727c6ad5c153bcbb06d16090a3be803aed6c8ee489",
+    "src/core/database/mod.rs": "d1195478ecb645906118d725be8bfe9b155bcf72db71adcbcc9fce26ce9c7e62",
+    "src/core/media_api/mod.rs": "6ddbf0563e3bd2734980ecef5aa886968ef86c1ac0b0ddaeb71ab2f667ff917b",
+    "src/core/mod.rs": "d3b5d04475a17c34d55ca894ed00859af939ba67912163a5d76cf4abff17f04b",
+    "src/core/music/mod.rs": "4dc5af1302746c388eb636553b4e3674d50247e90cc4865efd2b7e3fe733dab8",
+    "src/core/userbot/mod.rs": "1109b4ed7c12df59a5d745ad6f1bf795ca1b711faf8200d638116578eb494dce",
+    "src/core/voice/mod.rs": "0c6ef19da2d9b8744e1c2271b1adcf9d39b866a4bb886dad11f00bd1864a4972",
+    "src/lib.rs": "deacff3c121a31d3df4362d4a6272111518a705c47200d29c83ff58e1417d608",
+    "src/main.rs": "a2f5aff270982de216143acf7b92d90f5208102b89feb1e74cbb8212fcc53286",
+    "src/platforms/apple.rs": "a56e975e15329f00809461ddc1b469a820d48591ea745442ec54523fd708ae67",
+    "src/platforms/carbon.rs": "9da12d6cef8bad4f512df18fec2e20050863f4c51cd1929dfd9884b7f482fb52",
+    "src/platforms/jiosaavn.rs": "f91d801a1795b350fb56d84bbe6fb343ea0d30474c21b84b18ab87348b59a7f5",
+    "src/platforms/mod.rs": "895ceb80b0fa6783eeb77e048aad39c8ae1263535e4560cf48a41ef9e676f90a",
+    "src/platforms/radio.rs": "1d2eb5c8312f52f6f10cad1d520d2ee115e2cdcad7ca91c475586f2659e46fd3",
+    "src/platforms/resso.rs": "784c7769e4407bf91e196315c8f4754f8dcd9a61f120c3d7b5d8602a091d5f88",
+    "src/platforms/soundcloud.rs": "2cf3e540ceb1918ec3d7acffa5d67de2c7856707c0d8510e425a0115f320b664",
+    "src/platforms/spotify.rs": "4e3a3180627337910eab739f740d864e11a845158edf60f94d0f207546e5646a",
+    "src/platforms/telegram.rs": "f366a011ed63ccf288e0fc34e5e66304e415917416e8423c32f544a8053b409e",
+    "src/platforms/youtube.rs": "b9f8a595f0c40428177e50fa98ce8c689f98467a6f3a7bfb45da2be8545c1518",
+    "src/plugins/admins/mod.rs": "823aabda4a286d10c69fb575398bded18e6a6dd48a091bf4e8cc8cdc51f30407",
+    "src/plugins/manage/mod.rs": "9a47ef39e9ee404501f1403127970db6906ffa8187ac06376d8244e0ee458107",
+    "src/plugins/mod.rs": "ec4e3ea139ff074ff1d0a3fa57f4d934ebac113ace74f154f3b206a7f9936742",
+    "src/plugins/play/mod.rs": "973011672cf0a2c7a7535c2be771ae7d34ac839412cd648ed6bbc47199dd3288",
+    "src/plugins/sudo/mod.rs": "265e926907ede0ea35d2db4ff130e0de7225e5ff9f66cf197c471a3ec4013f0e",
+    "src/plugins/tools/mod.rs": "6fa88cd482397481c9f9b60298c1800f3be052cff68dd72bc90b8b777bee589f",
+    "src/utils/i18n.rs": "3fe16ca9f4383f076f095d404804eb24fb46e270f972c9a7493864e3f4de81d1",
+    "src/utils/inline.rs": "aee9ef930a67e06691e8b21ba3d7954c107c62ac62bcf455fa878b86234eb30b",
+    "src/utils/logbuf.rs": "20497c22de06c094908ac0d6c423b61fd73689ce0be79ecb9854b84c67f0082b",
+    "src/utils/mod.rs": "b77330cce191ba57f812c773a06ec86f629cac550a863f66006c4948b15dbea8",
+    "src/utils/permissions.rs": "c05232b29248de79664fab40af7c6ed25deb8d3f4e5605c60024228ca06dcc47",
+    "src/utils/premium_emoji.rs": "1f7b687aff83cfaaf73605925963ea339d6ea3adec8f6fbd1b43c00d5fc50b8c",
+    "src/utils/rich_msg.rs": "bfb56be1eea6fb7db0d4fe1d744cc34b3269feeffd95bf67413a4ec5256a7350",
+    "src/utils/rich_panels.rs": "95c4fc72edb9342fdc43be0070982603dc1058af4fbff2b32ec52c23ede3f612",
+    "src/utils/sysinfo.rs": "abd910182ba279a1960181c2df5854aab7b6e9d99c16ccf3c601ae82d218b472",
+    "src/utils/thumbnails.rs": "da7a07982832ddb9c6ed8d5c32e929ec73c4abe88aab19fbe754db3c2137ee6f",
+    "src/web/mod.rs": "e7c9c3b4816c3bd972e2089c7919c3df4491ad2b55352e5d61a05c5bb96eece0",
+    "start": "15c1d0b97e8e9d89621fb4a49e8db2ff9845f752f8febafe89d647364dd6bbe0",
+    "strings/__init__.py": "5b43640012967bb50ad4090f237c26a21c1af3f0d085225a254bcc3e9114e385",
+    "strings/cmds/ar.yml": "e76fdcc86b8532bb6bbd79750d4e807c6a10275d18b885566bff46dd612849e5",
+    "strings/cmds/ckb.yml": "640f2b7c5346d6e8208a6eef1e7db00b4781356e8ba5505da7cb0949ff06cd5c",
+    "strings/cmds/en.yml": "1c2daeb6264fd75c8fa7113f54da92e4c323f5f4eaec686cec1efef2434ea046",
+    "strings/cmds/tr.yml": "a653f74c576c862b8633b299995427d509930b5430f42188250bd06ef8f37fe9",
+    "strings/helpers/ar.yml": "2c6e52fdcea871ee9469cb2bf9a277273b814976105f5f0fce687ddbc6bc85d3",
+    "strings/helpers/as.yml": "98f60c289eddafc968a91861986d2d4f9bdeb5e3e88245c3f7b8ecabc4fcbe29",
+    "strings/helpers/ckb.yml": "ab2728aef834d0e932d2e1da43fd3bf56b49e4e9557ec2961b384cae6debe2da",
+    "strings/helpers/en.yml": "8d2f58609203ecfe568e0215cbfce2741e0c4221d2bcff75f412edb9e21d0f00",
+    "strings/helpers/hi.yml": "2cb71c5609165b64e230a439793b1749aa1ff4c5c37ebbe713254e40b2b55b5e",
+    "strings/helpers/my.yml": "1e19651cecd967ccf9445680a0883784cbf275919caf195805be4e301644f6ae",
+    "strings/helpers/tr.yml": "1b68d64e6e9e45c11a067149caf0b3c470ed7bb0a71ec1713fa7092f78f92e99",
+    "strings/langs/ar.yml": "027b83e76ed0f7a310227ba1a40bf91a786c09b2d56870baf52e231111fa402a",
+    "strings/langs/as.yml": "c40292ca42e347943301da5b8c196f582106ba189b92d45b32e8366e640851a8",
+    "strings/langs/ckb.yml": "a85028eabbbf60e85ab1369d90ef273019b856b5b64d3cfcec9fa1480153012a",
+    "strings/langs/en.yml": "a6983cb339edd1f200ee096cb3ca31f7ce4b98bced770cc03f31743871087c64",
+    "strings/langs/hi.yml": "84e65ea70eb6b6f8ea5175e02a1148037ab5b836e149b3738bfc81465eafdf9f",
+    "strings/langs/my.yml": "be185bda7840310197217c21a12dfca9c931275cb4625a0e6e49381f6ffc0fa4",
+    "strings/langs/tr.yml": "9ee85419b40d6616442cd98766db3386efaeaecd0461923ababd3f4ea0aee3f1",
+    "tests/command_inventory.rs": "6b13561aa41fe855fb1da50b5ca927608abe81b1d85f985f61b58600ae64ca1f",
+    "tests/i18n_parity.rs": "53202949c4fdd38808e6000b0aa5374c76ac1abadbd695a5ff780c83b47bb2c3",
+    "tests/integration_tests.rs": "e599012028c2ef8acfbb9514360a2a0a28b55eede940f3e7ccf84fdb078062c3"
+  },
+  "localChanges": {
+    "src/web/mod.rs": {
+      "sha256": "4b238034312f27999fea7f4c543796cf268b868f21d0fca3d62a6e6952035253",
+      "reason": "Rebrand visible bot identity; preserve source attribution and external provider identity. Shutdown-aware process health, no-store response headers and nonblocking authorized metrics collection. Integrated Fiona-style bounded native liveness self-ping and lifecycle aliases. Chisa display branding and rich player presentation; preserve technical identity and attribution."
+    },
+    "src/utils/rich_panels.rs": {
+      "sha256": "8163b0f5f3b53413d29a42f67c549688b4d1501871dc1d4a01ddee9174b143bb",
+      "reason": "Multi MusicBot visible identity; Fiona-inspired transport/discovery ordering, bounded escaped caption metadata and web-only title links; original callbacks retained. Add read-only image snapshots for player aliases without replacing the ticking panel; share existing photo/text delivery. Polish streaming caption and explicit button colors; extend pinned Fiona base emoji data. Compact Started Streaming arrow caption and readable colored transport button labels; actions and Fiona assets preserved. Focused player polish: state-aware captions, bounded metadata fallbacks/profile links, honest stream types and translated duration/status controls. Chisa display branding and rich player presentation; preserve technical identity and attribution. New mobile player layout; exact Stop custom icon and rich/plain serialization contracts."
+    },
+    "src/utils/thumbnails.rs": {
+      "sha256": "5f5b4779b7d0efa4b9fdd59b4f5292715bfb5dedc61d39426c8a701c1959aab5",
+      "reason": "Adapt actual Fiona procedural player renderer: large cover sleeve, vinyl, blurred artwork atmosphere, right metadata, waveform. Not the obsolete shared base PNG. Multi MusicBot branding; existing Rust image stack. Share bounded streaming image downloads to avoid accumulating oversized remote image responses. Local static Quotly routing/help with bounded renderer, protected-source helper reuse and visibility-only shared text drawing helpers; Fiona assets unchanged. Chisa display branding and rich player presentation; preserve technical identity and attribution."
+    },
+    "src/main.rs": {
+      "sha256": "4388a1214d17b265ff07f59327d6db57117340f3904757061d1923e2172c0f9a",
+      "reason": "Rebrand visible bot identity; preserve source attribution and external provider identity. Best-effort opt-in normal shutdown card and Unix SIGTERM dispatcher stop; no cleanup success claims. Shutdown-aware process health, no-store response headers and nonblocking authorized metrics collection. Integrated Fiona-style bounded native liveness self-ping and lifecycle aliases. Rich activity feed: acknowledged registration, membership and bounded asynchronous queue/voice/moderation cards. Chisa display branding and rich player presentation; preserve technical identity and attribution."
+    },
+    "README.md": {
+      "sha256": "7fb0d77893e680ba3eb3c05cd71414e3b557c31236d33e2c4ef616144107b58a",
+      "reason": "Visible rebrand, corrected port/build instructions, optional offline preflight and explicit verification limits. Document optional process health probe / register shared structured UI card formatter. Fresh startup clears offline pending updates; classic rich ping restored on request with accurate timing/resource labels. Real native-rich startup identity table with confirmed-rejection fallback / localized expandable public welcome; accurate runtime state only. Shutdown-aware process health, no-store response headers and nonblocking authorized metrics collection. Integrated Fiona-style bounded native liveness self-ping and lifecycle aliases. Document and verify 40 starter locales and English fallback. Expand 17 starter translation catalogues from pinned MIT Fiona source; missing keys remain explicit. Add and verify pinned translated helper templates for 17 languages. Translate and verify corrected Play and Playlist runtime help in 17 expanded locales. Enable custom emoji preference by default per user request; explicit Unicode override retained. Prefer pinned Fiona supplemental emoji packs and promote shared HTML text glyphs with Unicode compatibility override. Integrate opt-in Mongo-backed Guardian media/edit defender with strict command permissions and help. Polish streaming caption and explicit button colors; extend pinned Fiona base emoji data. Separate @all tag command from admin-report mentions and promote direct moderation/tag text emoji. Record observed successful native both-mode tests, real isolated Mongo test and locked release at 427cfce. Add race-safe tag sessions/status and premium formatting for notes/reports following Aoi source comparison. User-requested cached start MP4, bounded single send and nonblocking served registration. Chisa branding, user-selected static cards, shared start/help MP4 and removal of generated banners. Four-column distinct-emoji Help; unwarn, strict timed mute and acknowledged join-request raid shield. AFK BRB/off shortcuts, same-chat attachments and best-effort 180s notice cleanup. Source-copy filters, scoped destructive confirmation and expanded greeting placeholders/controls. Rich activity feed: acknowledged registration, membership and bounded asynchronous queue/voice/moderation cards. Compact queue-card behavior, privacy and pinned ShizuMusic design-review documentation. Compact Started Streaming arrow caption and readable colored transport button labels; actions and Fiona assets preserved. Focused player polish: state-aware captions, bounded metadata fallbacks/profile links, honest stream types and translated duration/status controls. Empty-play usage regression fix: dedicated localized command prompts, direct-URL validation before searching and formatted channel setup help. Bounded reply-scoped purge/delete, fresh delete-right checks, process-local concurrency limits, honest acknowledgement reports and updated command help. Confirmed batched lock writes, bounded input/serialization, no false offline success and accurate imported lock counts; localized help/warnings. Reply-scoped bounded sticker inspection/static extraction, honest supported-command Help and four-column 23-category grid. Local static Quotly routing/help with bounded renderer, protected-source helper reuse and visibility-only shared text drawing helpers; Fiona assets unchanged. Quotly completion: runtime use of existing locked tempfile for bounded FFmpeg effects; guarded image frames, clearly unverified attribution and updated acceptance documentation. Owner-only Global Actions routing, durable policies and help integration. Document easier quote styling, adaptive layout and reason-aware global action receipts. Add documented owner-only read-only assistant diagnostics. Chisa display branding and rich player presentation; preserve technical identity and attribution. Document language expansion and validate runtime localization fallbacks. Chisa support/updates defaults and localized menu labels. Remove public start-panel Dev/owner-profile link in all locales; preserve owner authorization. Apply user-approved start-message polish. New mobile player layout; exact Stop custom icon and rich/plain serialization contracts."
+    },
+    "strings/langs/ar.yml": {
+      "sha256": "44875447a22650e9bbbb8b52f410d9ab97e0d4846b473790c9836b7e86ffe340",
+      "reason": "Rebrand visible bot identity; preserve source attribution and external provider identity. Wire minimal opt-in Telegram activity delivery or accurate logger instructions; no raw query logging. Replace image-based ping with small text send timing; label one actual measurement and remove misleading callback/resource values. Fresh startup clears offline pending updates; classic rich ping restored on request with accurate timing/resource labels. Real native-rich startup identity table with confirmed-rejection fallback / localized expandable public welcome; accurate runtime state only. Translate Guardian help to preserve original full-pack key parity. Add race-safe tag sessions/status and premium formatting for notes/reports following Aoi source comparison. Extend antiflood detection, actions, confirmed Mongo configuration and admin commands. AFK-only card update: full linked display name, optional escaped reason and separate return duration. Four-column distinct-emoji Help; unwarn, strict timed mute and acknowledged join-request raid shield. AFK BRB/off shortcuts, same-chat attachments and best-effort 180s notice cleanup. Source-copy filters, scoped destructive confirmation and expanded greeting placeholders/controls. Focused player polish: state-aware captions, bounded metadata fallbacks/profile links, honest stream types and translated duration/status controls. Empty-play usage regression fix: dedicated localized command prompts, direct-URL validation before searching and formatted channel setup help. Bounded reply-scoped purge/delete, fresh delete-right checks, process-local concurrency limits, honest acknowledgement reports and updated command help. Confirmed batched lock writes, bounded input/serialization, no false offline success and accurate imported lock counts; localized help/warnings. Chisa display branding and rich player presentation; preserve technical identity and attribution. Chisa support/updates defaults and localized menu labels."
+    },
+    "strings/langs/as.yml": {
+      "sha256": "04b789a7247fb377e34ac6b4062ead32dcfb0c1867db4d14d438f262e7cf7f25",
+      "reason": "Rebrand visible bot identity; preserve source attribution and external provider identity. Wire minimal opt-in Telegram activity delivery or accurate logger instructions; no raw query logging. Replace image-based ping with small text send timing; label one actual measurement and remove misleading callback/resource values. Fresh startup clears offline pending updates; classic rich ping restored on request with accurate timing/resource labels. Real native-rich startup identity table with confirmed-rejection fallback / localized expandable public welcome; accurate runtime state only. Translate Guardian help to preserve original full-pack key parity. Add race-safe tag sessions/status and premium formatting for notes/reports following Aoi source comparison. Extend antiflood detection, actions, confirmed Mongo configuration and admin commands. AFK-only card update: full linked display name, optional escaped reason and separate return duration. Four-column distinct-emoji Help; unwarn, strict timed mute and acknowledged join-request raid shield. AFK BRB/off shortcuts, same-chat attachments and best-effort 180s notice cleanup. Source-copy filters, scoped destructive confirmation and expanded greeting placeholders/controls. Focused player polish: state-aware captions, bounded metadata fallbacks/profile links, honest stream types and translated duration/status controls. Empty-play usage regression fix: dedicated localized command prompts, direct-URL validation before searching and formatted channel setup help. Bounded reply-scoped purge/delete, fresh delete-right checks, process-local concurrency limits, honest acknowledgement reports and updated command help. Confirmed batched lock writes, bounded input/serialization, no false offline success and accurate imported lock counts; localized help/warnings. Chisa display branding and rich player presentation; preserve technical identity and attribution. Chisa support/updates defaults and localized menu labels."
+    },
+    "strings/langs/ckb.yml": {
+      "sha256": "4b8b8a3ec29ed0331dc530dbd77a9c5f85c353b84b793de283817d1d111de075",
+      "reason": "Rebrand visible bot identity; preserve source attribution and external provider identity. Wire minimal opt-in Telegram activity delivery or accurate logger instructions; no raw query logging. Replace image-based ping with small text send timing; label one actual measurement and remove misleading callback/resource values. Fresh startup clears offline pending updates; classic rich ping restored on request with accurate timing/resource labels. Real native-rich startup identity table with confirmed-rejection fallback / localized expandable public welcome; accurate runtime state only. Translate Guardian help to preserve original full-pack key parity. Add race-safe tag sessions/status and premium formatting for notes/reports following Aoi source comparison. Extend antiflood detection, actions, confirmed Mongo configuration and admin commands. AFK-only card update: full linked display name, optional escaped reason and separate return duration. Four-column distinct-emoji Help; unwarn, strict timed mute and acknowledged join-request raid shield. AFK BRB/off shortcuts, same-chat attachments and best-effort 180s notice cleanup. Source-copy filters, scoped destructive confirmation and expanded greeting placeholders/controls. Focused player polish: state-aware captions, bounded metadata fallbacks/profile links, honest stream types and translated duration/status controls. Empty-play usage regression fix: dedicated localized command prompts, direct-URL validation before searching and formatted channel setup help. Bounded reply-scoped purge/delete, fresh delete-right checks, process-local concurrency limits, honest acknowledgement reports and updated command help. Confirmed batched lock writes, bounded input/serialization, no false offline success and accurate imported lock counts; localized help/warnings. Chisa display branding and rich player presentation; preserve technical identity and attribution. Chisa support/updates defaults and localized menu labels."
+    },
+    "strings/langs/en.yml": {
+      "sha256": "c98aa356c2ac3f14e07cbabe8a002f9f226da5b40d67a959453846059150edbd",
+      "reason": "Rebrand visible bot identity; preserve source attribution and external provider identity. Wire minimal opt-in Telegram activity delivery or accurate logger instructions; no raw query logging. Replace image-based ping with small text send timing; label one actual measurement and remove misleading callback/resource values. Fresh startup clears offline pending updates; classic rich ping restored on request with accurate timing/resource labels. Real native-rich startup identity table with confirmed-rejection fallback / localized expandable public welcome; accurate runtime state only. Rename English add-to-group button from Summon me to Add me; URL and other locales unchanged. Match existing small-caps button typography: \u1d00\u1d05\u1d05 \u1d0d\u1d07. Integrate opt-in Mongo-backed Guardian media/edit defender with strict command permissions and help. Add race-safe tag sessions/status and premium formatting for notes/reports following Aoi source comparison. Extend antiflood detection, actions, confirmed Mongo configuration and admin commands. AFK-only card update: full linked display name, optional escaped reason and separate return duration. Four-column distinct-emoji Help; unwarn, strict timed mute and acknowledged join-request raid shield. AFK BRB/off shortcuts, same-chat attachments and best-effort 180s notice cleanup. Source-copy filters, scoped destructive confirmation and expanded greeting placeholders/controls. Focused player polish: state-aware captions, bounded metadata fallbacks/profile links, honest stream types and translated duration/status controls. Empty-play usage regression fix: dedicated localized command prompts, direct-URL validation before searching and formatted channel setup help. Bounded reply-scoped purge/delete, fresh delete-right checks, process-local concurrency limits, honest acknowledgement reports and updated command help. Confirmed batched lock writes, bounded input/serialization, no false offline success and accurate imported lock counts; localized help/warnings. Chisa display branding and rich player presentation; preserve technical identity and attribution. Chisa support/updates defaults and localized menu labels. Apply user-approved start-message polish."
+    },
+    "strings/langs/hi.yml": {
+      "sha256": "111eb78ce160ed9be53bd79aa819fa381b23e13ecf302794010a7ecc8819ea14",
+      "reason": "Rebrand visible bot identity; preserve source attribution and external provider identity. Wire minimal opt-in Telegram activity delivery or accurate logger instructions; no raw query logging. Replace image-based ping with small text send timing; label one actual measurement and remove misleading callback/resource values. Fresh startup clears offline pending updates; classic rich ping restored on request with accurate timing/resource labels. Real native-rich startup identity table with confirmed-rejection fallback / localized expandable public welcome; accurate runtime state only. Translate Guardian help to preserve original full-pack key parity. Add race-safe tag sessions/status and premium formatting for notes/reports following Aoi source comparison. Extend antiflood detection, actions, confirmed Mongo configuration and admin commands. AFK-only card update: full linked display name, optional escaped reason and separate return duration. Four-column distinct-emoji Help; unwarn, strict timed mute and acknowledged join-request raid shield. AFK BRB/off shortcuts, same-chat attachments and best-effort 180s notice cleanup. Source-copy filters, scoped destructive confirmation and expanded greeting placeholders/controls. Focused player polish: state-aware captions, bounded metadata fallbacks/profile links, honest stream types and translated duration/status controls. Empty-play usage regression fix: dedicated localized command prompts, direct-URL validation before searching and formatted channel setup help. Bounded reply-scoped purge/delete, fresh delete-right checks, process-local concurrency limits, honest acknowledgement reports and updated command help. Confirmed batched lock writes, bounded input/serialization, no false offline success and accurate imported lock counts; localized help/warnings. Chisa display branding and rich player presentation; preserve technical identity and attribution. Chisa support/updates defaults and localized menu labels."
+    },
+    "strings/langs/my.yml": {
+      "sha256": "42bf2cdd9be09e05ab37fefcf33e6447b7d9581c34fcc803736990e6e0538e02",
+      "reason": "Rebrand visible bot identity; preserve source attribution and external provider identity. Wire minimal opt-in Telegram activity delivery or accurate logger instructions; no raw query logging. Replace image-based ping with small text send timing; label one actual measurement and remove misleading callback/resource values. Fresh startup clears offline pending updates; classic rich ping restored on request with accurate timing/resource labels. Real native-rich startup identity table with confirmed-rejection fallback / localized expandable public welcome; accurate runtime state only. Translate Guardian help to preserve original full-pack key parity. Add race-safe tag sessions/status and premium formatting for notes/reports following Aoi source comparison. Extend antiflood detection, actions, confirmed Mongo configuration and admin commands. AFK-only card update: full linked display name, optional escaped reason and separate return duration. Four-column distinct-emoji Help; unwarn, strict timed mute and acknowledged join-request raid shield. AFK BRB/off shortcuts, same-chat attachments and best-effort 180s notice cleanup. Source-copy filters, scoped destructive confirmation and expanded greeting placeholders/controls. Focused player polish: state-aware captions, bounded metadata fallbacks/profile links, honest stream types and translated duration/status controls. Empty-play usage regression fix: dedicated localized command prompts, direct-URL validation before searching and formatted channel setup help. Bounded reply-scoped purge/delete, fresh delete-right checks, process-local concurrency limits, honest acknowledgement reports and updated command help. Confirmed batched lock writes, bounded input/serialization, no false offline success and accurate imported lock counts; localized help/warnings. Chisa display branding and rich player presentation; preserve technical identity and attribution. Chisa support/updates defaults and localized menu labels."
+    },
+    "strings/langs/tr.yml": {
+      "sha256": "0a9ed8f893cfafd7befca9d29ae05ad64e3707c671f94f4d8b33458dd80ec5a6",
+      "reason": "Rebrand visible bot identity; preserve source attribution and external provider identity. Wire minimal opt-in Telegram activity delivery or accurate logger instructions; no raw query logging. Replace image-based ping with small text send timing; label one actual measurement and remove misleading callback/resource values. Fresh startup clears offline pending updates; classic rich ping restored on request with accurate timing/resource labels. Real native-rich startup identity table with confirmed-rejection fallback / localized expandable public welcome; accurate runtime state only. Translate Guardian help to preserve original full-pack key parity. Add race-safe tag sessions/status and premium formatting for notes/reports following Aoi source comparison. Extend antiflood detection, actions, confirmed Mongo configuration and admin commands. AFK-only card update: full linked display name, optional escaped reason and separate return duration. Four-column distinct-emoji Help; unwarn, strict timed mute and acknowledged join-request raid shield. AFK BRB/off shortcuts, same-chat attachments and best-effort 180s notice cleanup. Source-copy filters, scoped destructive confirmation and expanded greeting placeholders/controls. Focused player polish: state-aware captions, bounded metadata fallbacks/profile links, honest stream types and translated duration/status controls. Empty-play usage regression fix: dedicated localized command prompts, direct-URL validation before searching and formatted channel setup help. Bounded reply-scoped purge/delete, fresh delete-right checks, process-local concurrency limits, honest acknowledgement reports and updated command help. Confirmed batched lock writes, bounded input/serialization, no false offline success and accurate imported lock counts; localized help/warnings. Chisa display branding and rich player presentation; preserve technical identity and attribution. Chisa support/updates defaults and localized menu labels."
+    },
+    ".gitignore": {
+      "sha256": "9a49031959d242a0759f3b81a3d8e79c949abbe21bc7b2d46d43696683463a5b",
+      "reason": "Exclude generated Python bytecode from optional offline operator tests."
+    },
+    "src/plugins/tools/mod.rs": {
+      "sha256": "022966c301f89b08ea52560f0642ac549376d4c0e940ae1c03068c079159fd17",
+      "reason": "Mobile help layout and independent help artwork selection; preserve callbacks and text fallbacks. Add read-only image snapshots for player aliases without replacing the ticking panel; share existing photo/text delivery. Replace image-based ping with small text send timing; label one actual measurement and remove misleading callback/resource values. Fresh startup clears offline pending updates; classic rich ping restored on request with accurate timing/resource labels. Real native-rich startup identity table with confirmed-rejection fallback / localized expandable public welcome; accurate runtime state only. Integrate opt-in Mongo-backed Guardian media/edit defender with strict command permissions and help. Repair native regression expectations for Guardian category and genuinely missing translation fallback. Cross-command hardening: literal template arguments, saturating music positions and seek input, escaped rich media captions. Offload remaining synchronous host scans from async Telegram handlers. User-requested cached start MP4, bounded single send and nonblocking served registration. Chisa branding, user-selected static cards, shared start/help MP4 and removal of generated banners. Four-column distinct-emoji Help; unwarn, strict timed mute and acknowledged join-request raid shield. Rich activity feed: acknowledged registration, membership and bounded asynchronous queue/voice/moderation cards. Reply-scoped bounded sticker inspection/static extraction, honest supported-command Help and four-column 23-category grid. Local static Quotly routing/help with bounded renderer, protected-source helper reuse and visibility-only shared text drawing helpers; Fiona assets unchanged. Owner-only Global Actions routing, durable policies and help integration."
+    },
+    "src/config/mod.rs": {
+      "sha256": "e54c80b48f86a5d5d858b20adad26e7f53c6a20224bc341acbd49ab0dd66224f",
+      "reason": "Bundled Start/help/stats/ping artwork defaults and optional HELP_IMG_URL override with native config assertions. User-requested cached start MP4, bounded single send and nonblocking served registration. Chisa branding, user-selected static cards, shared start/help MP4 and removal of generated banners. Chisa support/updates defaults and localized menu labels."
+    },
+    "src/utils/rich_msg.rs": {
+      "sha256": "0023a1a7093560bec284cb208067271691ffac579576b485a0dcb3e5c94ba4e6",
+      "reason": "Normalize custom emoji wrappers before all rich send/edit truncation and Markdown conversion; retain banner upload and keyboard fallback behavior. Default shared rich text/caption sends and edits to non-nested blockquote layout before truncation. Share bounded streaming image downloads to avoid accumulating oversized remote image responses. Real native-rich startup identity table with confirmed-rejection fallback / localized expandable public welcome; accurate runtime state only. Prefer pinned Fiona supplemental emoji packs and promote shared HTML text glyphs with Unicode compatibility override. Require checked message acknowledgement IDs and omit raw JSON API error descriptions after Eldian source comparison. Cross-command hardening: literal template arguments, saturating music positions and seek input, escaped rich media captions. User-requested cached start MP4, bounded single send and nonblocking served registration. Chisa branding, user-selected static cards, shared start/help MP4 and removal of generated banners. Source-copy filters, scoped destructive confirmation and expanded greeting placeholders/controls. New mobile player layout; exact Stop custom icon and rich/plain serialization contracts."
+    },
+    ".env.example": {
+      "sha256": "f07c6e30aec247ff33869e88256706e41ef8e4c1ac3a8cb1d924ed61b11f6b3d",
+      "reason": "Document banner overrides and Unicode-default PREMIUM_EMOJIS setting. Enable custom emoji preference by default per user request; explicit Unicode override retained. User-requested cached start MP4, bounded single send and nonblocking served registration. Chisa branding, user-selected static cards, shared start/help MP4 and removal of generated banners. Chisa support/updates defaults and localized menu labels."
+    },
+    "src/utils/premium_emoji.rs": {
+      "sha256": "f0b2c370b79f388c22d41a25a2cd2c5bd7b3b488861a1a7e93b9b42370ad6842",
+      "reason": "Unicode-default custom emoji wrapper normalization with premium opt-in, preserving registry IDs and fallback glyphs. Enable custom emoji preference by default per user request; explicit Unicode override retained. Prefer pinned Fiona supplemental emoji packs and promote shared HTML text glyphs with Unicode compatibility override. Polish streaming caption and explicit button colors; extend pinned Fiona base emoji data. Separate @all tag command from admin-report mentions and promote direct moderation/tag text emoji."
+    },
+    "tests/integration_tests.rs": {
+      "sha256": "8585e69a6d89578654b4876631684f3c7593313a44ce45e6fc9759e502e4afcb",
+      "reason": "Check expected rich card output for explicit premium mode versus Unicode default; retain playback failure assertions. Update exact premium card assertion to pinned Fiona notes ID; keep Unicode and no-fake-voice tests."
+    },
+    "src/core/bot/mod.rs": {
+      "sha256": "90f50ab32abe4ec78bb208298c10f89adcabb1131e11c1689cc900c37b941f16",
+      "reason": "Wire minimal opt-in Telegram activity delivery or accurate logger instructions; no raw query logging. Fresh startup clears offline pending updates; classic rich ping restored on request with accurate timing/resource labels. Real native-rich startup identity table with confirmed-rejection fallback / localized expandable public welcome; accurate runtime state only. Best-effort opt-in normal shutdown card and Unix SIGTERM dispatcher stop; no cleanup success claims. Integrate opt-in Mongo-backed Guardian media/edit defender with strict command permissions and help. Separate @all tag command from admin-report mentions and promote direct moderation/tag text emoji. Extend antiflood detection, actions, confirmed Mongo configuration and admin commands. AFK-only card update: full linked display name, optional escaped reason and separate return duration. Four-column distinct-emoji Help; unwarn, strict timed mute and acknowledged join-request raid shield. AFK BRB/off shortcuts, same-chat attachments and best-effort 180s notice cleanup. Source-copy filters, scoped destructive confirmation and expanded greeting placeholders/controls. Rich activity feed: acknowledged registration, membership and bounded asynchronous queue/voice/moderation cards. Reply-scoped bounded sticker inspection/static extraction, honest supported-command Help and four-column 23-category grid. Local static Quotly routing/help with bounded renderer, protected-source helper reuse and visibility-only shared text drawing helpers; Fiona assets unchanged. Owner-only Global Actions routing, durable policies and help integration."
+    },
+    "src/plugins/play/mod.rs": {
+      "sha256": "ea115f228fc3d66ebb96aacbe61c18fc473fd1e03b483e2221563ac0f1cf7bf4",
+      "reason": "Wire minimal opt-in Telegram activity delivery or accurate logger instructions; no raw query logging. Rich activity feed: acknowledged registration, membership and bounded asynchronous queue/voice/moderation cards. Compact song logs carry scoped chat/requester and resolved track/source context across normal, callback, playlist and radio queues; no raw query retained. Empty-play usage regression fix: dedicated localized command prompts, direct-URL validation before searching and formatted channel setup help."
+    },
+    "src/plugins/sudo/mod.rs": {
+      "sha256": "725d139b6cf6918b31ca188a1a53a96dfab3db6ae409f093b3f1e8700774417a",
+      "reason": "Wire minimal opt-in Telegram activity delivery or accurate logger instructions; no raw query logging. Offload remaining synchronous host scans from async Telegram handlers. Owner-only Global Actions routing, durable policies and help integration. Add documented owner-only read-only assistant diagnostics."
+    },
+    "src/utils/mod.rs": {
+      "sha256": "f971aafabd1e20b1e4efe1e1ca7e8166393740411fedcbad824223367c44302b",
+      "reason": "Wire minimal opt-in Telegram activity delivery or accurate logger instructions; no raw query logging. Document optional process health probe / register shared structured UI card formatter. Share bounded streaming image downloads to avoid accumulating oversized remote image responses. Integrated Fiona-style bounded native liveness self-ping and lifecycle aliases. Add race-safe tag sessions/status and premium formatting for notes/reports following Aoi source comparison. Extend antiflood detection, actions, confirmed Mongo configuration and admin commands. AFK BRB/off shortcuts, same-chat attachments and best-effort 180s notice cleanup. Source-copy filters, scoped destructive confirmation and expanded greeting placeholders/controls. Bounded reply-scoped purge/delete, fresh delete-right checks, process-local concurrency limits, honest acknowledgement reports and updated command help. Confirmed batched lock writes, bounded input/serialization, no false offline success and accurate imported lock counts; localized help/warnings. Quotly completion: runtime use of existing locked tempfile for bounded FFmpeg effects; guarded image frames, clearly unverified attribution and updated acceptance documentation."
+    },
+    "src/utils/inline.rs": {
+      "sha256": "557689ef1c1117a6bde1865ae252f2e05527851ec63c1711bb97722bea1f77cc",
+      "reason": "Remove repo advertisement from private /start; preserve commands/support/language/owner; omit empty optional owner row. Remove public start-panel Dev/owner-profile link in all locales; preserve owner authorization."
+    },
+    "src/utils/i18n.rs": {
+      "sha256": "c17d7ff36cc7eb5b43a7e8aec073afcc5b91dc55d8d35c152a3f29e837c5d1f5",
+      "reason": "Normalize hard-coded custom emoji HTML according to operator mode at translation lookup, preserving text and language fallback. Document and verify 40 starter locales and English fallback. Expand 17 starter translation catalogues from pinned MIT Fiona source; missing keys remain explicit. Add and verify pinned translated helper templates for 17 languages. Translate and verify corrected Play and Playlist runtime help in 17 expanded locales. Repair native regression expectations for Guardian category and genuinely missing translation fallback. Document language expansion and validate runtime localization fallbacks."
+    },
+    "Dockerfile": {
+      "sha256": "f48d4f633fcce2f44a1a5733fb56253e847c4c6e8441cb1dc5b1d82f49c5661e",
+      "reason": "Use committed Cargo.lock for native release build; preserve full native voice features and runtime."
+    },
+    ".github/workflows/release.yml": {
+      "sha256": "93c7fc9f646abfde419f9d3a1b6adea3b5f3fff3d3b196c2cbeff6618b39338b",
+      "reason": "Require locked dependencies for existing native release tests/build; release scope unchanged."
+    },
+    "src/plugins/mod.rs": {
+      "sha256": "3c0f5673934d1c0626ba643733333c9549e01e4c2b372bd511cc8753d0a4d277",
+      "reason": " Integrate opt-in Mongo-backed Guardian media/edit defender with strict command permissions and help. Reply-scoped bounded sticker inspection/static extraction, honest supported-command Help and four-column 23-category grid. Local static Quotly routing/help with bounded renderer, protected-source helper reuse and visibility-only shared text drawing helpers; Fiona assets unchanged. Owner-only Global Actions routing, durable policies and help integration. Add documented owner-only read-only assistant diagnostics."
+    },
+    "src/plugins/manage/mod.rs": {
+      "sha256": "17d37c93391b5b71dac38dda3dec139ffd35d836f3bb6c6f3cfd743a7b9928a2",
+      "reason": " Separate @all tag command from admin-report mentions and promote direct moderation/tag text emoji. Add race-safe tag sessions/status and premium formatting for notes/reports following Aoi source comparison. Release completed tagging lease before notification and skip final throttle. Extend antiflood detection, actions, confirmed Mongo configuration and admin commands. AFK-only card update: full linked display name, optional escaped reason and separate return duration. Four-column distinct-emoji Help; unwarn, strict timed mute and acknowledged join-request raid shield. AFK BRB/off shortcuts, same-chat attachments and best-effort 180s notice cleanup. Source-copy filters, scoped destructive confirmation and expanded greeting placeholders/controls. Rich activity feed: acknowledged registration, membership and bounded asynchronous queue/voice/moderation cards. Bounded reply-scoped purge/delete, fresh delete-right checks, process-local concurrency limits, honest acknowledgement reports and updated command help. Confirmed batched lock writes, bounded input/serialization, no false offline success and accurate imported lock counts; localized help/warnings."
+    },
+    "tests/command_inventory.rs": {
+      "sha256": "0a72e6776e9245079b51c4df76f609d13ea7e3a575cdcba0f51bb7086e2c3b79",
+      "reason": " Include actual Guardian plugin when verifying advertised help commands; do not exempt Guardian commands."
+    },
+    "src/plugins/admins/mod.rs": {
+      "sha256": "f2dbb88c667242ae83202c8330efcd0ee47b65e40900cdbd0fb2b76e295c273c",
+      "reason": " Cross-command hardening: literal template arguments, saturating music positions and seek input, escaped rich media captions."
+    },
+    "src/core/music/mod.rs": {
+      "sha256": "f2d27ddffc918912738b4e4231b33527e4941be847b98d8bb7534c007b3834aa",
+      "reason": " Cross-command hardening: literal template arguments, saturating music positions and seek input, escaped rich media captions."
+    },
+    "src/utils/sysinfo.rs": {
+      "sha256": "1a6f37bf8101e7a4074a485c60ac3a749c46ec854fab7dc7f99edb7b59da2cfc",
+      "reason": " Offload remaining synchronous host scans from async Telegram handlers."
+    },
+    "src/core/mod.rs": {
+      "sha256": "4205efc98d40c2430b02637343c57f54606e0149994c6173f60875a088e1f1b1",
+      "reason": " Chisa branding, user-selected static cards, shared start/help MP4 and removal of generated banners."
+    },
+    "src/core/database/mod.rs": {
+      "sha256": "b445f81164d2a1485c141e998717ce2fc6059dea134a14226bf992839f4a212d",
+      "reason": " Four-column distinct-emoji Help; unwarn, strict timed mute and acknowledged join-request raid shield. AFK BRB/off shortcuts, same-chat attachments and best-effort 180s notice cleanup. Source-copy filters, scoped destructive confirmation and expanded greeting placeholders/controls. Rich activity feed: acknowledged registration, membership and bounded asynchronous queue/voice/moderation cards. Confirmed batched lock writes, bounded input/serialization, no false offline success and accurate imported lock counts; localized help/warnings. Owner-only Global Actions routing, durable policies and help integration."
+    },
+    "Cargo.toml": {
+      "sha256": "8bd8455a6e3efce54edd0d362bdb1f67b8df2f4974663d175273064a4b9ca5e2",
+      "reason": " AFK BRB/off shortcuts, same-chat attachments and best-effort 180s notice cleanup. Quotly completion: runtime use of existing locked tempfile for bounded FFmpeg effects; guarded image frames, clearly unverified attribution and updated acceptance documentation."
+    },
+    "src/core/voice/mod.rs": {
+      "sha256": "43169f039bcf281892a352c6e9c82fc5e6a13c2dcb37639a14e82f9b2c2d43d9",
+      "reason": "Rich activity feed: bounded asynchronous native-operation-accepted playback/voice cards, weak runtime logger callback and removal of source URL from voice-join console logging."
+    },
+    "strings/helpers/en.yml": {
+      "reason": "Local documented implementation changes. Owner-only Global Actions routing, durable policies and help integration. Add documented owner-only read-only assistant diagnostics.",
+      "sha256": "ccdc81c3f03ddf727f4b0dd30dd7d37576c663dc2591a8ceec43aeb583babebb"
+    },
+    "src/core/userbot/mod.rs": {
+      "reason": "Local documented implementation changes. Add documented owner-only read-only assistant diagnostics.",
+      "sha256": "798e3b2694f036b8ca34f02be9d7f72018fa3aa19bdbcdf45bfe6d70590a1c9c"
+    }
+  },
+  "uiReference": {
+    "repository": "https://github.com/Beasgohan-code/Fiona",
+    "commit": "3a56002f9ed74d209c5ea2e1a4008b29c848a410",
+    "paths": [
+      "music/AoiMusic/utils/rich_panels.py",
+      "tests/test_music_player_card.py",
+      "music/AoiMusic/utils/thumbnails.py",
+      "music/assets/now_playing_base.png",
+      "licenses/AoiMusic-MIT.txt"
+    ],
+    "usage": "Fetched actual Fiona renderer and base PNG. Base PNG SHA256 is identical to existing Rust asset, but Fiona active renderer no longer uses it. Ported sleeve/vinyl layout to existing Rust renderer without Python dependency; retained MIT attribution in licenses/Fiona-AoiMusic-MIT.txt. Rust port is not pixel-identical."
+  },
+  "generatedArtwork": {
+    "assets/ui/help.png": {
+      "sha256": "c605e192a042f4d958dfa77df6fd412ea82db09377e0d2962ca3845486974bcc",
+      "origin": "Original AI-generated decorative bot UI artwork; no live status data."
+    },
+    "assets/ui/start.png": {
+      "sha256": "56902c932e64bae94b101a33e93de1942d05791bbf51430ec58aff6fd6cf06a2",
+      "origin": "Original AI-generated decorative bot UI artwork; no live status data."
+    },
+    "assets/ui/stats.png": {
+      "sha256": "fd6582f45ae3c38b1908e097fe84a2ab929133202b97c9aafb2fafb5d6ae7492",
+      "origin": "Original AI-generated decorative bot UI artwork; no live status data."
+    }
+  },
+  "healthReference": {
+    "repository": "https://github.com/Beasgohan-code/Fiona",
+    "commit": "3a56002f9ed74d209c5ea2e1a4008b29c848a410",
+    "paths": [
+      "keep_alive.py",
+      "music/AoiMusic/core/keep_alive.py"
+    ],
+    "usage": "Reviewed API and health semantics; independent optional stdlib Python implementation. Rust runtime remains unchanged; no original health implementation copied."
+  }
+}
