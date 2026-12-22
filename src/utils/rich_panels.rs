@@ -6,7 +6,7 @@ use crate::core::database::Database;
 use crate::core::music::{QueueManager, QueuedTrack, StreamKind};
 use crate::utils::i18n::I18n;
 use crate::utils::premium_emoji::{escape_html, pe};
-use crate::utils::rich_msg::{format_lang, pbtn, pbtn_icon, BtnStyle, RichKeyboard, TgRichClient};
+use crate::utils::rich_msg::{format_lang, pbtn, BtnStyle, RichKeyboard, TgRichClient};
 use crate::utils::thumbnails::build_now_playing_card;
 use dashmap::DashMap;
 use std::sync::Arc;
@@ -180,22 +180,20 @@ pub fn now_playing_body(
     let title_link = track_title_html(&track.title, track.source_url.as_deref());
     let dur = escape_html(&compact_text(&track.duration_label, 16));
     let user = escape_html(&compact_text(&track.requested_by, 24));
+    let user = if track.requested_by_id == 0 {format!("{} {user}",pe("SPARKLES_AI"))} else {user};
     let src = source_label(track.kind, texts);
     let up_next = next_html(tracks, autoplay, texts);
 
     format!(
         "{notes} <b>{started}</b>\n\n\
-         <blockquote>{note} <b>{title_lbl}</b> {title_link}\n\n\
-         {clk} <b>{dur_lbl}</b> {dur} · {src}\n\
-         {usr} <b>{req_lbl}</b> {user}</blockquote>\n\n\
+         <blockquote>▸ <b>{title_lbl}</b> {title_link}\n\
+         ▸ <b>{dur_lbl}</b> {dur} · {src}\n\
+         ▸ <b>{req_lbl}</b> {user}</blockquote>\n\n\
          {up_next}",
         started = texts.get("panel_started_streaming", "sᴛᴀʀᴛᴇᴅ sᴛʀᴇᴀᴍɪɴɢ"),
         notes = pe("DOUBLE_MUSIC_NOTES"),
-        note = pe("MUSIC_NOTE"),
         title_lbl = texts.get("panel_title_label", "ᴛɪᴛʟᴇ :"),
-        clk = pe("CLOCK_DURATION"),
         dur_lbl = texts.get("panel_duration_label", "ᴅᴜʀᴀᴛɪᴏɴ :"),
-        usr = pe(if track.requested_by_id == 0 { "SPARKLES_AI" } else { "USER" }),
         req_lbl = texts.get("panel_requested_by_label", "ʀᴇǫᴜᴇsᴛᴇᴅ ʙʏ :"),
     )
 }
@@ -231,12 +229,12 @@ pub fn main_rows(
             Some(BtnStyle::Success),
             Some("TIMER"),
         )],
-        // Row 2: 4 icon-only controls (BLANK_BTN_TEXT + custom emoji)
+        // Row 2: readable controls retain labels when custom emoji/styles are unavailable.
         vec![
-            pbtn_icon(format!("ADMIN Pp|{chat_id}"), Some(pp_style), pp_emoji),
-            pbtn_icon(format!("ADMIN Skip|{chat_id}"), Some(BtnStyle::Primary), "NEXT_TRACK"),
-            pbtn_icon(format!("ADMIN Replay|{chat_id}"), Some(BtnStyle::Primary), "REPEAT"),
-            pbtn_icon(format!("ADMIN Stop|{chat_id}"), Some(BtnStyle::Danger), "STOP"),
+            pbtn(texts.get(if paused {"panel_btn_resume"} else {"panel_btn_pause"}, if paused {"ʀᴇsᴜᴍᴇ"} else {"ᴘᴀᴜsᴇ"}), format!("ADMIN Pp|{chat_id}"), Some(pp_style), Some(pp_emoji)),
+            pbtn(texts.get("panel_btn_skip", "sᴋɪᴘ"), format!("ADMIN Skip|{chat_id}"), Some(BtnStyle::Primary), Some("NEXT_TRACK")),
+            pbtn(texts.get("panel_btn_replay", "ʀᴇᴘʟᴀʏ"), format!("ADMIN Replay|{chat_id}"), Some(BtnStyle::Primary), Some("REPEAT")),
+            pbtn(texts.get("panel_btn_stop", "sᴛᴏᴘ"), format!("ADMIN Stop|{chat_id}"), Some(BtnStyle::Danger), Some("STOP")),
         ],
         // Row 3: Playlist + Autoplay toggle
         vec![
@@ -739,7 +737,6 @@ impl PanelManager {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::utils::premium_emoji::BLANK_BTN_TEXT;
 
     #[test]
     fn streaming_card_keeps_longer_title_and_escapes_requester() {
@@ -752,6 +749,8 @@ mod tests {
         let body = now_playing_body(&track, &[], true, &PanelTexts::english());
         assert!(body.contains(&track.title));
         assert!(body.contains("04:32 ·"));
+        assert_eq!(body.matches("▸ <b>").count(),3);
+        assert!(!body.contains("</a>\n\n"));
         assert!(body.contains("Autoplay &lt;unsafe&gt;"));
         assert!(!body.contains("<unsafe>"));
         assert!(body.find("sᴛᴀʀᴛᴇᴅ sᴛʀᴇᴀᴍɪɴɢ").unwrap() < body.find("<blockquote>").unwrap());
@@ -794,7 +793,10 @@ mod tests {
         assert_eq!(rows[0][0].text, "01:10 ——◉——————— 04:28");
         assert_eq!(rows[0][0].callback_data.as_deref(), Some("GetTimer"));
         assert_eq!(rows[1].len(), 4);
-        assert_eq!(rows[1][0].text, BLANK_BTN_TEXT);
+        assert_eq!(rows[1][0].text, "ᴘᴀᴜsᴇ");
+        assert_eq!(rows[1][1].text, "sᴋɪᴘ");
+        assert_eq!(rows[1][2].text, "ʀᴇᴘʟᴀʏ");
+        assert_eq!(rows[1][3].text, "sᴛᴏᴘ");
         assert_eq!(rows[1][0].callback_data.as_deref(), Some("ADMIN Pp|-1001"));
         assert_eq!(rows[2][0].text, "ᴘʟᴀʏʟɪsᴛ");
         assert_eq!(rows[2][1].text, "ᴀᴜᴛᴏ : ᴏɴ");
@@ -829,6 +831,7 @@ mod tests {
         let texts = PanelTexts::english();
         let rows = main_rows(-1001, "vid123", "00:00", "LIVE", 0.0, true, false, &texts);
         assert_eq!(rows[1][0].style, Some(BtnStyle::Success));
+        assert_eq!(rows[1][0].text, "ʀᴇsᴜᴍᴇ");
         assert_eq!(rows[1][1].callback_data.as_deref(), Some("ADMIN Skip|-1001"));
         assert_eq!(rows[1][2].callback_data.as_deref(), Some("ADMIN Replay|-1001"));
         assert_eq!(rows[1][3].callback_data.as_deref(), Some("ADMIN Stop|-1001"));

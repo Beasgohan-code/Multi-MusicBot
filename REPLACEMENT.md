@@ -1349,3 +1349,18 @@ bounds, missing usernames, cross-chat/wrong-user context and requested-mode test
 native execution and live Telegram rendering remain unverified (no local cargo).
 No CI inspected or waited on. Existing bounded best-effort logger and prior
 native/live acceptance gaps remain in effect.
+
+## Started Streaming card and readable colored controls
+
+Matched the requested compact three-line arrow caption. Kept existing semantic
+button styles and added readable localized Pause/Resume, Skip, Replay and Stop
+labels to the four-control row instead of invisible icon-only text. Replay uses
+a built-in English fallback when the new panel key is untranslated. Preserved
+callbacks, permissions, five-row layout, three-page menu, ticker and Fiona asset.
+
+Source contract observed RED then PASS. Updated native renderer assertions for
+all four labels, paused Resume and three compact caption rows; existing color
+matrix and callback checks retained. Python checks are not native execution.
+No local cargo or live Telegram validation, and no CI inspection/wait. Actual
+button colors/custom emojis depend on Telegram support; compatible fallback
+cannot guarantee color rendering on older clients.

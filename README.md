@@ -477,3 +477,11 @@ The footer describes the **requested** media mode and configured premium setting
 not verified playback or guaranteed premium rendering. Raw search queries remain
 excluded. See [ShizuMusic review](docs/SHIZUMUSIC_REVIEW.md) for pinned source ideas,
 license review, existing overlap and separately deferred feature candidates.
+
+The Started Streaming caption uses three compact `▸` title/duration/requester
+lines. Its four main transport buttons now keep readable Pause/Resume, Skip,
+Replay and Stop labels as well as premium icons. Colors remain semantic: blue
+pause/skip/replay/menu, green resume/playlist/progress and enabled autoplay, red
+stop/close. Telegram clients that ignore button styles still show usable labels;
+existing emoji/style rejection fallback, callback authorization, Fiona artwork,
+progress ticker and menu actions are unchanged.
