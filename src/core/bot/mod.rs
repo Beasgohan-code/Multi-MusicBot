@@ -901,6 +901,10 @@ async fn dispatch_command(
         return Ok(true);
     }
 
+    if crate::plugins::stickers::handle(bot,msg,state,cmd,args).await? {
+        return Ok(true);
+    }
+
     // 6. Bot UI & tools (self-matching, fall-through): start/help/settings/
     //    lang/ping/stats/queue/lyrics/song/id/speedtest + privacy, reload,
     //    admincache, hot, topplayed, lyricsstatus, lyricson, lyricsenable,

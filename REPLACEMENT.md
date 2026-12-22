@@ -1455,3 +1455,28 @@ or waited on, no live enforcement tests. A lost ACK can leave durable/local stat
 uncertain. General command authorization remains the existing live Telegram admin
 check plus explicit owner/sudo exception. Distributed cache refresh and unrelated
 command families remain unfinished.
+
+## Stickers & Memify request: inspection/extraction subset
+
+Added an independent reply-scoped plugin for stickerid, stickerinfo/stinfo,
+getsticker static PNG and getvideo existing-MP4 extraction, plus /stickers help.
+Routed through the existing command dispatcher after global gates. Help now has
+23 categories (9 music + 14 management/tools) and still four columns, with a
+new distinct premium icon and colored validated pack URL button. No photo/player
+assets, permissions, commands in other families or dependency versions changed.
+
+Download metadata and streaming bytes are bounded; a custom AsyncWrite buffer
+refuses oversize content. Two job slots, stage timeouts, same-chat/protected checks,
+image decoding limits and worker-owned capacity reduce media processing hazards.
+The worker is not forcibly killed: memory/dimension limits bound this static path.
+No URLs, shell/ffmpeg, pack mutations or ownership assumptions. GIF/WebM conversion,
+kang/unkang and mmf are clearly deferred in help, not registered placeholder commands.
+Pack links are validated and use the custom-emoji link kind when appropriate.
+
+Source contracts observed RED then PASS. Added native tests for protected/scope
+checks, pack-link validation, exact download buffer cap and PNG pixel/signature,
+corrupt input and dimension-limit rejection. Native tests not run (no local cargo);
+no Telegram uploads/downloads or live integration executed. No CI checked/waited.
+Reviewed locked Teloxide v0.17.0 File/Sticker type definitions for field and flag
+compatibility; no upstream code imported. Request completion is partial: only the
+implemented subset is claimed, with English UI and no measured speedup claims.

@@ -71,10 +71,10 @@ const MUSIC_HELPER_KEYS: &[&str] = &[
     "Auth", "Admin", "Active", "Play", "G-cast", "Bot", "P-List", "B-list", "Dev",
 ];
 
-/// 13 Group Management modules (names are callback ids; help texts
+/// 14 Group Management/tool modules (names are callback ids; help texts
 /// are localized via `help_mgmt_*` keys).
 const MANAGEMENT_MODULE_NAMES: &[&str] = &[
-    "Admins", "AFK", "Bans", "Blacklists", "Group Tools", "Locks", "Muting", "Notes & Filters", "Purge", "Security", "Warns", "Welcome", "Guardian",
+    "Admins", "AFK", "Bans", "Blacklists", "Group Tools", "Locks", "Muting", "Notes & Filters", "Purge", "Security", "Warns", "Welcome", "Guardian", "Stickers",
 ];
 
 fn management_modules(state: &AppState, lang: &str) -> Vec<(&'static str, String)> {
@@ -91,6 +91,7 @@ fn management_modules(state: &AppState, lang: &str) -> Vec<(&'static str, String
         ("Security", format!("{} {}", pe("SHIELD_CHECK"), t(state, lang, "help_mgmt_security"))),
         ("Warns", format!("{} {}", pe("WARNING"), t(state, lang, "help_mgmt_warns"))),
         ("Welcome", format!("{} {}", pe("USERS_GROUP"), t(state, lang, "help_mgmt_welcome"))),
+        ("Stickers", crate::plugins::stickers::HELP.to_string()),
         ("Guardian", format!("{} {}", pe("SHIELD_CHECK"), t(state, lang, "help_mgmt_guardian"))),
     ]
 }
@@ -139,6 +140,7 @@ fn help_emoji_key(label: &str) -> &'static str {
         "notes & filters" => "DOCUMENT_RULES",
         "group tools" => "SETTINGS",
         "afk" => "CLOCK_DURATION",
+        "stickers" => "EDIT_PENCIL",
         _ => "MUSIC_NOTE",
     }
 }
@@ -1960,15 +1962,15 @@ mod tests {
             let id=crate::utils::premium_emoji::emoji_id(key).expect("registered category icon");
             assert!(seen.insert(id),"duplicate resolved premium emoji: {label} / {key}");
         }
-        assert_eq!(seen.len(),22);
+        assert_eq!(seen.len(),23);
     }
 
     #[test]
-    fn help_pagination_uses_four_columns_and_22_categories() {
+    fn help_pagination_uses_four_columns_and_23_categories() {
         // paginate_help_keyboard needs an AppState; test the grid math via
-        // the category counts it is built from (9 music + 13 management).
+        // the category counts it is built from (9 music + 14 management/tool).
         assert_eq!(MUSIC_HELPER_KEYS.len(), 9);
-        assert_eq!(MANAGEMENT_MODULE_NAMES.len(), 13);
+        assert_eq!(MANAGEMENT_MODULE_NAMES.len(), 14);
         assert!(MANAGEMENT_MODULE_NAMES.contains(&"Guardian"));
         let total = MUSIC_HELPER_KEYS.len() + MANAGEMENT_MODULE_NAMES.len();
         let rows = total.div_ceil(HELP_COLS);

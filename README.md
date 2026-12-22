@@ -543,3 +543,29 @@ persistence limitations; this is not a transactional whole-backup import upgrade
 After an ambiguous network failure, durable state may differ from local state;
 reconcile with storage before relying on enforcement. Native MongoDB validation
 is still required before merge.
+
+### Sticker tools (first increment)
+
+Open `/stickers` or the **Stickers** Help category (four-column layout retained).
+Reply to a same-chat sticker with `/stickerid`, `/stickerinfo` (alias `/stinfo`), or
+`/getsticker` for a **static** PNG document. Info includes format, emoji, dimensions,
+size, IDs and a validated pack button; custom emoji packs use `addemoji` links.
+`/getvideo` accepts a replied Telegram animation whose existing container is MP4;
+it reuploads the same bytes as video, it does not transcode genuine GIF files.
+
+Protected messages/chats and cross-chat sources are refused. Download buffering
+is enforced while writing (8 MiB), metadata/download/upload stages have timeouts,
+and two semaphore slots bound active work. PNG decoding runs on a blocking worker
+with 512px dimension and 16 MiB decoder-allocation limits; capacity remains held
+by the worker if its awaiting handler is cancelled. Converted files stay in memory.
+No URL fetch, external media service, shell command or new dependency was added.
+
+**Not implemented:** `/kang`, `/unkang`, `/getvidsticker` WebM conversion, and
+`/mmf` meme rendering. Pack ownership/consent, bounded conversion, text/font layout
+and integration tests are required before these can be advertised. Help and
+operational notices in this increment are English. Native tests and live Telegram
+interoperability have not been executed; do not treat local source checks as proof
+of a working deployment. MP4 detection checks the container signature, not full
+bitstream validity; Telegram may still reject a malformed upload. Delivery timeouts
+are uncertain and are not automatically retried. File IDs are intentionally shown
+to the invoking chat; use a private chat for sensitive unprotected stickers.

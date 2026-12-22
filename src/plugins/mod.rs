@@ -5,3 +5,5 @@ pub mod sudo;
 pub mod tools;
 
 pub mod guardian;
+
+pub mod stickers;
