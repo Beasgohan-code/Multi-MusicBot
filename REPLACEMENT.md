@@ -1303,3 +1303,27 @@ capture, URL/action keyboards, confirmation binding/expiry and offline failure.
 Native tests were not executed locally (no cargo); no CI checks/waits or live
 Telegram tests performed, per request. This increment requires native validation
 before merge and must not inherit earlier CI success claims.
+
+## Rich activity feed increment
+
+Reused the owner opt-in LOGGER_ID gate and rich Telegram client. Added escaped,
+linked user identities; first-acknowledged Mongo registrations using deterministic
+new-record IDs; independent my_chat_member add/remove routing; expandable premium
+cards; queue/transport-accepted playback/failure and voice-control/release hooks.
+Voice hooks sit after successful native operations, never enqueue acceptance;
+weak AppState capture avoids a runtime reference cycle. Removed the existing
+voice-join console message's media URL. Separate /setlog moderation delivery now
+uses the same bounded background budget without changing its destination policy.
+
+Source contracts observed RED before implementation. Added native escaping,
+redaction, capacity and offline registration tests and an isolated real-Mongo
+concurrency/legacy/restart test. No local cargo toolchain, native or live Telegram
+execution; no CI checks/waits per instruction. Python source contracts cannot
+prove compilation or remote rendering. Before merge, run native tests and the
+ignored isolated Mongo fixture, then validate actual Telegram custom-emoji fallback
+and voice transitions. Delivery is best-effort/no outbox; first-user coverage is
+handled /start registrations, not every observed Telegram user. No audible-output
+or track-correlated playback-confirmation claim; failure logs cover shared explicit
+start_playback, not every internal auto-advance failure. Titles can contain arbitrary
+user data; heuristic redaction is not a general secret detector. Existing broader
+filter/greeting/promote-rights limitations remain unchanged.

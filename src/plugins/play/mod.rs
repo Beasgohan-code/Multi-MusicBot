@@ -74,6 +74,7 @@ pub async fn start_playback(
     let mut last_err: Option<anyhow::Error> = None;
     for attempt in 0..2 {
         let Some(assistant) = state.assistants.assign_for_chat(target_chat) else {
+            crate::utils::activity_logger::enqueue(state,crate::utils::activity_logger::ActivityEvent::PlaybackFailed{chat_id:target_chat});
             return Err(anyhow::anyhow!(t(state, &lang, "no_healthy_assistant")));
         };
         let idx = assistant.index;
@@ -106,6 +107,7 @@ pub async fn start_playback(
             }
         }
     }
+    crate::utils::activity_logger::enqueue(state,crate::utils::activity_logger::ActivityEvent::PlaybackFailed{chat_id:target_chat});
     Err(last_err.unwrap_or_else(|| anyhow::anyhow!(t(state, &lang, "playback_failed"))))
 }
 
@@ -488,7 +490,7 @@ pub async fn handle_play_command(
         }
     };
 
-    crate::utils::activity_logger::emit(state, crate::utils::activity_logger::ActivityEvent::QueueAccepted { chat_id: target_chat, position }).await;
+    crate::utils::activity_logger::enqueue(state, crate::utils::activity_logger::ActivityEvent::QueueAccepted { chat_id: target_chat, position });
 
     if let Some(mid) = status_msg_id {
         let _ = state.tg_rich.delete_message(chat_id, mid).await;
@@ -862,7 +864,7 @@ pub async fn handle_play_callback(
                 position_secs: 0,
             };
             if let Ok(pos) = state.queue.enqueue(msg_chat_id, track.clone(), false) {
-                crate::utils::activity_logger::emit(state, crate::utils::activity_logger::ActivityEvent::QueueAccepted { chat_id: msg_chat_id, position: pos }).await;
+                crate::utils::activity_logger::enqueue(state, crate::utils::activity_logger::ActivityEvent::QueueAccepted { chat_id: msg_chat_id, position: pos });
                 let autoplay = state.db.is_autoplay(msg_chat_id);
                 if pos == 0 || !state.voice.is_active(msg_chat_id) {
                     let head = state.queue.current(msg_chat_id).unwrap_or_else(|| track.clone());
@@ -980,7 +982,7 @@ async fn enqueue_and_maybe_start(
     force: bool,
 ) -> Result<usize, String> {
     let position = state.queue.enqueue(target_chat, track.clone(), force).map_err(|e| e.to_string())?;
-    crate::utils::activity_logger::emit(state, crate::utils::activity_logger::ActivityEvent::QueueAccepted { chat_id: target_chat, position }).await;
+    crate::utils::activity_logger::enqueue(state, crate::utils::activity_logger::ActivityEvent::QueueAccepted { chat_id: target_chat, position });
     if position == 0 || !state.voice.is_active(target_chat) {
         let head = state.queue.current(target_chat).unwrap_or_else(|| track.clone());
         if let Err(e) = start_playback(bot, state, target_chat, &head).await {

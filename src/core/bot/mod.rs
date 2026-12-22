@@ -448,6 +448,7 @@ pub async fn run_bot(state: Arc<AppState>) -> anyhow::Result<()> {
         .branch(Update::filter_message().endpoint(handle_message))
         .branch(Update::filter_edited_message().endpoint(handle_edited_message))
         .branch(Update::filter_chat_member().endpoint(handle_chat_member))
+        .branch(Update::filter_my_chat_member().endpoint(handle_my_chat_member))
         .branch(Update::filter_chat_join_request().endpoint(handle_chat_join_request))
         .branch(Update::filter_callback_query().endpoint(handle_callback))
         .branch(Update::filter_inline_query().endpoint(handle_inline_query));
@@ -1535,6 +1536,23 @@ async fn handle_chat_member(
             state.db.set_setting(chat_id,"last_goodbye_msg",&sent.id.0.to_string());
         }
     }
+    Ok(())
+}
+
+/// Bot membership events, distinct from ordinary member welcomes.
+async fn handle_my_chat_member(_bot:Bot,update:ChatMemberUpdated,state:Arc<AppState>)->ResponseResult<()> {
+    if !(update.chat.is_group() || update.chat.is_supergroup()) {return Ok(());}
+    let active=|status|matches!(status,ChatMemberStatus::Member|ChatMemberStatus::Administrator|ChatMemberStatus::Owner);
+    let was=active(update.old_chat_member.status());let now=active(update.new_chat_member.status());
+    if was==now {return Ok(());}
+    let chat_id=update.chat.id.0;let title=update.chat.title().unwrap_or("Group").to_string();
+    crate::utils::activity_logger::enqueue(&state,crate::utils::activity_logger::ActivityEvent::GroupMembership{chat_id,title:title.clone(),added:now});
+    if now {tokio::spawn(async move {
+        match state.db.register_served_chat(chat_id).await {
+            Ok(true)=>crate::utils::activity_logger::enqueue(&state,crate::utils::activity_logger::ActivityEvent::NewGroup{chat_id,title}),
+            Ok(false)=>{},Err(_)=>tracing::warn!("Added-group registration unconfirmed"),
+        }
+    });}
     Ok(())
 }
 

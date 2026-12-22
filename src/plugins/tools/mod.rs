@@ -401,13 +401,23 @@ pub async fn handle_bot_and_tools_command(
             // Served-user bookkeeping is not an authorization gate. Do not make
             // the first visible response wait for Mongo round trips.
             let registration_state=Arc::clone(state);
-            let user_id=msg.from.as_ref().map(|user|user.id.0 as i64);
+            let user=msg.from.as_ref().map(crate::utils::activity_logger::UserDetails::from_user);
+            if let Some(user)=user.clone() {
+                crate::utils::activity_logger::enqueue(state,crate::utils::activity_logger::ActivityEvent::NewStart{chat_id,user});
+            }
+            let title=msg.chat.title().unwrap_or("Group").to_string();
             tokio::spawn(async move {
-                if let Some(id)=user_id {
-                    if registration_state.db.add_served_user(id).await.is_err() { warn!("Start served-user registration failed"); }
+                if let Some(user)=user {
+                    match registration_state.db.register_served_user(user.id as i64).await {
+                        Ok(true)=>crate::utils::activity_logger::enqueue(&registration_state,crate::utils::activity_logger::ActivityEvent::NewUser{chat_id,user}),
+                        Ok(false)=>{},Err(_)=>warn!("Start served-user registration unconfirmed"),
+                    }
                 }
-                if !is_private && registration_state.db.add_served_chat(chat_id).await.is_err() {
-                    warn!("Start served-chat registration failed");
+                if !is_private {
+                    match registration_state.db.register_served_chat(chat_id).await {
+                        Ok(true)=>crate::utils::activity_logger::enqueue(&registration_state,crate::utils::activity_logger::ActivityEvent::NewGroup{chat_id,title}),
+                        Ok(false)=>{},Err(_)=>warn!("Start served-chat registration unconfirmed"),
+                    }
                 }
             });
             if !is_private {

@@ -126,6 +126,14 @@ async fn main() -> Result<()> {
         started_at,
     });
 
+    // Weak capture avoids AppState -> VoiceEngine -> callback -> AppState cycle.
+    let log_state=Arc::downgrade(&state);
+    voice.attach_activity_logger(Arc::new(move |event| {
+        if let Some(state)=log_state.upgrade() {
+            aoitgmusicbot::utils::activity_logger::enqueue(&state,event);
+        }
+    }));
+
     let shutdown = CancellationToken::new();
 
     // Start Axum health & metrics server in background

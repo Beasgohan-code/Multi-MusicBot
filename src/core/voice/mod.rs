@@ -49,6 +49,7 @@ pub struct ActiveCall {
 #[derive(Clone, Default)]
 pub struct VoiceEngine {
     active_calls: Arc<DashMap<i64, ActiveCall>>,
+    activity_logger: Arc<OnceLock<Arc<dyn Fn(crate::utils::activity_logger::ActivityEvent)+Send+Sync>>>,
     last_started: Arc<DashMap<i64, Instant>>,
     assistants: Arc<OnceLock<AssistantManager>>,
     media_api: Arc<OnceLock<AoiMusicApi>>,
@@ -74,6 +75,16 @@ pub struct VoiceEngine {
 impl VoiceEngine {
     pub fn new() -> Self {
         Self::default()
+    }
+
+    pub fn attach_activity_logger(&self,logger:Arc<dyn Fn(crate::utils::activity_logger::ActivityEvent)+Send+Sync>) {
+        let _=self.activity_logger.set(logger);
+    }
+    fn log_activity(&self,event:crate::utils::activity_logger::ActivityEvent) {
+        if let Some(logger)=self.activity_logger.get() {logger(event);}
+    }
+    fn playback_event(chat_id:i64,track:&QueuedTrack)->crate::utils::activity_logger::ActivityEvent {
+        crate::utils::activity_logger::ActivityEvent::PlaybackAccepted{chat_id,title:track.title.clone(),track_id:track.id.clone(),duration:track.duration_secs,requester:track.requested_by_id}
     }
 
     pub fn attach_assistants(&self, assistants: AssistantManager) {
@@ -594,10 +605,7 @@ impl VoiceEngine {
         };
         let is_video = matches!(track.kind, StreamKind::Video | StreamKind::TelegramVideo);
         let stream_src = self.resolve_playable_source(chat_id, &mut track).await?;
-        info!(
-            "VoiceEngine joining chat {chat_id} via assistant #{assistant_index} (video={is_video}, src={stream_src}): {}",
-            track.title
-        );
+        info!("VoiceEngine joining chat {chat_id} via assistant #{assistant_index} (video={is_video}); media source omitted");
 
         self.last_started.insert(chat_id, Instant::now());
 
@@ -628,6 +636,7 @@ impl VoiceEngine {
             ));
         }
 
+        let activity=Self::playback_event(chat_id,&track);
         self.active_calls.insert(
             chat_id,
             ActiveCall {
@@ -639,6 +648,7 @@ impl VoiceEngine {
                 current_track: track,
             },
         );
+        self.log_activity(activity);
         Ok(())
     }
 
@@ -671,11 +681,13 @@ impl VoiceEngine {
             }
             let _ = (&assistant_index, &stream_src);
 
+            let activity=Self::playback_event(chat_id,&track);
             if let Some(mut call) = self.active_calls.get_mut(&chat_id) {
                 call.is_video = is_video;
                 call.current_track = track;
                 call.status = CallStatus::Playing;
             }
+            self.log_activity(activity);
             Ok(())
         } else {
             let assistant_index = self
@@ -710,6 +722,7 @@ impl VoiceEngine {
         if let Some(mut call) = self.active_calls.get_mut(&chat_id) {
             call.status = CallStatus::Paused;
         }
+        self.log_activity(crate::utils::activity_logger::ActivityEvent::VoiceAccepted{chat_id,action:"Paused"});
         Ok(())
     }
 
@@ -735,6 +748,7 @@ impl VoiceEngine {
         if let Some(mut call) = self.active_calls.get_mut(&chat_id) {
             call.status = CallStatus::Playing;
         }
+        self.log_activity(crate::utils::activity_logger::ActivityEvent::VoiceAccepted{chat_id,action:"Resumed"});
         Ok(())
     }
 
@@ -761,6 +775,7 @@ impl VoiceEngine {
         if let Some(mut call) = self.active_calls.get_mut(&chat_id) {
             call.muted = muted;
         }
+        self.log_activity(crate::utils::activity_logger::ActivityEvent::VoiceAccepted{chat_id,action:if muted {"Muted"}else{"Unmuted"}});
         Ok(())
     }
 
@@ -799,6 +814,7 @@ impl VoiceEngine {
         if let Some(mut call) = self.active_calls.get_mut(&chat_id) {
             call.current_track.position_secs = target_secs;
         }
+        self.log_activity(crate::utils::activity_logger::ActivityEvent::VoiceAccepted{chat_id,action:"Seek accepted"});
         Ok(())
     }
 
@@ -812,7 +828,8 @@ impl VoiceEngine {
                 }
             }
             Self::cleanup_local_file(&call.current_track);
-            info!("VoiceEngine left voice chat {chat_id}");
+            info!("VoiceEngine released local call tracking for chat {chat_id}");
+            self.log_activity(crate::utils::activity_logger::ActivityEvent::VoiceReleased{chat_id});
         }
         Ok(())
     }

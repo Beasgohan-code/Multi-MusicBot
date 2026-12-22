@@ -437,3 +437,34 @@ fillings: `{first}` `{last}` `{fullname}` `{username}` `{mention}` `{id}` `{chat
 Member count is fetched only if requested (`?` on API failure). Greeting media,
 button-markup parsing, rich rules and universal rich-message preservation remain
 unfinished. No CI run was inspected or awaited for this increment, as requested.
+
+### Rich activity feed
+
+Configure `LOGGER_ID` and use the owner-only `/logger enable` to opt in. The feed
+includes `#New_Start` (every handled start), `#New_User` (first acknowledged Mongo
+served-user registration), `#New_Group` (first acknowledged served-group
+registration), bot-added/removed membership transitions, song queue acceptance,
+transport-accepted playback, failed start requests, pause/resume/mute/unmute/seek,
+and local call-tracking release. Startup/shutdown cards remain available.
+
+Identity cards use the actual linked display name, available username and numeric
+ID; cards use expandable quotes and premium/custom emoji with Unicode fallback.
+Song logs contain bounded title, safe track ID, duration, requester ID and chat ID;
+media/source URLs, raw request errors, credentials and search queries are not
+forwarded. Obvious link/secret-like metadata is omitted. This is heuristic
+redaction, not a guarantee that arbitrary user-supplied titles contain no secrets.
+Protect access to the log destination: identities and song choices are sensitive.
+
+Delivery is best-effort: at most 32 background sends, three-second event timeout,
+no retry after ambiguous delivery, and no self-logging into the source chat.
+Overload can drop events. Playback cards mean **voice transport accepted play**,
+not independently verified audible output or a new track-correlated engine event.
+Voice-layer hooks cover explicit play and auto-advance stream switches. A call
+release records local cleanup, not certified remote departure. `/setlog` remains
+a separate group-configured moderation destination (not the global logger toggle)
+and now uses bounded background premium cards too.
+
+First-seen deduplication is Mongo-backed and respects legacy served records;
+offline/failed writes never produce a “new” event. Registration is not an audit
+outbox: a crash between Mongo acknowledgement and delivery can lose the event.
+No backfill, replicas-wide delivery guarantee, or live Telegram validation claimed.

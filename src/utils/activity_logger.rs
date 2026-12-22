@@ -1,15 +1,85 @@
 //! Minimal owner-enabled Telegram activity cards, never raw console logs/queries.
 use crate::core::AppState;
 use crate::utils::ui_cards::{status_card, expandable_status_card, native_table_card};
-use crate::utils::premium_emoji::premium_enabled;
+use crate::utils::premium_emoji::{premium_enabled, pe, escape_html};
+use std::sync::Arc;
+use once_cell::sync::Lazy;
 use std::time::Duration;
 
-#[derive(Clone, Copy)]
+#[derive(Clone)]
 pub enum ActivityEvent {
     Authenticated,
     Stopping { started_unix: i64, stopped_unix: i64 },
     Enabled,
+    NewStart {chat_id:i64,user:UserDetails},
+    NewUser {chat_id:i64,user:UserDetails},
+    NewGroup {chat_id:i64,title:String},
+    GroupMembership {chat_id:i64,title:String,added:bool},
+    PlaybackAccepted {chat_id:i64,title:String,track_id:String,duration:u64,requester:u64},
+    PlaybackFailed {chat_id:i64},
+    VoiceReleased {chat_id:i64},
+    VoiceAccepted {chat_id:i64,action:&'static str},
+
     QueueAccepted { chat_id: i64, position: usize },
+}
+
+#[derive(Clone)]
+pub struct UserDetails {pub id:u64,pub name:String,pub username:Option<String>}
+impl UserDetails {
+    pub fn from_user(user:&teloxide::types::User)->Self {
+        Self{id:user.id.0,name:user.full_name(),username:user.username.clone()}
+    }
+}
+fn safe_label(value:&str)->String {
+    let lower=value.to_ascii_lowercase();
+    if ["://","www.","token=","api_key","password","authorization","session=","?"].iter().any(|needle|lower.contains(needle)) {
+        "[link or secret-like text omitted]".into()
+    } else {value.chars().filter(|c|!c.is_control()).take(120).collect()}
+}
+fn identity_card(tag:&str,user:&UserDetails,chat:i64)->String {
+    let username=user.username.as_deref().filter(|name|!name.is_empty() && name.len()<=32 && name.chars().all(|c|c.is_ascii_alphanumeric()||c=='_'))
+        .map(|name|format!("@{name}")).unwrap_or_else(||"Not set".into());
+    format!("👋 <b>{tag}</b>\n\n<blockquote expandable>{} <b>ᴜꜱᴇʀ:</b> <a href=\"tg://user?id={}\">{}</a>\n\n{} <b>ᴜꜱᴇʀɴᴀᴍᴇ:</b> {}\n{} <b>ɪᴅ:</b> <code>{}</code>\n{} <b>ᴄʜᴀᴛ:</b> <code>{chat}</code></blockquote>",
+        pe("USER"),user.id,escape_html(&safe_label(&user.name)),pe("LINK"),escape_html(&username),pe("GRID"),user.id,pe("CHAT_BUBBLE"))
+}
+static DELIVERY_SLOTS:Lazy<Arc<tokio::sync::Semaphore>>=Lazy::new(||Arc::new(tokio::sync::Semaphore::new(32)));
+/// Best-effort bounded background delivery, never a command's critical path.
+pub fn enqueue(state:&Arc<AppState>,event:ActivityEvent) {
+    if !should_emit(state.config.logger_id,state.db.setting_bool(0,"logger",false),event.source_chat()) {return;}
+    let Ok(permit)=Arc::clone(&DELIVERY_SLOTS).try_acquire_owned() else {
+        tracing::warn!("Activity log capacity reached; event dropped");return;
+    };
+    let state=Arc::clone(state);
+    tokio::spawn(async move {let _permit=permit;emit(&state,event).await;});
+}
+/// Explicit /setlog destinations remain separate from owner-global logger opt-in.
+pub fn enqueue_moderation(state:&Arc<AppState>,destination:i64,source_chat:i64,html:String) {
+    if !should_emit(destination,true,Some(source_chat)) {return;}
+    let Ok(permit)=Arc::clone(&DELIVERY_SLOTS).try_acquire_owned() else {return;};
+    let state=Arc::clone(state);
+    tokio::spawn(async move {
+        let _permit=permit;
+        // Existing moderation templates are trusted HTML. Never send link/secret-like details.
+        let lower=html.to_ascii_lowercase();
+        let details=if ["://","token=","password","api_key","authorization","session="].iter().any(|key|lower.contains(key)) {
+            "Details omitted: link or secret-like content".into()
+        } else {html};
+        let card=format!("{} <b>#Moderation</b>\n\n<blockquote expandable><b>Chat:</b> <code>{source_chat}</code>\n{details}</blockquote>",pe("SHIELD_CHECK"));
+        match tokio::time::timeout(Duration::from_secs(3),state.tg_rich.send_message(destination,&card,None,None,true)).await {
+            Ok(Ok(_))=>{},_=>tracing::warn!("Moderation log unconfirmed; no retry"),
+        }
+    });
+}
+
+impl ActivityEvent {
+    fn source_chat(&self)->Option<i64> {
+        match self {
+            Self::NewStart{chat_id,..}|Self::NewUser{chat_id,..}|Self::NewGroup{chat_id,..}
+            |Self::GroupMembership{chat_id,..}|Self::PlaybackAccepted{chat_id,..}
+            |Self::PlaybackFailed{chat_id}|Self::VoiceReleased{chat_id}|Self::VoiceAccepted{chat_id,..}|Self::QueueAccepted{chat_id,..}=>Some(*chat_id),
+            _=>None,
+        }
+    }
 }
 
 struct StartupDetails<'a> {
@@ -34,14 +104,14 @@ fn startup_card_layout(details: &StartupDetails<'_>, native: bool) -> String {
     let assistants = format!("{} / {} reported healthy", details.healthy, details.assistants);
     let calls = format!("{} tracked calls", details.calls);
     let transport = if cfg!(feature = "voice-native") { "Native voice compiled" } else { "Native voice disabled" };
-    let title = format!("🎵 {} · Startup", details.name);
+    let title = format!("🎵 {} · #BotStarted", details.name);
     let rows: &[(&str, &str)] = &[
         ("🔑 Bot ID", &id),
         ("🧑 Name", details.name),
         ("🔗 Username", &username),
         ("📡 Owners", details.owners),
         ("🌐 Platform", &platform),
-        ("🦀 Runtime", concat!("Rust · Multi MusicBot v", env!("CARGO_PKG_VERSION"))),
+        ("🦀 Runtime", concat!("Rust · Chisa v", env!("CARGO_PKG_VERSION"))),
         ("⚙️ Transport", transport),
         ("🤝 Assistants", &assistants),
         ("🔊 Voice state", &calls),
@@ -77,9 +147,23 @@ fn stopped_card(name: &str, username: &str, started: i64, stopped: i64, uptime: 
     else { expandable_status_card(&title, rows) }
 }
 
+fn activity_card(title:&str,rows:&[(&str,&str)])->String {
+    let title=title.split_once(' ').map(|(_,label)|label).unwrap_or(title);
+    let icon=if title.contains("Playing") || title.contains("Song") {"PLAY"}
+        else if title.contains("Group") || title.contains("Bot_Added") {"USERS_GROUP"}
+        else if title.contains("Failed") || title.contains("Not_Accepted") {"SHIELD_CHECK"}
+        else {"CHAT_BUBBLE"};
+    let mut card=format!("{} <b>{}</b>\n\n<blockquote expandable>",pe(icon),escape_html(title));
+    for (index,(label,value)) in rows.iter().enumerate() {
+        if index>0 {card.push_str("\n\n");}
+        card.push_str(&format!("{} <b>{}</b>  {}",pe(["GRID","USER","CHAT_BUBBLE"][index%3]),escape_html(label),escape_html(value)));
+    }
+    card.push_str("</blockquote>");card
+}
+
 fn event_card(event: ActivityEvent) -> String {
     match event {
-        ActivityEvent::Authenticated => status_card("🤖 Multi MusicBot · Startup", &[
+        ActivityEvent::Authenticated => status_card("🤖 Chisa · #BotStarted", &[
             ("Telegram", "Connected"),
             ("Runtime", "Rust"),
             ("Playback", "Not checked"),
@@ -90,7 +174,18 @@ fn event_card(event: ActivityEvent) -> String {
             ("Delivery", "Test delivery"),
             ("Privacy", "No queries or media URLs"),
         ]),
-        ActivityEvent::QueueAccepted { chat_id, position } => status_card("🎵 Queue Activity", &[
+        ActivityEvent::NewStart{chat_id,user}=>identity_card("#New_Start",&user,chat_id),
+        ActivityEvent::NewUser{chat_id,user}=>identity_card("#New_User",&user,chat_id),
+        ActivityEvent::NewGroup{chat_id,title}=>activity_card("👥 #New_Group",&[("Group",&safe_label(&title)),("Chat ID",&chat_id.to_string()),("Evidence","First acknowledged served-group registration")]),
+        ActivityEvent::GroupMembership{chat_id,title,added}=>activity_card(if added {"➕ #Bot_Added"}else{"➖ #Bot_Removed"},&[("Group",&safe_label(&title)),("Chat ID",&chat_id.to_string()),("Evidence","Telegram my_chat_member update")]),
+        ActivityEvent::PlaybackAccepted{chat_id,title,track_id,duration,requester}=> {
+            let id=if !track_id.is_empty() && track_id.len()<=96 && track_id.chars().all(|c|c.is_ascii_alphanumeric()||c=='_'||c=='-') {track_id}else{"Omitted".into()};
+            activity_card("🎧 #Playing · Transport accepted",&[("Song",&safe_label(&title)),("Track ID",&id),("Duration",&crate::utils::sysinfo::format_uptime(duration)),("Requested by",&requester.to_string()),("Chat ID",&chat_id.to_string()),("Evidence","Voice transport accepted play; audible output not verified")])
+        }
+        ActivityEvent::PlaybackFailed{chat_id}=>activity_card("⚠️ #Playback_Not_Accepted",&[("Chat ID",&chat_id.to_string()),("Status","Start request failed; no playback success claimed")]),
+        ActivityEvent::VoiceReleased{chat_id}=>activity_card("⏹️ #Voice_Released",&[("Chat ID",&chat_id.to_string()),("Status","Local call tracking released; remote leave not certified")]),
+        ActivityEvent::VoiceAccepted{chat_id,action}=>activity_card("🔊 #Voice_Action",&[("Action",action),("Chat ID",&chat_id.to_string()),("Evidence","Transport request accepted; audible state not verified")]),
+        ActivityEvent::QueueAccepted { chat_id, position } => activity_card("🎵 #Song_Queued", &[
             ("Chat", &chat_id.to_string()),
             ("Queue index", &position.to_string()),
             ("Request", "Accepted"),
@@ -105,14 +200,11 @@ fn should_emit(destination: i64, enabled: bool, source_chat: Option<i64>) -> boo
 
 pub async fn emit(state: &AppState, event: ActivityEvent) {
     let destination = state.config.logger_id;
-    let source_chat = match event {
-        ActivityEvent::QueueAccepted { chat_id, .. } => Some(chat_id),
-        _ => None,
-    };
+    let source_chat = event.source_chat();
     if !should_emit(destination, state.db.setting_bool(0, "logger", false), source_chat) {
         return;
     }
-    let (card, native_card) = match event {
+    let (card, native_card) = match &event {
         ActivityEvent::Authenticated => {
             let info = match state.bot_info.read() {
                 Ok(info) => info.clone(),
@@ -136,10 +228,10 @@ pub async fn emit(state: &AppState, event: ActivityEvent) {
                 _ => return,
             };
             let uptime = crate::utils::sysinfo::format_uptime(state.started_at.elapsed().as_secs());
-            (stopped_card(&info.name, &info.username, started_unix, stopped_unix, &uptime, false),
-             Some(stopped_card(&info.name, &info.username, started_unix, stopped_unix, &uptime, true)))
+            (stopped_card(&info.name, &info.username, *started_unix, *stopped_unix, &uptime, false),
+             Some(stopped_card(&info.name, &info.username, *started_unix, *stopped_unix, &uptime, true)))
         }
-        _ => (event_card(event), None),
+        _ => (event_card(event.clone()), None),
     };
     let send = async {
         match native_card {
@@ -148,7 +240,7 @@ pub async fn emit(state: &AppState, event: ActivityEvent) {
         }
     };
     // Allow startup's explicit rejection + compatible fallback two request slots.
-    let budget = match event {
+    let budget = match &event {
         ActivityEvent::Authenticated | ActivityEvent::Stopping { .. } => Duration::from_secs(8),
         _ => Duration::from_secs(3),
     };
@@ -164,6 +256,29 @@ pub async fn emit(state: &AppState, event: ActivityEvent) {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn identity_and_playback_cards_escape_names_and_redact_links() {
+        let user=UserDetails{id:7,name:"Name <tag> & {0}".into(),username:Some("Valid_user".into())};
+        let card=event_card(ActivityEvent::NewStart{chat_id:-1,user});
+        for value in ["#New_Start","tg://user?id=7","Name &lt;tag&gt; &amp; {0}","@Valid_user","<blockquote expandable>"] {
+            assert!(card.contains(value),"{value}");
+        }
+        assert_eq!(safe_label("https://host.invalid/path?token=secret"),"[link or secret-like text omitted]");
+        let card=event_card(ActivityEvent::PlaybackAccepted{chat_id:-1,title:"https://private.invalid/?token=secret".into(),track_id:"https://secret.invalid".into(),duration:11,requester:7});
+        assert!(!card.contains("private.invalid"));assert!(!card.contains("secret.invalid"));
+        assert!(card.contains("audible output not verified"));
+        assert_eq!(ActivityEvent::PlaybackFailed{chat_id:-1}.source_chat(),Some(-1));
+        assert!(event_card(ActivityEvent::VoiceReleased{chat_id:-1}).contains("remote leave not certified"));
+    }
+    #[tokio::test]
+    async fn delivery_capacity_is_bounded_and_released_on_drop() {
+        let slots=Arc::new(tokio::sync::Semaphore::new(2));
+        let one=slots.clone().try_acquire_owned().unwrap();
+        let two=slots.clone().try_acquire_owned().unwrap();
+        assert!(slots.clone().try_acquire_owned().is_err());
+        drop(one);assert!(slots.clone().try_acquire_owned().is_ok());drop(two);
+    }
 
     #[test]
     fn stopped_card_uses_ist_and_does_not_invent_clone_cleanup() {

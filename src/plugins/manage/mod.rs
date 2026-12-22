@@ -318,18 +318,9 @@ async fn usage(
 }
 
 /// Mod action ko set kiye hue log channel par bhejo (agar set hai).
-async fn log_action(bot: &Bot, state: &Arc<AppState>, chat_id: i64, text: &str) {
-    let log_chat = state.db.setting_i64(chat_id, "log_channel", 0);
-    if log_chat != 0 && log_chat != chat_id {
-        let lang = state.db.get_lang(chat_id).await;
-        let _ = bot
-            .send_message(
-                ChatId(log_chat),
-                trf(state, &lang, "manage_mod_log", &[&chat_id.to_string(), text]),
-            )
-            .parse_mode(ParseMode::Html)
-            .await;
-    }
+async fn log_action(_bot: &Bot, state: &Arc<AppState>, chat_id: i64, text: &str) {
+    let destination=state.db.setting_i64(chat_id,"log_channel",0);
+    crate::utils::activity_logger::enqueue_moderation(state,destination,chat_id,text.to_string());
 }
 
 /// Target user resolve: reply > numeric id > @username (get_chat).

@@ -189,6 +189,23 @@ impl Database {
 
     // ── Served Users & Chats ───────────────────────────────────────────────
 
+    /// Confirm first observed registration without creating duplicate new records.
+    /// Legacy rows are respected; deterministic _id fences concurrent fresh starts.
+    pub async fn register_served_user(&self, user_id:i64)->Result<bool> {
+        let col=self.collection(collections::TG_USERS).ok_or_else(||anyhow::anyhow!("MongoDB unavailable"))?;
+        if col.find_one(doc!{"user_id":user_id}).await?.is_some() {return Ok(false);}
+        let result=col.update_one(doc!{"_id":format!("served_user:{user_id}")},
+            doc!{"$setOnInsert":{"user_id":user_id}}).upsert(true).await?;
+        Ok(result.upserted_id.is_some())
+    }
+    pub async fn register_served_chat(&self, chat_id:i64)->Result<bool> {
+        let col=self.collection(collections::CHATS).ok_or_else(||anyhow::anyhow!("MongoDB unavailable"))?;
+        if col.find_one(doc!{"chat_id":chat_id}).await?.is_some() {return Ok(false);}
+        let result=col.update_one(doc!{"_id":format!("served_chat:{chat_id}")},
+            doc!{"$setOnInsert":{"chat_id":chat_id}}).upsert(true).await?;
+        Ok(result.upserted_id.is_some())
+    }
+
     pub async fn add_served_user(&self, user_id: i64) -> Result<()> {
         if let Some(col) = self.collection(collections::TG_USERS) {
             let opts = UpdateOptions::builder().upsert(true).build();
@@ -1239,6 +1256,32 @@ mod tests {
 
         db.set_lock(-1001, "url", true).await.unwrap();
         assert!(db.is_locked(-1001, "url"));
+    }
+    #[tokio::test]
+    async fn offline_registration_never_claims_new_user_or_group() {
+        let db=Database::in_memory();
+        assert!(db.register_served_user(7).await.is_err());
+        assert!(db.register_served_chat(-1).await.is_err());
+    }
+    #[tokio::test]
+    #[ignore = "requires isolated MongoDB via GUARDIAN_TEST_MONGO_URI"]
+    async fn real_mongo_activity_registration_concurrent_scoped_and_restart_safe() {
+        let uri=std::env::var("GUARDIAN_TEST_MONGO_URI").unwrap();
+        let name=format!("activity_test_{}",mongodb::bson::oid::ObjectId::new().to_hex());
+        let db=Database::connect(&uri,&name).await.unwrap();
+        let other=Database::connect(&uri,&name).await.unwrap();
+        let (a,b)=tokio::join!(db.register_served_user(7),other.register_served_user(7));
+        assert_eq!([a,b].into_iter().filter(|result|matches!(result,Ok(true))).count(),1);
+        assert!(!db.register_served_user(7).await.unwrap());
+        assert!(db.register_served_user(8).await.unwrap());
+        let (a,b)=tokio::join!(db.register_served_chat(-1),other.register_served_chat(-1));
+        assert_eq!([a,b].into_iter().filter(|result|matches!(result,Ok(true))).count(),1);
+        assert!(db.register_served_chat(-2).await.unwrap());
+        let restarted=Database::connect(&uri,&name).await.unwrap();
+        assert!(!restarted.register_served_chat(-1).await.unwrap());
+        db.collection(collections::TG_USERS).unwrap().insert_one(doc!{"user_id":9}).await.unwrap();
+        assert!(!restarted.register_served_user(9).await.unwrap());
+        mongodb::Client::with_uri_str(&uri).await.unwrap().database(&name).drop().await.unwrap();
     }
     #[tokio::test]
     async fn new_moderation_writes_do_not_publish_offline_success() {
