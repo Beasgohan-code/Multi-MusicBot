@@ -222,7 +222,7 @@ fn paste_circle_image_with_outline(
 }
 
 /// Measure horizontal advance width of `text` in pixels for a given font & px size.
-fn measure_text_width(font: &FontRef<'_>, size_px: f32, text: &str) -> f32 {
+pub(crate) fn measure_text_width(font: &FontRef<'_>, size_px: f32, text: &str) -> f32 {
     let scaled = font.as_scaled(PxScale::from(size_px));
     let mut width = 0.0f32;
     let mut prev = None;
@@ -238,7 +238,7 @@ fn measure_text_width(font: &FontRef<'_>, size_px: f32, text: &str) -> f32 {
 }
 
 /// Render UTF-8 text onto `canvas` at top-left `(x, y)` using `ab_glyph`.
-fn draw_text(
+pub(crate) fn draw_text(
     canvas: &mut RgbaImage,
     font: &FontRef<'_>,
     size_px: f32,

@@ -901,6 +901,10 @@ async fn dispatch_command(
         return Ok(true);
     }
 
+    if crate::plugins::quotes::handle(bot,msg,state,cmd,args).await? {
+        return Ok(true);
+    }
+
     if crate::plugins::stickers::handle(bot,msg,state,cmd,args).await? {
         return Ok(true);
     }

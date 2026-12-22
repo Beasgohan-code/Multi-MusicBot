@@ -25,7 +25,7 @@ fn pack_link(name:&str,custom_emoji:bool)->Option<String> {
         Some(format!("https://t.me/{}/{name}",if custom_emoji {"addemoji"}else{"addstickers"}))
     }else{None}
 }
-fn source_allowed(msg:&Message,reply:&Message)->bool {
+pub(crate) fn source_allowed(msg:&Message,reply:&Message)->bool {
     if reply.chat.id != msg.chat.id {return false;}
     let Ok(wire)=serde_json::to_value(reply) else {return false;};
     let Ok(chat)=serde_json::to_value(&msg.chat) else {return false;};

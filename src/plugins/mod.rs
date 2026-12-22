@@ -7,3 +7,5 @@ pub mod tools;
 pub mod guardian;
 
 pub mod stickers;
+
+pub mod quotes;

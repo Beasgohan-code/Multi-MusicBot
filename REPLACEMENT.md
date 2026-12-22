@@ -1480,3 +1480,30 @@ no Telegram uploads/downloads or live integration executed. No CI checked/waited
 Reviewed locked Teloxide v0.17.0 File/Sticker type definitions for field and flag
 compatibility; no upstream code imported. Request completion is partial: only the
 implemented subset is claimed, with English UI and no measured speedup claims.
+
+## Quotly request: local static quote increment
+
+Implemented q/quotly and owner-only custom qt with strict bounded option parsing,
+hex/named/palette-random backgrounds, readable foreground contrast, bounded font
+size/bold custom text and optional available reply preview. Source-built quotes
+carry actual Telegram sender/chat ID and message ID. Custom output is labelled;
+no arbitrary-user attribution override, quote API, image URL or avatar requests.
+Static text/captions only. Animation and URL backgrounds explicitly deferred.
+
+Reused existing image/ab_glyph dependencies, bundled font assets and shared text
+measuring/drawing helpers (visibility-only change; Fiona rendering unchanged).
+Reused protected/same-chat inspection from sticker tools, now crate-visible.
+A fixed 512px canvas, 600-character input cap, checked line widths/heights, PNG
+size limit and worker-owned two-job semaphore bound local rendering. Glyph and
+complex-script checks reject unsupported text instead of dropping content. Reply
+preview is best-effort from included nested payloads; Bot API nested-reply omission
+is disclosed. Long names may be shortened, with numeric provenance retained.
+No claim that resulting images verify identity or reproduce rich text entities.
+
+Four-column Help now has 24 categories (9 music + 15 management/tools) and a
+new distinct premium icon. UI initially English. Source contracts observed RED
+then PASS. Added native tests for strict parsing/colors/contrast, protected and
+cross-chat/nested source rejection, genuine sender provenance, paragraph wrapping,
+line overflow, glyph/control rejection, PNG signature/dimensions/pixels and reply
+preview rendering. Native tests not executed (no cargo), no live Telegram test,
+no CI inspection/wait. No external source code or new dependency imported.

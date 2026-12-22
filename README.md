@@ -569,3 +569,35 @@ of a working deployment. MP4 detection checks the container signature, not full
 bitstream validity; Telegram may still reject a malformed upload. Delivery timeouts
 are uncertain and are not automatically retried. File IDs are intentionally shown
 to the invoking chat; use a private chat for sensitive unprotected stickers.
+
+### Quotly — local static message quotes
+
+Reply to a **text/caption** message with `/q`, `/q #FF5733`, `/q blue` or `/q random`.
+`/q r` adds a short replied-to-text preview **only when Telegram includes that
+nested message**; most normal reply updates omit nested replies. Missing previews
+are reported, never fetched from an external service or invented. Combine options
+as `/q r blue`. `/quotly` and the Help category describe supported options.
+
+Configured bot owners (not sudo by default) may use
+`/qt custom text -bg black -color #FFFFFF -size 22 -bold`. Sizes are 16–28;
+foreground/background combinations require readable contrast. Custom text is
+visibly labelled **CUSTOM QUOTE** with the creator's numeric owner ID. `/q` uses
+the actual source sender/chat and message ID, not a supplied username or a
+forwarded message's alleged origin. Rendered quotes are not identity verification.
+
+Rendering is local: fixed 512×512 PNG stickers, at most 600 characters, bounded
+line layout/output and two quote jobs. Embedded existing fonts are reused with
+no external quote API, avatar lookup, media download, shell command or new package.
+Protected/cross-chat sources and protected previews are refused. Literal message
+text is drawn, not interpreted as HTML. Formatting entities are not reproduced;
+wrapping normalizes horizontal whitespace. Unsupported glyphs/complex shaping,
+overlong text and overwide words are rejected rather than silently removed or
+clipped. Unsupported display names use a generic label plus stable numeric source
+provenance. Operational UI and new help are English in this increment.
+
+Animation (`-anim`, slide/fade/pop/bounce), URL image backgrounds (`-img`) and
+attribution overrides (`@username` / `-u`) are **not implemented**. Unsupported
+options fail rather than falling back to a different operation. Rendering workers
+retain their capacity slot during cancellation; upload timeouts are uncertain and
+not retried. Native renderer tests and Telegram sticker interoperability still
+need validation; source checks alone do not establish rendering/build success.
