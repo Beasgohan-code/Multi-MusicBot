@@ -20,3 +20,5 @@ pub mod antiflood;
 pub mod afk;
 
 pub mod saved_filters;
+
+pub mod purge;

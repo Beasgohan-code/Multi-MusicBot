@@ -501,3 +501,26 @@ not the channel-loading template. The prompt uses the actual play variant;
 before posting a searching message. `/channelplay` help fills its chat/command
 placeholders. Normal `/play` still targets the current group; only `c`-prefixed
 play variants use the configured channel destination.
+
+### Safer manual deletion
+
+- Reply with `/purge` for the inclusive replied-message → command range, or
+  `/purge 50` for up to 50 consecutive message IDs starting at the reply (never
+  beyond the command). The count includes the replied message; ID gaps are possible.
+- Maximum **1000 IDs**. Oversized/invalid requests are rejected, not silently
+  truncated; plan allocation is bounded. `/del` requires a reply and targets only
+  that message, leaving the command available for context.
+- Group/supergroup only; no private `/connect` deletion. Fresh bot delete rights
+  and requester delete rights are checked before each batch (the existing
+  owner/sudo exemption applies to requester rights, never bot rights).
+- One operation per chat and four across this process, with a 30-second operation
+  deadline; batches contain at most 100 IDs. A failure, uncertain timeout or
+  unverifiable permission check stops the operation without automatic retries.
+- Premium deletion reports distinguish API-accepted IDs, failed/unconfirmed IDs
+  and unsubmitted IDs. Telegram does **not** return the actual number deleted;
+  missing IDs can be silently skipped. Old/service messages have API restrictions.
+
+The concurrency guard is process-local, not a distributed lease or durable job.
+Cancellation/restart can lose the report; do not blindly repeat an uncertain
+operation. New operational reports/denials are initially English; command help is
+updated in the original seven packs. Native/API integration remains unverified.

@@ -180,10 +180,7 @@ pub fn decode_media_note(content: &str) -> Option<(String, String, String)> {
 
 /// Purge ke liye message-id range (inclusive), ulta range khaali.
 pub fn purge_id_range(from: i32, to: i32) -> Vec<i32> {
-    if from > to {
-        return Vec::new();
-    }
-    (from..=to).collect()
+    crate::utils::purge::plan(from,to,"").unwrap_or_default()
 }
 
 /// Export/import backup ka shape. Python export ke purane keys
@@ -321,6 +318,64 @@ async fn usage(
 async fn log_action(_bot: &Bot, state: &Arc<AppState>, chat_id: i64, text: &str) {
     let destination=state.db.setting_i64(chat_id,"log_channel",0);
     crate::utils::activity_logger::enqueue_moderation(state,destination,chat_id,text.to_string());
+}
+
+/// Fresh Telegram delete rights, not only the general/cached moderation gate.
+async fn delete_permissions(bot:&Bot,state:&Arc<AppState>,chat:ChatId,uid:u64)->bool {
+    let bot_id=state.bot_info.read().map(|info|info.id).unwrap_or(0);
+    if uid==0 || bot_id==0 {return false;}
+    let check=async {
+        let bot_member=bot.get_chat_member(chat,UserId(bot_id)).await.ok()?;
+        if !crate::utils::purge::may_delete(&bot_member.kind) {return None;}
+        if !state.is_owner_or_sudo(uid) {
+            let member=bot.get_chat_member(chat,UserId(uid)).await.ok()?;
+            if !crate::utils::purge::may_delete(&member.kind) {return None;}
+        }
+        Some(())
+    };
+    matches!(tokio::time::timeout(std::time::Duration::from_secs(5),check).await,Ok(Some(())))
+}
+async fn handle_delete_command(bot:&Bot,msg:&Message,state:&Arc<AppState>,cmd:&str,args:&str)->ResponseResult<bool> {
+    use crate::utils::purge::{plan,DeleteGuard,MAX_PURGE_IDS};
+    let chat=msg.chat.id;
+    if !(msg.chat.is_group() || msg.chat.is_supergroup()) {
+        say(bot,chat,"ℹ️ Run this command in the group, replying to a message. Private/connected-chat deletion is not supported.".to_string()).await?;
+        return Ok(true);
+    }
+    let usage=if cmd=="del" {"Reply with <code>/del</code> to delete one message."}else{
+        "Reply with <code>/purge</code> to delete through the command, or <code>/purge 50</code> for up to 50 message IDs from the reply. Maximum: 1000 IDs; oversized requests are rejected."
+    };
+    let Some(reply)=msg.reply_to_message() else {say(bot,chat,usage.to_string()).await?;return Ok(true);};
+    if reply.chat.id != msg.chat.id {say(bot,chat,"🚫 The replied message must belong to this group.".to_string()).await?;return Ok(true);}
+    let ids=if cmd=="del" {
+        if !args.trim().is_empty() || reply.id.0<=0 || reply.id.0>msg.id.0 {say(bot,chat,usage.to_string()).await?;return Ok(true);}
+        vec![reply.id.0]
+    } else {match plan(reply.id.0,msg.id.0,args) {
+        Ok(ids)=>ids,Err(_)=>{say(bot,chat,usage.to_string()).await?;return Ok(true);}
+    }};
+    let Some(_guard)=DeleteGuard::acquire(chat.0) else {
+        say(bot,chat,"⏳ A deletion is already running here, or deletion capacity is busy. Try again after it finishes.".to_string()).await?;return Ok(true);
+    };
+    let uid=msg.from.as_ref().map(|user|user.id.0).unwrap_or(0);
+    let deadline=tokio::time::Instant::now()+std::time::Duration::from_secs(30);
+    let (mut submitted,mut accepted,mut unknown)=(0usize,0usize,0usize);
+    let mut status="Completed";
+    for chunk in ids.chunks(100) {
+        if !matches!(tokio::time::timeout_at(deadline,delete_permissions(bot,state,chat,uid)).await,Ok(true)) {
+            status="Stopped: current delete permissions could not be verified";break;
+        }
+        let mids:Vec<MessageId>=chunk.iter().copied().map(MessageId).collect();
+        submitted+=chunk.len();
+        let request=async {bot.delete_messages(chat,mids).await};
+        match tokio::time::timeout_at(deadline,request).await {
+            Ok(Ok(_))=>accepted+=chunk.len(),
+            _=>{unknown+=chunk.len();status="Stopped: deletion request failed or timed out; not retried";break;}
+        }
+    }
+    let card=format!("{} <b>Deletion report</b>\n\n<blockquote><b>Action:</b> /{}\n<b>Requested IDs:</b> {} (limit {})\n<b>Deletion request accepted:</b> {} IDs\n<b>Failed/unconfirmed:</b> {} IDs\n<b>Not submitted:</b> {} IDs\n<b>Status:</b> {}\n<b>Actual deleted count:</b> not reported by Telegram</blockquote>\n\n<i>Missing IDs may be skipped. Message age, service-message rules and permissions can prevent deletion. No automatic retry.</i>",
+        pe("SHIELD_CHECK"),cmd,ids.len(),MAX_PURGE_IDS,accepted,unknown,ids.len()-submitted,status);
+    let _=state.tg_rich.send_message(chat.0,&card,None,None,true).await;
+    Ok(true)
 }
 
 /// Target user resolve: reply > numeric id > @username (get_chat).
@@ -2112,53 +2167,8 @@ pub async fn handle_manage_command(
         }
 
         // ── Purge & auto-delete ──
-        "del" => {
-            if via_connect {
-                say(bot, reply_chat, tr(state, &lang, "manage_del_pm_hint")).await?;
-                return Ok(true);
-            }
-            if let Some(reply) = msg.reply_to_message() {
-                let _ = bot.delete_message(reply_chat, reply.id).await;
-            }
-            let _ = bot.delete_message(reply_chat, msg.id).await;
-        }
-        "purge" => {
-            if via_connect {
-                say(bot, reply_chat, tr(state, &lang, "manage_purge_pm_hint")).await?;
-                return Ok(true);
-            }
-            let Some(reply) = msg.reply_to_message() else {
-                return usage(bot, reply_chat, state, &lang, &tr(state, &lang, "manage_usage_purge")).await;
-            };
-            let ids = purge_id_range(reply.id.0, msg.id.0);
-            if ids.is_empty() {
-                say(bot, reply_chat, tr(state, &lang, "manage_purge_empty")).await?;
-                return Ok(true);
-            }
-            const MAX_PURGE: usize = 10_000;
-            let total = ids.len().min(MAX_PURGE);
-            let mut deleted = 0usize;
-            let mut failed_chunks = 0usize;
-            for chunk in ids[..total].chunks(100) {
-                let mids: Vec<MessageId> = chunk.iter().map(|i| MessageId(*i)).collect();
-                match bot.delete_messages(target_chat, mids).await {
-                    Ok(_) => deleted += chunk.len(),
-                    Err(_) => failed_chunks += 1,
-                }
-            }
-            let mut text = trf(state, &lang, "manage_purged", &[&deleted.to_string()]);
-            if ids.len() > MAX_PURGE {
-                text.push_str(&trf(
-                    state,
-                    &lang,
-                    "manage_purge_truncated",
-                    &[&MAX_PURGE.to_string()],
-                ));
-            }
-            if failed_chunks > 0 {
-                text.push_str(&tr(state, &lang, "manage_purge_failed_old"));
-            }
-            say(bot, reply_chat, text).await?;
+        "del" | "purge" => {
+            return handle_delete_command(bot,msg,state,cmd,args).await;
         }
         "mediadelete" => {
             return handle_toggle(bot, reply_chat, state, &lang, chat_id, "mediadelete", "mediadelete", args, false).await;

@@ -1403,3 +1403,29 @@ Source regression observed RED then PASS. Added native renderer regressions for
 placeholder removal and command HTML escaping. Native tests not executed locally
 (no cargo), no live Telegram validation and no CI checking/waiting. The local
 Python suite checks contracts/parity only and is not a native integration claim.
+
+## Purge / delete upgrade
+
+Replaced unbounded inclusive-range allocation followed by a 10,000-ID slice with
+validated pre-allocation planning (1000 maximum; strict optional decimal count,
+checked arithmetic, same-chat replies, no spill beyond command). `/del` without a
+reply no longer silently deletes its command. Both commands now require local
+group execution; remote-connected and private-chat deletion is rejected. Existing
+admin gate retained; fresh Telegram delete rights for bot/requester rechecked per
+batch, preserving the explicit owner/sudo requester exemption. Four process-wide
+slots, one per chat, RAII cleanup and a 30-second deadline bound operations.
+
+Removed invented exact deletion counts (deleteMessages skips absent IDs) and the
+assumption that every error means an old message. Report accepted-request IDs,
+failed/unconfirmed and unsubmitted IDs instead. Stop on uncertain/rejected request
+or unverified permissions, no retries. Reports use the existing premium rich
+client; operational English text is a known localization gap. Seven-pack help
+updated. No new destructive aliases, no background persistence, no replica lease.
+
+Source contracts observed RED then PASS; native planner tests cover invalid,
+oversized/overflow boundaries and count semantics; guard tests cover same-chat
+contention, global cap and cancellation cleanup; ordinary member rights rejected.
+These native tests have not been executed locally (no cargo). Real Telegram
+permission revocation, batch failure, flood-wait and timeout integration remain
+unverified; Python checks do not substitute for them. No CI inspection or wait.
+This increment upgrades /purge and /del, not every command in the bot.
