@@ -620,3 +620,31 @@ and live Telegram interoperability still need validation. A separate opt-in loca
 integration test (`QUOTE_TEST_FFMPEG=/path/to/ffmpeg python3 -m unittest discover -s
 scripts -p test_quote_encoder.py`) encodes/decodes every real FFmpeg effect; it is
 not a substitute for Rust renderer/transport tests or deployment validation.
+
+### Global Actions — configured owners
+
+`/gmute` / `/ungmute` and `/gban` / `/ungban` accept a reply, positive
+user ID, or freshly verified resolvable private `@username`. `/gmuted [page]`
+and `/gbanned [page]` (`/gbannedusers`) list policies. `/globalactions` explains
+the controls; `/globalstatus ID` inspects fences and recorded ban counts.
+All commands, including the “dev” `/ungmuteall` and `/ungbanall`, require a
+configured owner. Bulk clearing requires a one-use, owner/chat/action-bound
+confirmation within 120 seconds and skips changed snapshot revisions.
+
+Mute auto-deletes new/edited group messages where Telegram permissions allow;
+it does not set Telegram restriction permissions. Ban attempts known served
+groups and future messages, not every group on Telegram. Unban disables the
+policy and targets only acknowledged bot-applied bans in its ledger. Existing
+bans are not adopted; a later manual re-ban cannot be distinguished.
+
+Mongo stores policy revisions and a token-fenced pending/applied action ledger.
+Unknown outcomes stop further requests, retaining the fence for operator review;
+there is deliberately no automatic retry/takeover or blind recovery command.
+Owners, sudo users and this bot are protected targets. Use one isolated Mongo
+database and one active bot process: enforcement caches are process-local, not
+cross-replica coherent. Limits: 1,000 served records, 500 list/bulk policies,
+30 rows per page, 45-second fanout scheduling budget (in-flight work can extend
+it), and 50-second bulk scheduling budget. Permission skips and deadlines mean
+partial coverage, not an all-groups guarantee. Mongo driver waits can extend
+these scheduling budgets. Join-only events are not a separate ban trigger.
+See [Global Actions acceptance and limitations](docs/GLOBAL_ACTIONS.md).

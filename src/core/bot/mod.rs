@@ -377,6 +377,9 @@ fn bio_cache() -> &'static DashMap<u64, (bool, Instant)> {
 /// lowercase username -> user_id, learned from messages we see, so AFK
 /// `@username` mentions can resolve without an API call (Bot API has no
 /// username->user lookup). Only users seen since startup resolve.
+pub(crate) fn seen_username(name:&str)->Option<u64> {
+    username_cache().get(&name.to_ascii_lowercase()).map(|entry|*entry)
+}
 fn username_cache() -> &'static DashMap<String, u64> {
     static CACHE: OnceLock<DashMap<String, u64>> = OnceLock::new();
     CACHE.get_or_init(DashMap::new)
@@ -933,6 +936,9 @@ async fn handle_message(bot: Bot, msg: Message, state: Arc<AppState>) -> Respons
         .map(|c| c.id.0 == chat_id)
         .unwrap_or(false);
 
+    if crate::plugins::global_actions::enforce_message(&bot,&msg,&state).await {
+        return Ok(());
+    }
     if let Some(u) = msg.from.as_ref() {
         if state.db.is_gbanned(u.id.0) && !state.config.is_owner(u.id.0) {
             return Ok(());
@@ -1373,6 +1379,9 @@ async fn handle_edited_message(
 ) -> ResponseResult<()> {
     let chat_id = msg.chat.id.0;
     if !(msg.chat.is_group() || msg.chat.is_supergroup()) {
+        return Ok(());
+    }
+    if crate::plugins::global_actions::enforce_message(&bot, &msg, &state).await {
         return Ok(());
     }
     crate::plugins::guardian::on_edit(&bot, &state, &msg).await;

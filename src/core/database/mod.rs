@@ -503,28 +503,7 @@ impl Database {
         self.sudoers_cache.iter().map(|e| *e.key()).collect()
     }
 
-    pub async fn add_gban(&self, user_id: u64) -> Result<()> {
-        self.gbanned_cache.insert(user_id, ());
-        if let Some(col) = self.collection(collections::GBAN) {
-            let opts = UpdateOptions::builder().upsert(true).build();
-            col.update_one(
-                doc! { "user_id": user_id as i64 },
-                doc! { "$set": { "user_id": user_id as i64 } },
-            )
-            .with_options(opts)
-            .await?;
-        }
-        Ok(())
-    }
-
-    pub async fn remove_gban(&self, user_id: u64) -> Result<()> {
-        self.gbanned_cache.remove(&user_id);
-        if let Some(col) = self.collection(collections::GBAN) {
-            col.delete_one(doc! { "user_id": user_id as i64 }).await?;
-        }
-        Ok(())
-    }
-
+    // Global policy writes belong to plugins::global_actions (revision/token fenced).
     pub fn is_gbanned(&self, user_id: u64) -> bool {
         self.gbanned_cache.contains_key(&user_id)
     }
@@ -794,7 +773,7 @@ impl Database {
         }
         for d in docs(self, collections::GBAN).await {
             if let Some(id) = as_i64(d.get("user_id")) {
-                if id > 0 { self.gbanned_cache.insert(id as u64, ()); }
+                if id > 0 && d.get_bool("active").unwrap_or(true) { self.gbanned_cache.insert(id as u64, ()); }
             }
         }
         for d in docs(self, collections::BLOCKED_USERS).await {

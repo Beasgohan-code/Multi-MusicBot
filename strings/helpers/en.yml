@@ -99,8 +99,8 @@ B-list: |
   <b>✧ {4}</b> [Username or reply to a user] - Remove a user from the bot's blocked list.
   <b>✧ {5}</b> - Check the list of blocked users.
 
-  <b>✧ {6}</b> [Username or reply to a user] - Gban a user from all served chats and stop them from using your bot.
-  <b>✧ {7}</b> [Username or reply to a user] - Remove a user from the bot's gban list and allow them to use your bot.
+  <b>✧ {6}</b> [Username or reply to a user] - Owner only: enable global ban and attempt known served groups (permissions/deadlines apply).
+  <b>✧ {7}</b> [Username or reply to a user] - Owner only: disable global ban and attempt unban in recorded bot-banned groups.
   <b>✧ {8}</b> - Check the list of gban users.
 
 Dev: |

@@ -1539,3 +1539,15 @@ protected-source transport, actual quote typography, URL download integration or
 Telegram upload. No live Telegram testing and no CI inspection/wait. FFmpeg binary
 and 68MB wheel are outside the repo and not included in the patch. Version-pinned
 production Rust/native validation remains an acceptance gate before merge.
+
+## Global Actions: owner controls and durable action ledger
+
+Added owner-only gmute/ungmute/gmuted, gban/ungban/gbanned (gbannedusers alias),
+scoped confirmed bulk clears, status inspection and a help category. Mongo-first
+policy CAS and pending/applied group ledger replace the old cache-first gban
+commands. Mute deletes new/edited messages; ban fanout and recorded-only unban
+report partial results instead of claiming universal coverage. Unknown outcomes
+retain fences without automatic retries. Removed unused unfenced legacy writers.
+Architecture, acceptance gates and single-process/isolated-database limitations
+are in `docs/GLOBAL_ACTIONS.md`. Native and live integration remain unverified;
+Python source contracts are not substitutes. No CI checked.

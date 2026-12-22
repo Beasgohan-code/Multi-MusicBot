@@ -515,6 +515,9 @@ pub async fn handle_sudo_command(
     args: &str,
 ) -> ResponseResult<bool> {
     let uid = msg.from.as_ref().map(|u| u.id.0).unwrap_or(0);
+    if crate::plugins::global_actions::handle(bot,msg,state,cmd,args).await? {
+        return Ok(true);
+    }
     let lang = state.db.get_lang(msg.chat.id.0).await;
     let is_owner = state.config.is_owner(uid);
     let is_sudo = is_owner || state.db.sudoers_cache.contains_key(&uid);
@@ -597,52 +600,6 @@ pub async fn handle_sudo_command(
             )
                 .parse_mode(ParseMode::Html)
                 .await?;
-            return Ok(true);
-        }
-        "gban" => {
-            match target_uid(args) {
-                Some(target) if state.config.is_owner(target) => {
-                    bot.send_message(msg.chat.id, tr(state, &lang, "sudo_cannot_gban_owner"))
-                        .await?;
-                }
-                Some(target) => match state.db.add_gban(target).await {
-                    Ok(()) => {
-                        bot.send_message(msg.chat.id, format!("{} {}", pe("CHECK_CIRCLE"), trf(state, &lang, "sudo_gbanned", &[&target.to_string()])))
-                            .parse_mode(ParseMode::Html).await?;
-                    }
-                    Err(e) => {
-                        bot.send_message(msg.chat.id, trf(state, &lang, "sudo_failed", &[&escape_html(&e.to_string())]))
-                            .parse_mode(ParseMode::Html).await?;
-                    }
-                },
-                None => {
-                    bot.send_message(msg.chat.id, trf(state, &lang, "sudo_usage_user_reply", &["gban"]))
-                        .parse_mode(ParseMode::Html).await?;
-                }
-            }
-            return Ok(true);
-        }
-        "ungban" => {
-            match target_uid(args) {
-                Some(target) if state.config.is_owner(target) => {
-                    bot.send_message(msg.chat.id, tr(state, &lang, "sudo_cannot_gban_owner"))
-                        .await?;
-                }
-                Some(target) => match state.db.remove_gban(target).await {
-                    Ok(()) => {
-                        bot.send_message(msg.chat.id, format!("{} {}", pe("CHECK_CIRCLE"), trf(state, &lang, "sudo_ungbanned", &[&target.to_string()])))
-                            .parse_mode(ParseMode::Html).await?;
-                    }
-                    Err(e) => {
-                        bot.send_message(msg.chat.id, trf(state, &lang, "sudo_failed", &[&escape_html(&e.to_string())]))
-                            .parse_mode(ParseMode::Html).await?;
-                    }
-                },
-                None => {
-                    bot.send_message(msg.chat.id, trf(state, &lang, "sudo_usage_user_reply", &["ungban"]))
-                        .parse_mode(ParseMode::Html).await?;
-                }
-            }
             return Ok(true);
         }
         "maintenance" => {
@@ -895,26 +852,7 @@ pub async fn handle_sudo_command(
                 .await?;
             return Ok(true);
         }
-        "gbannedusers" => {
-            let ids: Vec<i64> = state
-                .db
-                .gbanned_cache
-                .iter()
-                .map(|e| *e.key() as i64)
-                .collect();
-            bot.send_message(
-                msg.chat.id,
-                format_id_list(
-                    state,
-                    &lang,
-                    "sudo_title_gbanned_users",
-                    ids,
-                    "sudo_no_gbanned_users",
-                ),
-            )
-                .parse_mode(ParseMode::Html).await?;
-            return Ok(true);
-        }
+
         "block" | "unblock" => {
             match target_uid(args) {
                 Some(target) => {
