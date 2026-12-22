@@ -1035,6 +1035,22 @@ mod tests {
     }
 
     #[test]
+    fn player_stop_custom_icon_survives_rich_serialization() {
+        let rows=crate::utils::rich_panels::main_rows(-1001,"song","00:00","04:32",0.0,false,false,&crate::utils::rich_panels::PanelTexts::english());
+        let premium=keyboard_to_json_mode(&rows,true);
+        let stop=&premium["inline_keyboard"][2][1];
+        assert_eq!(stop["icon_custom_emoji_id"],"6066654031588107383");
+        assert_eq!(stop["style"],"danger");
+        assert_eq!(stop["callback_data"],"ADMIN Stop|-1001");
+        let plain=keyboard_to_json_mode(&rows,false);
+        let stop=&plain["inline_keyboard"][2][1];
+        assert!(stop["text"].as_str().unwrap().starts_with("⏹"));
+        assert!(stop.get("icon_custom_emoji_id").is_none());
+        assert_eq!(stop["callback_data"],"ADMIN Stop|-1001");
+        assert_eq!(stop["style"],"danger");
+    }
+
+    #[test]
     fn truncate_html_closes_tags_and_keeps_entities() {
         let html = format!("<blockquote><b>{}</b> &amp; more</blockquote>", "x".repeat(2000));
         let out = truncate_html(&html, 1024);

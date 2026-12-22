@@ -15,5 +15,5 @@ class ChisaPlayerBrand(unittest.TestCase):
 
     def test_caption_keeps_compact_rich_structure(self):
         s=(R/'src/utils/rich_panels.rs').read_text()
-        for part in ['<b>Chisa · {started}</b>','<b>{title_link}</b>','<code>{dur}</code> · <i>{src}</i>','<blockquote>▸','requester_html(track)']:
+        for part in ['<b>Chisa</b> · <i>{started}</i>','<b>{title_link}</b>','<code>{dur}</code> · <i>{src}</i>','<blockquote>▸','requester_html(track)']:
             self.assertIn(part,s)

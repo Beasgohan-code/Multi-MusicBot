@@ -1652,3 +1652,35 @@ the feature blockquote, which the existing renderer makes expandable. Preserved
 premium emoji IDs/plain fallbacks and dynamic identity; no Dev button was restored.
 Other locales retain their translated start copy rather than receiving English text.
 Local source contracts assert approved grouping; live Telegram layout is unverified.
+
+## New mobile player caption/control layout
+
+Replaced the caption's repeated title-field row with a dedicated bold linked track
+heading under Chisa/status, keeping duration/requester in a compact blockquote and
+Up Next separate. Split four transport controls into two two-button rows; retain all
+ten callbacks across six rows and existing authorization/state semantics. Fiona
+artwork is preserved. No external Richgram integration is claimed: this uses the
+existing styled/custom-emoji rich Bot API transport.
+
+STOP already mapped to the user-supplied 6066654031588107383. Added native tests for
+the exact player stop icon/action/style and rich versus plain serialization (⏹),
+plus mobile layout/state cases. Updated prior four-control-row native expectations
+for the explicitly requested redesign. Native/live rendering remains unverified.
+
+Workspace note: on this turn local Git showed only the initial commit and most
+project files untracked, despite the prior reported push. No history/index repair,
+reset, commit or push was attempted; changes were made locally to existing files.
+
+### Player release polish and Git reconciliation
+
+Added native coverage for every loaded locale in paused/playing and autoplay
+states. Non-finite progress now displays the beginning rather than falsely looking
+complete; out-of-range finite values are clamped. Paused progress uses primary
+rather than active/success styling. No playback events or ownership were changed.
+
+After the user authorized a push, fetched the existing remote branch, verified the
+local initial commit was its ancestor and the index had no staged changes, then
+fast-forwarded the same branch metadata and aligned the index. SHA-256 comparisons
+verified all 241 remote-tracked project files stayed byte-identical through this
+metadata operation. No working-tree reset, force push, history rewrite or branch
+switch was performed. The recovered diff contains only the intended player changes.

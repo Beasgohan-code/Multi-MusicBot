@@ -1,4 +1,4 @@
-//! Live Now Playing card, 5-row controls, 3-page menu, and 18s progress ticker.
+//! Live Now Playing card, 6-row mobile controls, 3-page menu, and 18s progress ticker.
 //!
 //! 1:1 port of `AoiMusic/utils/rich_panels.py`.
 
@@ -82,6 +82,8 @@ pub fn fmt_secs(secs: u64) -> String {
 
 /// Exact 10-slot Xeno progress bar from `AoiMusic/utils/rich_panels.py:_xeno_bar`.
 pub fn xeno_bar(pct: f64) -> &'static str {
+    // Unavailable/non-finite progress is not evidence that playback completed.
+    let pct=if pct.is_finite(){pct.clamp(0.0,100.0)}else{0.0};
     if pct <= 10.0 {
         "◉—————————"
     } else if pct <= 20.0 {
@@ -201,20 +203,19 @@ pub fn now_playing_state_body(
     let up_next = next_html(tracks, autoplay, texts);
 
     format!(
-        "{notes} <b>Chisa · {started}</b>\n\n\
-         <blockquote>▸ <b>{title_lbl}</b> <b>{title_link}</b>\n\
-         ▸ <b>{dur_lbl}</b> <code>{dur}</code> · <i>{src}</i>\n\
+        "{notes} <b>Chisa</b> · <i>{started}</i>\n\n\
+         <b>{title_link}</b>\n\n\
+         <blockquote>▸ <b>{dur_lbl}</b> <code>{dur}</code> · <i>{src}</i>\n\
          ▸ <b>{req_lbl}</b> {user}</blockquote>\n\n\
          {up_next}",
         started = if paused {texts.get("panel_paused", "sᴛʀᴇᴀᴍ ᴘᴀᴜsᴇᴅ")} else {texts.get("panel_started_streaming", "sᴛᴀʀᴛᴇᴅ sᴛʀᴇᴀᴍɪɴɢ")},
         notes = pe(if paused {"PAUSE"} else {"DOUBLE_MUSIC_NOTES"}),
-        title_lbl = texts.get("panel_title_label", "ᴛɪᴛʟᴇ :"),
         dur_lbl = texts.get("panel_duration_label", "ᴅᴜʀᴀᴛɪᴏɴ :"),
         req_lbl = texts.get("panel_requested_by_label", "ʀᴇǫᴜᴇsᴛᴇᴅ ʙʏ :"),
     )
 }
 
-/// Five-row Fiona-inspired controls with explicit semantic colors in both states.
+/// Six-row mobile player: progress, transport, replay/stop, library, discovery, close.
 pub fn main_rows(
     chat_id: i64,
     vidid: &str,
@@ -242,17 +243,20 @@ pub fn main_rows(
         vec![pbtn(
             format!("{played} {bar} {dur}"),
             "GetTimer",
-            Some(BtnStyle::Success),
+            Some(if paused {BtnStyle::Primary} else {BtnStyle::Success}),
             Some("TIMER"),
         )],
         // Row 2: readable controls retain labels when custom emoji/styles are unavailable.
         vec![
             pbtn(texts.get(if paused {"panel_btn_resume"} else {"panel_btn_pause"}, if paused {"ʀᴇsᴜᴍᴇ"} else {"ᴘᴀᴜsᴇ"}), format!("ADMIN Pp|{chat_id}"), Some(pp_style), Some(pp_emoji)),
             pbtn(texts.get("panel_btn_skip", "sᴋɪᴘ"), format!("ADMIN Skip|{chat_id}"), Some(BtnStyle::Primary), Some("NEXT_TRACK")),
+        ],
+        // Row 3: restart and destructive action, with room for translated labels.
+        vec![
             pbtn(texts.get("panel_btn_replay", "ʀᴇᴘʟᴀʏ"), format!("ADMIN Replay|{chat_id}"), Some(BtnStyle::Primary), Some("REPEAT")),
             pbtn(texts.get("panel_btn_stop", "sᴛᴏᴘ"), format!("ADMIN Stop|{chat_id}"), Some(BtnStyle::Danger), Some("STOP")),
         ],
-        // Row 3: Playlist + Autoplay toggle
+        // Row 4: Playlist + Autoplay toggle
         vec![
             pbtn(
                 texts.get("panel_btn_playlist", "ᴘʟᴀʏʟɪsᴛ"),
@@ -267,7 +271,7 @@ pub fn main_rows(
                 Some(auto_emoji),
             ),
         ],
-        // Row 4: primary controls menu before discovery, following Fiona's hierarchy.
+        // Row 5: primary controls menu before discovery, following Fiona's hierarchy.
         vec![
             pbtn(
                 texts.get("panel_btn_menu", "ᴍᴇɴᴜ"),
@@ -282,7 +286,7 @@ pub fn main_rows(
                 Some("SPARKLES_AI"),
             ),
         ],
-        // Row 5: Close
+        // Row 6: Close
         vec![pbtn(texts.get("CLOSE_BUTTON", "ᴄʟᴏsᴇ"), "close", Some(BtnStyle::Danger), Some("CLOSE"))],
     ]
 }
@@ -790,10 +794,10 @@ mod tests {
         };
         let body = now_playing_body(&track, &[], true, &PanelTexts::english());
         assert!(body.contains(&track.title));
-        assert!(body.contains("<b>Chisa · "));
+        assert!(body.contains("<b>Chisa</b> · <i>"));
         assert!(body.contains(&format!("<b>{}</b>",track.title)));
         assert!(body.contains("<code>04:32</code> · <i>"));
-        assert_eq!(body.matches("▸ <b>").count(),3);
+        assert_eq!(body.matches("▸ <b>").count(),2);
         assert!(!body.contains("\n\n▸"));
         assert!(body.contains("Autoplay &lt;unsafe&gt;"));
         assert!(!body.contains("<unsafe>"));
@@ -807,11 +811,50 @@ mod tests {
                 let rows = main_rows(-1001,"vid123","00:00","04:32",0.0,paused,autoplay,&PanelTexts::english());
                 assert!(rows.iter().flatten().all(|button|button.style.is_some()));
                 assert_eq!(rows[1][0].style,Some(if paused {BtnStyle::Success} else {BtnStyle::Primary}));
-                assert_eq!(rows[1][3].style,Some(BtnStyle::Danger));
-                assert_eq!(rows[2][1].style,Some(if autoplay {BtnStyle::Success} else {BtnStyle::Primary}));
-                assert_eq!(rows[2][1].callback_data.as_deref(),Some("AutoplayToggle|-1001"));
-                assert_eq!(rows[4][0].style,Some(BtnStyle::Danger));
+                assert_eq!(rows[2][1].style,Some(BtnStyle::Danger));
+                assert_eq!(rows[3][1].style,Some(if autoplay {BtnStyle::Success} else {BtnStyle::Primary}));
+                assert_eq!(rows[3][1].callback_data.as_deref(),Some("AutoplayToggle|-1001"));
+                assert_eq!(rows[5][0].style,Some(BtnStyle::Danger));
             }
+        }
+    }
+
+    #[test]
+    fn mobile_player_layout_keeps_stop_id_and_actions() {
+        for paused in [false,true] {for autoplay in [false,true] {
+            let rows=main_rows(-1001,"song","00:00","04:32",0.0,paused,autoplay,&PanelTexts::english());
+            assert_eq!(rows.iter().map(Vec::len).collect::<Vec<_>>(),vec![1,2,2,2,2,1]);
+            let stop=&rows[2][1];
+            assert_eq!(stop.callback_data.as_deref(),Some("ADMIN Stop|-1001"));
+            assert_eq!(stop.icon_custom_emoji_id.as_deref(),Some("6066654031588107383"));
+            assert_eq!(stop.style,Some(BtnStyle::Danger));
+            assert!(!stop.text.trim().is_empty());
+            let callbacks=rows.iter().flatten().filter_map(|b|b.callback_data.as_deref()).collect::<std::collections::HashSet<_>>();
+            assert_eq!(callbacks.len(),10);
+            for cb in ["GetTimer","ADMIN Pp|-1001","ADMIN Skip|-1001","ADMIN Replay|-1001","add_playlist song","AutoplayToggle|-1001","PanelMarkup song|-1001","GetSuggestions|-1001","close"] {assert!(callbacks.contains(cb),"{cb}");}
+        }}
+    }
+
+    #[test]
+    fn invalid_progress_never_looks_complete() {
+        for pct in [f64::NAN,f64::INFINITY,f64::NEG_INFINITY,-10.0] {assert_eq!(xeno_bar(pct),xeno_bar(0.0));}
+        assert_eq!(xeno_bar(120.0),xeno_bar(100.0));
+        let paused=main_rows(-1001,"song","00:10","04:32",10.0,true,false,&PanelTexts::english());
+        assert_eq!(paused[0][0].style,Some(BtnStyle::Primary));
+    }
+
+    #[test]
+    fn mobile_controls_cover_every_loaded_locale() {
+        let i18n=Arc::new(I18n::load("strings").unwrap());
+        for lang in i18n.available_languages() {
+            let texts=PanelTexts{i18n:Some(Arc::clone(&i18n)),lang};
+            for paused in [false,true] {for autoplay in [false,true] {
+                let rows=main_rows(-1001,"song","00:10","04:32",10.0,paused,autoplay,&texts);
+                assert_eq!(rows.iter().map(Vec::len).collect::<Vec<_>>(),vec![1,2,2,2,2,1]);
+                assert!(rows.iter().flatten().all(|b|!b.text.trim().is_empty()&&b.style.is_some()));
+                assert_eq!(rows[2][1].icon_custom_emoji_id.as_deref(),Some("6066654031588107383"));
+                assert_eq!(rows[2][1].callback_data.as_deref(),Some("ADMIN Stop|-1001"));
+            }}
         }
     }
 
@@ -830,23 +873,23 @@ mod tests {
     }
 
     #[test]
-    fn builds_exact_5_row_main_panel_and_3_page_menu() {
+    fn builds_exact_6_row_main_panel_and_3_page_menu() {
         let texts = PanelTexts::english();
         let rows = main_rows(-1001, "vid123", "01:10", "04:28", 26.0, false, true, &texts);
-        assert_eq!(rows.len(), 5);
+        assert_eq!(rows.len(), 6);
         assert_eq!(rows[0][0].text, "01:10 ——◉——————— 04:28");
         assert_eq!(rows[0][0].callback_data.as_deref(), Some("GetTimer"));
-        assert_eq!(rows[1].len(), 4);
+        assert_eq!(rows[1].len(), 2);
         assert_eq!(rows[1][0].text, "ᴘᴀᴜsᴇ");
         assert_eq!(rows[1][1].text, "sᴋɪᴘ");
-        assert_eq!(rows[1][2].text, "ʀᴇᴘʟᴀʏ");
-        assert_eq!(rows[1][3].text, "sᴛᴏᴘ");
+        assert_eq!(rows[2][0].text, "ʀᴇᴘʟᴀʏ");
+        assert_eq!(rows[2][1].text, "sᴛᴏᴘ");
         assert_eq!(rows[1][0].callback_data.as_deref(), Some("ADMIN Pp|-1001"));
-        assert_eq!(rows[2][0].text, "ᴘʟᴀʏʟɪsᴛ");
-        assert_eq!(rows[2][1].text, "ᴀᴜᴛᴏ : ᴏɴ");
-        assert_eq!(rows[3][0].text, "ᴍᴇɴᴜ");
-        assert_eq!(rows[3][1].text, "sᴜɢɢᴇsᴛ");
-        assert_eq!(rows[4][0].text, "ᴄʟᴏsᴇ");
+        assert_eq!(rows[3][0].text, "ᴘʟᴀʏʟɪsᴛ");
+        assert_eq!(rows[3][1].text, "ᴀᴜᴛᴏ : ᴏɴ");
+        assert_eq!(rows[4][0].text, "ᴍᴇɴᴜ");
+        assert_eq!(rows[4][1].text, "sᴜɢɢᴇsᴛ");
+        assert_eq!(rows[5][0].text, "ᴄʟᴏsᴇ");
 
         let p0 = menu_pages_rows(-1001, "vid123", 0, false, &texts);
         assert_eq!(p0.len(), 3);
@@ -877,9 +920,9 @@ mod tests {
         assert_eq!(rows[1][0].style, Some(BtnStyle::Success));
         assert_eq!(rows[1][0].text, "ʀᴇsᴜᴍᴇ");
         assert_eq!(rows[1][1].callback_data.as_deref(), Some("ADMIN Skip|-1001"));
-        assert_eq!(rows[1][2].callback_data.as_deref(), Some("ADMIN Replay|-1001"));
-        assert_eq!(rows[1][3].callback_data.as_deref(), Some("ADMIN Stop|-1001"));
-        assert_eq!(rows[4][0].style, Some(BtnStyle::Danger));
+        assert_eq!(rows[2][0].callback_data.as_deref(), Some("ADMIN Replay|-1001"));
+        assert_eq!(rows[2][1].callback_data.as_deref(), Some("ADMIN Stop|-1001"));
+        assert_eq!(rows[5][0].style, Some(BtnStyle::Danger));
     }
 
     #[test]

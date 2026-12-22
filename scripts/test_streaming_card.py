@@ -5,7 +5,8 @@ class StreamingCard(unittest.TestCase):
     def test_compact_card_and_readable_colored_buttons(self):
         s=(R/'src/utils/rich_panels.rs').read_text()
         body=s[s.index('pub fn now_playing_body('):s.index('pub fn main_rows(')]
-        self.assertIn('▸ <b>{title_lbl}',body)
+        self.assertIn('<b>{title_link}</b>',body)
+        self.assertIn('<b>Chisa</b> · <i>{started}</i>',body)
         self.assertIn('▸ <b>{dur_lbl}',body)
         self.assertIn('▸ <b>{req_lbl}',body)
         rows=s[s.index('pub fn main_rows('):s.index('pub fn menu_pages_rows(')]

@@ -741,3 +741,16 @@ The approved English start copy keeps “Your group. Your soundtrack.” and Chi
 existing identity, separates playlist and welcome/AFK details, and groups features
 inside an expandable blockquote. The greeting and Commands prompt remain outside.
 Translated start messages retain their own text; the Dev-free keyboard is shared.
+
+#### Mobile music-room player UI
+
+The player now separates Chisa/status, a bold linked track heading, compact
+metadata and Up Next. Six keyboard rows provide progress; pause/resume + skip;
+replay + stop; playlist + autoplay; controls + suggestions; close. Two-button
+transport rows leave more room for translated labels. Existing callback IDs,
+authorization and Fiona artwork are unchanged. This uses the existing rich Bot API
+transport, not a newly integrated Richgram library. Stop remains danger/red with
+custom emoji `6066654031588107383` and a readable ⏹ fallback in plain mode.
+Paused progress uses a distinct primary style; invalid/non-finite progress never
+looks like a completed track. Native layout cases cover every loaded locale and
+both pause/autoplay states, but remain unexecuted without a local Rust toolchain.
