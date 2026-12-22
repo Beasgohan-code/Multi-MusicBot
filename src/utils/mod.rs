@@ -24,3 +24,5 @@ pub mod saved_filters;
 pub mod purge;
 
 pub mod chat_locks;
+
+pub mod quote_media;

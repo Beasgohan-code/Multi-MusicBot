@@ -56,6 +56,8 @@ once_cell = "1"
 # Media, TrueType Font Rendering & System Monitoring
 image = { version = "0.25", default-features = false, features = ["png", "jpeg", "webp"] }
 ab_glyph = "0.2"
+# Private temporary workspace for bounded local quote encodes (already locked).
+tempfile = "3"
 sysinfo = "0.33"
 
 # Logging & Error Handling
@@ -68,7 +70,6 @@ thiserror = "2"
 # Existing Tokio dependency: virtual-time unit tests only, no new package.
 tokio = { version = "1.43", features = ["test-util"] }
 wiremock = "0.6"
-tempfile = "3"
 tower = { version = "0.5", features = ["util"] }
 http-body-util = "0.1"
 

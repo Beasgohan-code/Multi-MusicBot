@@ -1,16 +1,17 @@
-//! Local static quote stickers. No external quote API, arbitrary URLs or attribution override.
+//! Local quote stickers, bounded animation and labelled requested attribution; no external quote API.
 use crate::{core::AppState,utils::thumbnails::{draw_text,measure_text_width}};
 use ab_glyph::{Font,FontRef};
 use image::{Rgba,RgbaImage,DynamicImage,ImageFormat};
 use once_cell::sync::Lazy;
 use std::{sync::Arc,io::Cursor,time::Duration};
 use teloxide::{prelude::*,types::InputFile};
+use crate::utils::quote_media::{self,Effect};
 pub const MAX_TEXT:usize=600;
 static SLOTS:Lazy<Arc<tokio::sync::Semaphore>>=Lazy::new(||Arc::new(tokio::sync::Semaphore::new(2)));
-pub const HELP:&str="<b>Quotly · local message quotes</b>\n\n• <code>/q</code> — reply to a text/caption message for a static quote sticker\n• <code>/q #FF5733</code> or <code>/q random</code> — background color\n• <code>/q r</code> — preview replied-to text when Telegram includes it\n• Combine: <code>/q r blue</code>\n\n<b>Bot owners</b>\n<code>/qt custom text -bg black -color #FFFFFF -size 22 -bold</code>\nCustom output is visibly labelled, not attributed to another user. Size: 16–28.\n\n<i>Static text only, 600 characters maximum, two jobs at once. Long text must fit without clipping. Font/script coverage is limited. Protected/cross-chat content is refused. Animation, URL backgrounds and @username attribution are not implemented; unsupported flags are rejected.</i>";
+pub const HELP:&str="<b>Quotly · local message quotes</b>\n\n• <code>/q</code> — reply to text/caption for a quote sticker\n• <code>/q #FF5733</code>, <code>/q blue</code>, <code>/q random</code> — background\n• <code>/q r</code> — reply preview when Telegram includes nested text\n• <code>/q -anim</code> with <code>-slide</code>, <code>-fade</code>, <code>-pop</code> or <code>-bounce</code> — 2-second video sticker\n• <code>/q -img URL</code> — image frame from a direct HTTPS image on iili.io, files.catbox.moe or raw.githubusercontent.com (no redirects/queries)\n• <code>/q @username</code> — visibly unverified requested attribution; original source stays visible\n\n<b>Configured bot owners only</b>\n<code>/qt custom text -bg black -color #FFFFFF -size 22 -bold -anim -u @user</code>\nAlso supports <code>-img URL</code> and the effect flags. Custom quotes are visibly labelled; size 16–28.\n\n<i>600 characters, two jobs, limited script/font coverage. No external quote API. Protected/cross-chat content refused. Overlong/unsupported text is rejected, not clipped. Animations require ffmpeg/libvpx-vp9. Image backgrounds use an opaque readable text panel.</i>";
 #[derive(Clone,Debug,PartialEq)]
-struct Options {bg:[u8;3],fg:Option<[u8;3]>,size:u8,bold:bool,include_reply:bool}
-impl Default for Options {fn default()->Self{Self{bg:[24,28,40],fg:None,size:22,bold:false,include_reply:false}}}
+struct Options {bg:[u8;3],fg:Option<[u8;3]>,size:u8,bold:bool,include_reply:bool,image:Option<String>,attribution:Option<String>,animation:Option<Effect>}
+impl Default for Options {fn default()->Self{Self{bg:[24,28,40],fg:None,size:22,bold:false,include_reply:false,image:None,attribution:None,animation:None}}}
 fn parse_color(value:&str)->Result<[u8;3],&'static str> {
     let colors=[[24,28,40],[80,30,100],[15,65,100],[80,20,40],[20,70,45]];
     match value.to_ascii_lowercase().as_str() {
@@ -24,20 +25,39 @@ fn parse_color(value:&str)->Result<[u8;3],&'static str> {
         _=>Err("Use a named color, random, or #RRGGBB"),
     }
 }
-fn parse_q(args:&str)->Result<Options,&'static str> {
-    if args.len()>128 {return Err("Too many options");}
-    let mut options=Options::default();let mut color=false;
-    for word in args.split_whitespace() {
-        if word=="r" && !options.include_reply {options.include_reply=true;}
-        else if !color {options.bg=parse_color(word)?;color=true;}
-        else {return Err("Unsupported option. Animation, images and attribution overrides are not available");}
+fn username(value:&str)->Result<String,&'static str> {
+    let name=value.strip_prefix('@').ok_or("Use @username for requested attribution")?;
+    if name.is_empty() || name.len()>32 || !name.as_bytes()[0].is_ascii_alphabetic() || !name.bytes().all(|c|c.is_ascii_alphanumeric()||c==b'_') {
+        return Err("Invalid requested username");
     }
+    Ok(value.to_string())
+}
+fn effect(word:&str)->Option<Effect> {
+    match word {"-slide"=>Some(Effect::Slide),"-fade"=>Some(Effect::Fade),"-pop"=>Some(Effect::Pop),"-bounce"=>Some(Effect::Bounce),_=>None}
+}
+fn parse_q(args:&str)->Result<Options,&'static str> {
+    if args.len()>1024 {return Err("Too many options");}
+    let mut options=Options::default();let mut color=false;let mut anim=false;let mut style=None;
+    let mut words=args.split_whitespace();
+    while let Some(word)=words.next() {
+        match word {
+            "r" if !options.include_reply=>options.include_reply=true,
+            "-anim" if !anim=>anim=true,
+            "-img" if options.image.is_none()=>{let url=words.next().ok_or("Missing image URL")?;quote_media::image_url(url)?;options.image=Some(url.into());},
+            _ if effect(word).is_some() && style.is_none()=>style=effect(word),
+            _ if word.starts_with('@') && options.attribution.is_none()=>options.attribution=Some(username(word)?),
+            _ if !color && !word.starts_with('-') && word!="r"=>{options.bg=parse_color(word)?;color=true;},
+            _=>return Err("Unsupported option or duplicate quote option"),
+        }
+    }
+    if style.is_some() && !anim {return Err("Effect flags require -anim");}
+    if anim {options.animation=Some(style.unwrap_or(Effect::Fade));}
     Ok(options)
 }
 fn parse_qt(args:&str)->Result<(Options,String),&'static str> {
     if args.len()>4096 {return Err("Custom quote is too long");}
     let mut options=Options::default();let mut text=Vec::new();let mut words=args.split_whitespace();
-    let mut seen=std::collections::HashSet::new();
+    let mut seen=std::collections::HashSet::new();let mut style=None;
     while let Some(word)=words.next() {
         if word.starts_with('-') {
             if !seen.insert(word) {return Err("Duplicate option");}
@@ -47,10 +67,16 @@ fn parse_qt(args:&str)->Result<(Options,String),&'static str> {
                 "-size"=>{let size=words.next().ok_or("Missing font size")?.parse::<u8>().map_err(|_|"Invalid font size")?;
                     if !(16..=28).contains(&size) {return Err("Font size must be 16–28");}options.size=size;},
                 "-bold"=>options.bold=true,
-                _=>return Err("Unsupported option: no animation, URL backgrounds or attribution overrides"),
+                "-img"=>{let url=words.next().ok_or("Missing image URL")?;quote_media::image_url(url)?;options.image=Some(url.into());},
+                "-u"=>options.attribution=Some(username(words.next().ok_or("Missing requested username")?)?),
+                "-anim"=>options.animation=Some(Effect::Fade),
+                _ if effect(word).is_some() && style.is_none()=>style=effect(word),
+                _=>return Err("Unsupported option or duplicate animation effect"),
             }
         } else {text.push(word);}
     }
+    if style.is_some() && options.animation.is_none() {return Err("Effect flags require -anim");}
+    if let Some(style)=style {options.animation=Some(style);}
     let text=text.join(" ");validate_text(&text)?;Ok((options,text))
 }
 fn validate_text(text:&str)->Result<(),&'static str> {
@@ -100,7 +126,9 @@ fn foreground(bg:[u8;3],fg:Option<[u8;3]>)->Result<[u8;3],&'static str> {
 }
 #[derive(Clone)]
 struct Quote {author:String,text:String,preview:Option<(String,String)>,provenance:String,custom:bool}
-fn render(quote:Quote,options:Options)->Result<Vec<u8>,&'static str> {
+#[cfg(test)]
+fn render(quote:Quote,options:Options)->Result<Vec<u8>,&'static str> {render_with_background(quote,options,None)}
+fn render_with_background(quote:Quote,options:Options,background:Option<Vec<u8>>)->Result<Vec<u8>,&'static str> {
     let regular=FontRef::try_from_slice(include_bytes!("../../assets/font2.ttf")).map_err(|_|"Font unavailable")?;
     let bold=FontRef::try_from_slice(include_bytes!("../../assets/font.ttf")).map_err(|_|"Font unavailable")?;
     let font=if options.bold {&bold}else{&regular};
@@ -110,17 +138,30 @@ fn render(quote:Quote,options:Options)->Result<Vec<u8>,&'static str> {
     let max=if quote.preview.is_some(){(270.0/step) as usize}else{(342.0/step) as usize};
     let body=lines(font,size,&quote.text,max)?;
     let rgb=foreground(options.bg,options.fg)?;let ink=Rgba([rgb[0],rgb[1],rgb[2],255]);
-    let mut canvas=RgbaImage::from_pixel(512,512,Rgba([options.bg[0],options.bg[1],options.bg[2],255]));
+    let panel=Rgba([options.bg[0],options.bg[1],options.bg[2],255]);
+    let mut canvas=if let Some(bytes)=background {
+        let mut canvas=quote_media::decode_background(bytes)?;
+        for y in 12..504 {for x in 20..492 {canvas.put_pixel(x,y,panel);}}
+        canvas
+    }else{RgbaImage::from_pixel(512,512,panel)};
     draw_text(&mut canvas,&bold,14.0,36.0,22.0,if quote.custom{"CUSTOM QUOTE"}else{"MESSAGE QUOTE"},ink);
     draw_text(&mut canvas,&bold,24.0,36.0,52.0,&short_name(&bold,&quote.author),ink);
     let mut y=102.0;
+    if let Some(ref name)=options.attribution {
+        let label=format!("Requested attribution: {name} (unverified)");
+        let mut label_size=12.0;
+        while measure_text_width(&regular,label_size,&label)>440.0 && label_size>8.0 {label_size-=0.5;}
+        if measure_text_width(&regular,label_size,&label)>440.0 {return Err("Requested attribution label is too wide");}
+        draw_text(&mut canvas,&regular,label_size,36.0,86.0,&label,ink);
+        y=112.0;
+    }
     if let Some((author,text))=quote.preview {
         validate_text(&text)?;
         if !supported(&regular,&text) {return Err("Reply preview has unsupported glyphs or script shaping");}
         let preview=lines(&regular,16.0,&text,2)?;
         draw_text(&mut canvas,&bold,16.0,36.0,y,&short_name(&bold,&author),ink);y+=22.0;
         for line in preview {draw_text(&mut canvas,&regular,16.0,36.0,y,&line,ink);y+=20.0;}
-        y=184.0;
+        y=if options.attribution.is_some(){194.0}else{184.0};
     }
     for line in body {draw_text(&mut canvas,font,size,36.0,y,&line,ink);y+=step;}
     draw_text(&mut canvas,&regular,12.0,36.0,464.0,&quote.provenance,ink);
@@ -168,13 +209,20 @@ pub async fn handle(bot:&Bot,msg:&Message,state:&Arc<AppState>,cmd:&str,args:&st
         (quote,options)
     };
     let Ok(permit)=Arc::clone(&SLOTS).try_acquire_owned() else {notice(state,msg,"Quote rendering is busy; please try again shortly.").await;return Ok(true);};
-    let result=tokio::task::spawn_blocking(move ||{let png=render(job.0,job.1);(png,permit)}).await;
+    let background=if let Some(ref url)=job.1.image {
+        match quote_media::background(url).await {Ok(bytes)=>Some(bytes),Err(error)=>{notice(state,msg,error).await;return Ok(true);}}
+    }else{None};
+    let animation=job.1.animation;
+    let result=tokio::task::spawn_blocking(move ||{let png=render_with_background(job.0,job.1,background);(png,permit)}).await;
     let (bytes,_permit)=match result {
         Ok((Ok(bytes),permit))=>(bytes,permit),
         Ok((Err(error),_))=>{notice(state,msg,error).await;return Ok(true);},
         Err(_)=>{notice(state,msg,"Quote renderer failed; no automatic retry.").await;return Ok(true);},
     };
-    let sent=tokio::time::timeout(Duration::from_secs(10),async{bot.send_sticker(msg.chat.id,InputFile::memory(bytes).file_name("quote.png")).await}).await;
+    let (bytes,name)=if let Some(effect)=animation {
+        match quote_media::animate(bytes,effect).await {Ok(bytes)=>(bytes,"quote.webm"),Err(error)=>{notice(state,msg,error).await;return Ok(true);}}
+    }else{(bytes,"quote.png")};
+    let sent=tokio::time::timeout(Duration::from_secs(10),async{bot.send_sticker(msg.chat.id,InputFile::memory(bytes).file_name(name)).await}).await;
     if !matches!(sent,Ok(Ok(_))){notice(state,msg,"Quote delivery failed or is unconfirmed; not retried.").await;}
     Ok(true)
 }
@@ -213,15 +261,42 @@ mod tests {
         for color in ["#fff","#GG0000","https://host.invalid","@user"] {assert!(parse_color(color).is_err());}
         let options=parse_q("r blue").unwrap();assert!(options.include_reply);assert_eq!(options.bg,[20,65,140]);
         assert!(parse_q("blue red").is_err());assert!(parse_q("r r").is_err());
-        for args in ["-anim","-img https://host.invalid","@user","-slide"] {assert!(parse_q(args).is_err());}
+        for args in ["-img https://host.invalid","@bad<user>","-slide"] {assert!(parse_q(args).is_err());}
         let (options,text)=parse_qt("hello world -bg white -color black -size 28 -bold").unwrap();
         assert_eq!(text,"hello world");assert_eq!(options.size,28);assert!(options.bold);
-        for args in ["","text -u @user","text -anim","text -img x","text -size 255","text -size -1","text -bg","text -bold -bold"] {
+        for args in ["","text -u bad<user>","text -slide","text -img x","text -size 255","text -size -1","text -bg","text -bold -bold"] {
             assert!(parse_qt(args).is_err(),"{args}");
         }
         assert!(validate_text(&"a".repeat(MAX_TEXT+1)).is_err());
         assert!(foreground([0,0,0],Some([0,0,0])).is_err());
         assert_eq!(foreground([255,255,255],None).unwrap(),[0,0,0]);
+    }
+    #[test]
+    fn completed_options_parse_without_silently_changing_attribution_or_effect() {
+        for (flag,effect) in [("-slide",Effect::Slide),("-fade",Effect::Fade),("-pop",Effect::Pop),("-bounce",Effect::Bounce)] {
+            let options=parse_q(&format!("r #FF5733 -anim {flag} @Person")).unwrap();
+            assert_eq!(options.animation,Some(effect));assert_eq!(options.attribution.as_deref(),Some("@Person"));
+            assert!(options.include_reply);
+        }
+        assert_eq!(parse_q("-anim").unwrap().animation,Some(Effect::Fade));
+        assert!(parse_q("-anim -fade -pop").is_err());
+        assert!(parse_q("-img https://iili.io/picture.png").is_ok());
+        let (options,text)=parse_qt("Custom text -u @Person -img https://iili.io/picture.png -anim -bounce").unwrap();
+        assert_eq!(text,"Custom text");assert_eq!(options.animation,Some(Effect::Bounce));
+        assert_eq!(options.attribution.as_deref(),Some("@Person"));
+        assert!(parse_qt("text -img https://127.0.0.1/private").is_err());
+        assert!(parse_q("@Person @Other").is_err());
+    }
+    #[test]
+    fn background_frame_preserves_readable_panel_and_unverified_attribution_fits() {
+        let mut image=Cursor::new(Vec::new());
+        image::DynamicImage::ImageRgba8(RgbaImage::from_pixel(20,20,Rgba([230,20,30,255])))
+            .write_to(&mut image,ImageFormat::Png).unwrap();
+        let mut options=Options::default();options.attribution=Some(format!("@{}","W".repeat(32)));
+        let png=render_with_background(quote(),options,Some(image.into_inner())).unwrap();
+        let decoded=image::load_from_memory(&png).unwrap().to_rgba8();
+        assert_eq!(decoded.get_pixel(0,0).0,[230,20,30,255]);
+        assert_eq!(decoded.get_pixel(25,30).0,[24,28,40,255]);
     }
     fn quote()->Quote {Quote{author:"Alice".into(),text:"Hello from a local quote.".into(),preview:None,provenance:"User 7 / message 3".into(),custom:false}}
     #[test]

@@ -1507,3 +1507,35 @@ cross-chat/nested source rejection, genuine sender provenance, paragraph wrappin
 line overflow, glyph/control rejection, PNG signature/dimensions/pixels and reply
 preview rendering. Native tests not executed (no cargo), no live Telegram test,
 no CI inspection/wait. No external source code or new dependency imported.
+
+## Quotly completion: animation, guarded image frame and unverified attribution
+
+Completed the remaining switches in the latest quote request, not all previously
+deferred sticker-pack/memify features. q/qt now accept animation and slide/fade/
+pop/bounce, restricted image URLs, and requested usernames. qt remains configured-
+owner-only. Requested attribution never replaces original sender/custom labelling
+and has an explicit, fitted unverified marker. No lookup fabricates a user identity.
+
+Added quote_media: HTTPS host allowlist, public IPv4 DNS validation/pinning,
+no proxy/redirect/credential/query support, bounded downloads and background decode.
+Image is framed around an opaque contrast-checked text panel. This intentionally
+restricts arbitrary URL support and does not add third-party quote services.
+Encoding uses fixed arguments/filters, private tempdir, 30-frame/2-second/one-thread
+VP9 output, byte cap, ten-second deadline and kill-on-drop cleanup. Root Dockerfile
+already includes FFmpeg. Moved existing locked tempfile from dev-only to runtime
+without changing its resolved version (MIT/Apache-2.0 dependency); no downloaded
+encoder is bundled with Git/deployment artifacts. Existing static/script/nested-
+reply limitations are retained and current README/help updated, not contradicted.
+
+Source contracts observed RED then PASS. Added native URL/IP policy, complete
+option parser and frame/attribution renderer cases, plus an ignored real native
+ffmpeg/ffprobe encoder fixture. Local cargo/ffprobe remain unavailable, so these
+Rust tests were not executed. Installed imageio-ffmpeg 0.8.2 only in /tmp for a
+local test binary: the new opt-in Python integration encoded AND decoded all four
+actual Rust filter strings with real FFmpeg n9.0.2-17-g2a571b6068-20260930.
+All four passed: 512x512, VP9, 30 frames, no audio, two
+seconds and <=256 KiB. This validates filters/encoding, not Rust compilation,
+protected-source transport, actual quote typography, URL download integration or
+Telegram upload. No live Telegram testing and no CI inspection/wait. FFmpeg binary
+and 68MB wheel are outside the repo and not included in the patch. Version-pinned
+production Rust/native validation remains an acceptance gate before merge.

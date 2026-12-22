@@ -570,34 +570,53 @@ bitstream validity; Telegram may still reject a malformed upload. Delivery timeo
 are uncertain and are not automatically retried. File IDs are intentionally shown
 to the invoking chat; use a private chat for sensitive unprotected stickers.
 
-### Quotly — local static message quotes
+### Quotly — local message quotes
 
 Reply to a **text/caption** message with `/q`, `/q #FF5733`, `/q blue` or `/q random`.
 `/q r` adds a short replied-to-text preview **only when Telegram includes that
-nested message**; most normal reply updates omit nested replies. Missing previews
-are reported, never fetched from an external service or invented. Combine options
-as `/q r blue`. `/quotly` and the Help category describe supported options.
+nested message**; normal reply updates often omit nested replies. Missing previews
+are reported, never fetched from an external quote service or invented. Combine
+options, for example `/q r blue -anim -bounce @Person`. `/quotly` and the Help
+category describe supported options.
 
-Configured bot owners (not sudo by default) may use
-`/qt custom text -bg black -color #FFFFFF -size 22 -bold`. Sizes are 16–28;
-foreground/background combinations require readable contrast. Custom text is
-visibly labelled **CUSTOM QUOTE** with the creator's numeric owner ID. `/q` uses
-the actual source sender/chat and message ID, not a supplied username or a
-forwarded message's alleged origin. Rendered quotes are not identity verification.
+- `-anim` creates a two-second, 15fps VP9 WebM video sticker. Optional `-slide`,
+  `-fade` (default), `-pop`, or `-bounce` selects the effect. One effect only;
+  effect flags without `-anim` are rejected. FFmpeg with libvpx-vp9 is required
+  (the root Dockerfile already installs FFmpeg). Encoder filters/paths are fixed,
+  never constructed from message text or run via a shell.
+- `-img URL` downloads a direct HTTPS PNG/JPEG/WebP background from **iili.io**,
+  **files.catbox.moe**, or **raw.githubusercontent.com** only. Redirects, proxies,
+  credentials, query strings, fragments, custom ports and other hosts are refused.
+  DNS must yield public IPv4; that address is pinned to the TLS request, and
+  private IPv4 results are rejected. IPv6-only hosts are not supported. Downloads
+  are bounded to 2 MiB and decoded images to 2048px/16 MiB allocation limits.
+  The image is a frame around an opaque text panel so it cannot erase text contrast.
+- `@username` adds **requested attribution (unverified)**, without replacing the
+  actual source sender/chat and numeric provenance. No user lookup/identity claim
+  is made. The label is fitted so its unverified marker cannot be clipped.
 
-Rendering is local: fixed 512×512 PNG stickers, at most 600 characters, bounded
-line layout/output and two quote jobs. Embedded existing fonts are reused with
-no external quote API, avatar lookup, media download, shell command or new package.
-Protected/cross-chat sources and protected previews are refused. Literal message
-text is drawn, not interpreted as HTML. Formatting entities are not reproduced;
-wrapping normalizes horizontal whitespace. Unsupported glyphs/complex shaping,
-overlong text and overwide words are rejected rather than silently removed or
-clipped. Unsupported display names use a generic label plus stable numeric source
-provenance. Operational UI and new help are English in this increment.
+Configured bot owners (not sudo by default) may use:
+`/qt custom text -bg black -color #FFFFFF -size 22 -bold -anim -pop -u @Person`.
+`-img URL` is also supported. Sizes are 16–28; foreground/background combinations
+require readable contrast. Custom text is visibly labelled **CUSTOM QUOTE** with
+the creator's numeric owner ID. Requested attribution is still visibly unverified.
+`/q` uses the actual source sender/chat and message ID, not a forwarded message's
+alleged origin. Rendered quotes are not identity verification.
 
-Animation (`-anim`, slide/fade/pop/bounce), URL image backgrounds (`-img`) and
-attribution overrides (`@username` / `-u`) are **not implemented**. Unsupported
-options fail rather than falling back to a different operation. Rendering workers
-retain their capacity slot during cancellation; upload timeouts are uncertain and
-not retried. Native renderer tests and Telegram sticker interoperability still
-need validation; source checks alone do not establish rendering/build success.
+Rendering is local: fixed 512×512 output, at most 600 characters, bounded line
+layout and two quote jobs. Existing fonts are reused, with no external quote API
+or avatar lookup. Protected/cross-chat sources and protected previews are refused.
+Literal text is drawn, not interpreted as HTML; formatting entities are not
+reproduced. Wrapping normalizes horizontal whitespace. Unsupported glyphs/complex
+shaping, overlong text and overwide words are rejected rather than silently removed
+or clipped. Unsupported display names use a generic label plus numeric provenance.
+Help/notices are initially English.
+
+Static PNG is capped at 512 KiB; WebM at 256 KiB, with at most 30 frames and one
+encoder/filter thread. Encoding has a ten-second timeout, kill-on-drop subprocess
+handling and a private temporary directory removed on success/error/cancellation.
+Upload timeouts are uncertain and never automatically retried. Native Rust tests
+and live Telegram interoperability still need validation. A separate opt-in local
+integration test (`QUOTE_TEST_FFMPEG=/path/to/ffmpeg python3 -m unittest discover -s
+scripts -p test_quote_encoder.py`) encodes/decodes every real FFmpeg effect; it is
+not a substitute for Rust renderer/transport tests or deployment validation.
