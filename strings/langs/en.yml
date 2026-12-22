@@ -1211,3 +1211,7 @@ panel_source_video: "ᴠɪᴅᴇᴏ sᴛʀᴇᴀᴍ"
 panel_duration_live: "LIVE"
 panel_duration_unknown: "Unknown"
 panel_btn_replay: "ʀᴇᴘʟᴀʏ"
+
+# Missing play input is a usage prompt, not channel status.
+play_usage: "🎶 <b>What would you like to play?</b>\n\nUse <code>/{0} song name or link</code>, or reply to an audio/video message with this command."
+play_stream_usage: "📡 <b>Direct stream</b>\n\nUse <code>/{0} https://example.com/live.m3u8</code> with a direct audio/video URL."

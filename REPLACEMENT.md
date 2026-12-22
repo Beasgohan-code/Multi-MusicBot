@@ -1386,3 +1386,20 @@ local Rust toolchain, no native or Telegram execution and no CI inspection/wait.
 This pass does not complete the deferred rich greetings/button parser/promote
 selector or the broader distributed-playback gates. No speedup claims. Snapshot
 status is captured at send time; stale events/delivery are not newly solved here.
+
+## Empty /play wrongly displayed channel mode
+
+Root cause: the empty-query branch selected `play_2`, a channel-processing locale
+template requiring a channel argument, without formatting it. This was misleading
+copy, not evidence that /play routing had switched to channel mode. Replaced it
+with dedicated localized usage templates for song/reply and direct-stream input,
+formatted with the actual canonical command. Kept existing target/permission gates.
+Moved invalid direct-stream URL guidance ahead of the searching-message send so
+it does not leave an unnecessary loading message. Also formatted both arguments
+in the related /channelplay help template. No channel links/settings are changed.
+
+Source regression observed RED then PASS. Added native renderer regressions for
+12 variants across the original seven locales plus unknown-locale fallback,
+placeholder removal and command HTML escaping. Native tests not executed locally
+(no cargo), no live Telegram validation and no CI checking/waiting. The local
+Python suite checks contracts/parity only and is not a native integration claim.

@@ -1209,3 +1209,7 @@ panel_source_video: "ভিডিঅ’ ষ্ট্ৰীম"
 panel_duration_live: "লাইভ"
 panel_duration_unknown: "অজ্ঞাত"
 panel_btn_replay: "পুনৰ চলাওক"
+
+# Missing play input is a usage prompt, not channel status.
+play_usage: "🎶 <b>কি বজাব বিচাৰে?</b>\n\n<code>/{0} গানৰ নাম বা লিংক</code> দিয়ক, অথবা অডিঅ’/ভিডিঅ’ বাৰ্তাৰ উত্তৰত এই আদেশ দিয়ক।"
+play_stream_usage: "📡 <b>পোনপটীয়া ষ্ট্ৰীম</b>\n\nপোনপটীয়া অডিঅ’/ভিডিঅ’ URL ৰ সৈতে <code>/{0} https://example.com/live.m3u8</code> ব্যৱহাৰ কৰক।"

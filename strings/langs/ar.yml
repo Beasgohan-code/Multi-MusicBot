@@ -1209,3 +1209,7 @@ panel_source_video: "بث فيديو"
 panel_duration_live: "مباشر"
 panel_duration_unknown: "غير معروف"
 panel_btn_replay: "إعادة التشغيل"
+
+# Missing play input is a usage prompt, not channel status.
+play_usage: "🎶 <b>ماذا تريد تشغيله؟</b>\n\nاستخدم <code>/{0} اسم الأغنية أو الرابط</code>، أو رد بهذا الأمر على رسالة صوت أو فيديو."
+play_stream_usage: "📡 <b>بث مباشر</b>\n\nاستخدم <code>/{0} https://example.com/live.m3u8</code> مع رابط صوت أو فيديو مباشر."

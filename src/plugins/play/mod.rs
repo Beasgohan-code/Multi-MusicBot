@@ -21,6 +21,15 @@ fn tf(state: &AppState, lang: &str, key: &str, args: &[&str]) -> String {
     format_lang(&state.i18n.get(lang, key), args)
 }
 
+/// Empty requests are usage prompts, never channel-processing status cards.
+fn play_usage_text(i18n:&crate::utils::i18n::I18n,lang:&str,cmd:&str)->String {
+    let key=if cmd.contains("stream") {"play_stream_usage"} else {"play_usage"};
+    format_lang(&i18n.get(lang,key),&[&escape_html(cmd)])
+}
+fn channelplay_usage_text(i18n:&crate::utils::i18n::I18n,lang:&str,chat_id:i64)->String {
+    rich_md(&format_lang(&i18n.get(lang,"cplay_1"),&[&chat_id.to_string(),"channelplay"]))
+}
+
 /// Make sure the assigned assistant is actually a member of the target
 /// group/channel. This was missing entirely: for any group the assistant
 /// had not manually joined, the voice-chat join always failed.
@@ -292,11 +301,17 @@ pub async fn handle_play_command(
             || r.document().is_some()
     });
     if query.is_empty() && !has_reply_media {
-        let text = rich_md(&state.i18n.get(&lang, "play_2"));
+        let text = play_usage_text(&state.i18n,&lang,cmd);
         let _ = state
             .tg_rich
             .send_message(chat_id, &text, None, Some(msg.id.0), true)
             .await;
+        return Ok(());
+    }
+
+    if is_live && !query.is_empty() && !(query.starts_with("http://") || query.starts_with("https://")) {
+        let text=play_usage_text(&state.i18n,&lang,cmd);
+        let _=state.tg_rich.send_message(chat_id,&text,None,Some(msg.id.0),true).await;
         return Ok(());
     }
 
@@ -324,13 +339,6 @@ pub async fn handle_play_command(
             None => Err(anyhow::anyhow!(t(state, &lang, "replied_no_media"))),
         }
     } else if is_live {
-        if !(query.starts_with("http://") || query.starts_with("https://")) {
-            let _ = state
-                .tg_rich
-                .send_message(chat_id, &t(state, &lang, "stream_usage"), None, Some(msg.id.0), true)
-                .await;
-            return Ok(());
-        }
         Ok(crate::platforms::TrackMetadata {
             id: format!("live_{}", rand::random::<u32>()),
             title: t(state, &lang, "live_stream_title"),
@@ -617,7 +625,7 @@ pub async fn handle_channelplay(
             .send_message(chat_id, &text, None, Some(msg.id.0), true)
             .await;
     } else {
-        let text = rich_md(&state.i18n.get(&lang, "cplay_1"));
+        let text = channelplay_usage_text(&state.i18n,&lang,chat_id);
         let _ = state
             .tg_rich
             .send_message(chat_id, &text, None, Some(msg.id.0), true)
@@ -1373,6 +1381,24 @@ pub fn playback_controls_markup(chat_id: i64) -> teloxide::types::InlineKeyboard
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn play_usage_never_reports_channel_processing_or_leaks_placeholders() {
+        let i18n=crate::utils::i18n::I18n::load("strings").unwrap();
+        for lang in ["en","ar","as","ckb","hi","my","tr","unavailable-locale"] {
+            for cmd in ["play","vplay","playforce","vplayforce","cplay","cvplay","cplayforce","cvplayforce","stream","cstream","streamforce","cstreamforce"] {
+                let text=play_usage_text(&i18n,lang,cmd);
+                assert!(text.contains(&format!("/{cmd}")),"{lang}: {cmd}: {text}");
+                assert!(!text.contains("{0}"));assert!(!text.contains("{1}"));
+                assert!(!text.contains("Linked channel:"));assert!(!text.contains("Processing query"));
+            }
+            let text=channelplay_usage_text(&i18n,lang,-1001);
+            assert!(text.contains("-1001"));assert!(text.contains("/channelplay"));
+            assert!(!text.contains("{0}"));assert!(!text.contains("{1}"));
+        }
+        let text=play_usage_text(&i18n,"en","play<unsafe>");
+        assert!(!text.contains("<unsafe>"));assert!(text.contains("&lt;unsafe&gt;"));
+    }
 
     #[test]
     fn playlist_delete_arg_parsing() {

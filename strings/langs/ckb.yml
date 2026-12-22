@@ -1208,3 +1208,7 @@ panel_source_video: "پەخشی ڤیدیۆ"
 panel_duration_live: "ڕاستەوخۆ"
 panel_duration_unknown: "نەزانراو"
 panel_btn_replay: "دووبارە پەخشکردنەوە"
+
+# Missing play input is a usage prompt, not channel status.
+play_usage: "🎶 <b>دەتەوێت چی پەخش بکەیت؟</b>\n\n<code>/{0} ناوی گۆرانی یان بەستەر</code> بەکاربهێنە، یان بەو فەرمانە وەڵامی پەیامی دەنگ یان ڤیدیۆ بدەرەوە."
+play_stream_usage: "📡 <b>پەخشی ڕاستەوخۆ</b>\n\n<code>/{0} https://example.com/live.m3u8</code> لەگەڵ بەستەری ڕاستەوخۆی دەنگ یان ڤیدیۆ بەکاربهێنە."

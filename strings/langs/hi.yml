@@ -1208,3 +1208,7 @@ panel_source_video: "वीडियो स्ट्रीम"
 panel_duration_live: "लाइव"
 panel_duration_unknown: "अज्ञात"
 panel_btn_replay: "फिर से चलाएँ"
+
+# Missing play input is a usage prompt, not channel status.
+play_usage: "🎶 <b>क्या चलाना चाहेंगे?</b>\n\n<code>/{0} गाने का नाम या लिंक</code> दें, या ऑडियो/वीडियो संदेश का जवाब इस कमांड से दें।"
+play_stream_usage: "📡 <b>सीधी स्ट्रीम</b>\n\nसीधे ऑडियो/वीडियो URL के साथ <code>/{0} https://example.com/live.m3u8</code> दें।"

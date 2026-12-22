@@ -494,3 +494,10 @@ seconds or `Unknown`. Audio/video type labels no longer assume YouTube provenanc
 These labels are translated in the original seven language packs; other starter
 locales retain English fallback. Existing authorization and voice ownership are
 unchanged. A static snapshot remains a snapshot, not a live player.
+
+Empty `/play` requests now show a song-name/link or audio/video-reply usage prompt,
+not the channel-loading template. The prompt uses the actual play variant;
+`/stream` variants show direct-URL guidance. Invalid direct-stream input is rejected
+before posting a searching message. `/channelplay` help fills its chat/command
+placeholders. Normal `/play` still targets the current group; only `c`-prefixed
+play variants use the configured channel destination.

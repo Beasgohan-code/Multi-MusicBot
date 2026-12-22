@@ -1209,3 +1209,7 @@ panel_source_video: "ဗီဒီယိုထုတ်လွှင့်မှ�
 panel_duration_live: "တိုက်ရိုက်"
 panel_duration_unknown: "မသိရပါ"
 panel_btn_replay: "ပြန်ဖွင့်မည်"
+
+# Missing play input is a usage prompt, not channel status.
+play_usage: "🎶 <b>ဘာဖွင့်ချင်ပါသလဲ။</b>\n\n<code>/{0} သီချင်းအမည် သို့မဟုတ် လင့်ခ်</code> ကိုသုံးပါ။ သို့မဟုတ် အသံ/ဗီဒီယိုမက်ဆေ့ချ်ကို ဤအမိန့်ဖြင့် စာပြန်ပါ။"
+play_stream_usage: "📡 <b>တိုက်ရိုက်ထုတ်လွှင့်မှု</b>\n\nတိုက်ရိုက်အသံ/ဗီဒီယို URL နှင့်အတူ <code>/{0} https://example.com/live.m3u8</code> ကိုသုံးပါ။"

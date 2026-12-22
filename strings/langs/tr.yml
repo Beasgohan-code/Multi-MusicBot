@@ -1208,3 +1208,7 @@ panel_source_video: "Video yayını"
 panel_duration_live: "CANLI"
 panel_duration_unknown: "Bilinmiyor"
 panel_btn_replay: "Yeniden oynat"
+
+# Missing play input is a usage prompt, not channel status.
+play_usage: "🎶 <b>Ne çalmak istersiniz?</b>\n\n<code>/{0} şarkı adı veya bağlantı</code> kullanın ya da bir ses/video mesajına bu komutla yanıt verin."
+play_stream_usage: "📡 <b>Doğrudan yayın</b>\n\nDoğrudan ses/video URL’siyle <code>/{0} https://example.com/live.m3u8</code> kullanın."
