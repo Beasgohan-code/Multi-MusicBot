@@ -12,7 +12,7 @@ static RUN:Lazy<tokio::sync::Mutex<()>>=Lazy::new(||tokio::sync::Mutex::new(()))
 #[derive(Clone,Copy,PartialEq,Debug)]
 enum Kind {Ban,Mute}
 impl Kind {fn key(self)->&'static str{if self==Self::Ban{"gban"}else{"gmute"}}}
-pub const HELP:&str="<b>Global Actions · configured owners</b>\n\n<code>/gmute</code>, <code>/ungmute</code>, <code>/gban</code>, <code>/ungban</code> — reply or provide a positive user ID / resolvable @username\n<code>/gmuted [page]</code>, <code>/gbanned [page]</code> — durable policy lists; /gbannedusers is an alias\n<code>/ungmuteall</code>, <code>/ungbanall</code> — request a scoped confirmation token, then repeat with that token within 120 seconds\n<code>/globalstatus ID</code> — inspect policy and application ledger\n\nGlobal mute deletes new and edited group messages when permissions allow; it does not restrict account permissions. Global ban attempts known served groups and future group messages, recording acknowledged bans. Unban only targets recorded groups; it cannot distinguish a later manual re-ban. No exact all-groups guarantee when permissions, deadlines or network failures prevent completion.\n\nOnly configured bot owners can run these commands (including bulk/dev actions). Owners, sudo users and the bot are protected targets. Fanout is bounded; unknown API outcomes fence further action for operator review. No automatic retries or lease takeover. Requires an isolated Mongo database per bot. New UI is English.";
+pub const HELP:&str="<b>🌐 Global Actions · owners only</b>\nPolicies apply across this bot's managed groups, where permissions allow.\n\n<b>Mute / unmute</b>\nReply: <code>/gmute repeated spam</code>\nBy ID: <code>/gmute 123456789 repeated spam</code>\nRemove: <code>/ungmute 123456789</code>\nList: <code>/gmuted [page]</code>\nMute deletes new/edited messages; it does not change Telegram restrictions.\n\n<b>Ban / unban</b>\n<code>/gban 123456789 raid account</code>\n<code>/ungban 123456789</code>\n<code>/gbanned [page]</code> · /gbannedusers is an alias\nBan attempts known served groups and future messages. Unban disables policy and visits recorded bot-applied bans only. A later manual re-ban cannot be distinguished.\n\n<b>Inspect / clear</b>\n<code>/globalstatus 123456789</code> · policy, reason, pending group and ledger sample; works while an action runs\n<code>/ungmuteall</code> / <code>/ungbanall</code> · request a one-use confirmation, then repeat with its token in the same chat within 120 seconds\n\n<i>Reasons are optional (240 characters, one line) and stored in Mongo. Resolvable @usernames also work; IDs are more reliable. Owners, sudo users and the bot are protected. Bulk/dev commands also require an owner. Fanout is bounded: permissions and deadlines can leave partial coverage. Unknown outcomes stop and remain fenced for operator review, without blind retry/takeover. Use one active process and an isolated Mongo database per bot.</i>";
 fn collection(db:&Database,kind:Kind)->Result<Collection<Document>,&'static str>{db.collection(if kind==Kind::Ban{collections::GBAN}else{collections::MGMT_SETTINGS}).ok_or("MongoDB unavailable")}
 fn filter(kind:Kind,user:u64)->Document {if kind==Kind::Ban{doc!{"user_id":user as i64}}else{doc!{"chat_id":0,"key":format!("gmute:{user}")}}}
 fn active(kind:Kind,record:&Document)->bool {if kind==Kind::Ban{record.get_bool("active").unwrap_or(true)}else{record.get_str("value").map(|v|v=="true"||v=="1").unwrap_or(false)}}
@@ -33,7 +33,7 @@ async fn records(db:&Database,kind:Kind)->Result<Vec<Document>,&'static str> {
 }
 fn user_id(record:&Document)->Option<u64> {record.get_i64("user_id").ok().filter(|id|*id>0).map(|id|id as u64)
     .or_else(||record.get_str("key").ok()?.strip_prefix("gmute:")?.parse().ok())}
-async fn claim(db:&Database,kind:Kind,user:u64,on:bool,expected:Option<i64>,require_active:bool,actor:u64)->Result<(String,Document),&'static str> {
+async fn claim(db:&Database,kind:Kind,user:u64,on:bool,expected:Option<i64>,require_active:bool,actor:u64,reason:Option<&str>)->Result<(String,Document),&'static str> {
     let col=collection(db,kind)?;
     if read(db,kind,user).await?.is_none(){
         if expected.is_some()||require_active{return Err("Policy changed since snapshot");}
@@ -47,6 +47,7 @@ async fn claim(db:&Database,kind:Kind,user:u64,on:bool,expected:Option<i64>,requ
     let mut selector=filter(kind,user);selector.insert("op_token",doc!{"$exists":false});
     if before.contains_key("revision"){selector.insert("revision",revision(&before));}else{selector.insert("revision",doc!{"$exists":false});}
     let mut fields=doc!{"active":on,"op_token":&token,"operation":if on{"enable"}else{"disable"},"state":"running","user_id":user as i64,"requested_by":actor as i64,"requested_at_unix":chrono::Utc::now().timestamp()};
+    if let Some(reason)=reason {fields.insert("reason",reason);}
     if kind==Kind::Mute {fields.insert("value",on.to_string());}
     let result=col.update_one(selector,doc!{"$set":fields,"$inc":{"revision":1i64}}).await.map_err(|_|"Policy claim unconfirmed; inspect /globalstatus before retrying")?;
     if result.matched_count!=1 {return Err("Policy busy, changed, or fenced for review; inspect /globalstatus");}
@@ -69,23 +70,25 @@ async fn served(db:&Database)->Result<Vec<i64>,&'static str> {
 }
 fn applied(record:&Document)->Vec<i64> {record.get_array("applied_chats").map(|items|items.iter().filter_map(|id|id.as_i64().or_else(||id.as_i32().map(i64::from))).collect()).unwrap_or_default()}
 #[derive(Default)]
-struct Report {ack:usize,skipped:usize,unconfirmed:usize,left:usize,remaining:usize}
-async fn group_action(bot:&Bot,state:&Arc<AppState>,user:u64,chat:i64,on:bool,token:&str)->Result<bool,&'static str> {
-    if state.is_owner_or_sudo(user){return Ok(false);}
-    let bot_id=state.bot_info.read().map(|info|info.id).unwrap_or(0);if bot_id==0||bot_id==user{return Ok(false);}
+struct Report {ack:usize,skipped:usize,unconfirmed:usize,left:usize,remaining:usize,samples:Vec<String>}
+async fn group_action(bot:&Bot,state:&Arc<AppState>,user:u64,chat:i64,on:bool,token:&str)->Result<Option<&'static str>,&'static str> {
+    if state.is_owner_or_sudo(user){return Ok(Some("protected owner/sudo user"));}
+    let bot_id=state.bot_info.read().map(|info|info.id).unwrap_or(0);if bot_id==0||bot_id==user{return Ok(Some("bot identity unavailable or protected"));}
     let permission=async {
-        let info=bot.get_chat(ChatId(chat)).await.ok()?;
-        if !(info.is_group()||info.is_supergroup()){return None;}
-        let member=bot.get_chat_member(ChatId(chat),UserId(bot_id)).await.ok()?;
+        let info=bot.get_chat(ChatId(chat)).await.map_err(|_|"could not verify group access")?;
+        if !(info.is_group()||info.is_supergroup()){return Err("not a group");}
+        let member=bot.get_chat_member(ChatId(chat),UserId(bot_id)).await.map_err(|_|"could not verify bot permissions")?;
         let permitted=match member.kind {ChatMemberKind::Owner(_)=>true,ChatMemberKind::Administrator(admin)=>admin.can_restrict_members,_=>false};
-        if !permitted{return None;}
-        let target=bot.get_chat_member(ChatId(chat),UserId(user)).await.ok()?;
-        if matches!(target.status(),ChatMemberStatus::Owner|ChatMemberStatus::Administrator){return None;}
-        Some(target.status()==ChatMemberStatus::Banned)
+        if !permitted{return Err("bot needs ban/restrict permission");}
+        let target=bot.get_chat_member(ChatId(chat),UserId(user)).await.map_err(|_|"could not verify target membership")?;
+        if matches!(target.status(),ChatMemberStatus::Owner|ChatMemberStatus::Administrator){return Err("target is a group owner/admin");}
+        Ok(target.status()==ChatMemberStatus::Banned)
     };
-    let is_banned=match tokio::time::timeout(Duration::from_secs(5),permission).await {Ok(Some(value))=>value,_=>return Ok(false)};
-    if on&&is_banned{return Ok(false);} // Never adopt a pre-existing ban as ours.
-    if !on&&!is_banned {ledger(&state.db,user,token,doc!{"$pull":{"applied_chats":chat}}).await?;return Ok(false);}
+    let is_banned=match tokio::time::timeout(Duration::from_secs(5),permission).await {
+        Ok(Ok(value))=>value,Ok(Err(reason))=>return Ok(Some(reason)),Err(_)=>return Ok(Some("permission check timed out")),
+    };
+    if on&&is_banned{return Ok(Some("already banned; no new ban applied"));} // Never adopt a pre-existing ban as ours.
+    if !on&&!is_banned {ledger(&state.db,user,token,doc!{"$pull":{"applied_chats":chat}}).await?;return Ok(Some("already unbanned; stale ledger entry removed"));}
     ledger(&state.db,user,token,doc!{"$set":{"pending_chat":chat,"pending_action":if on{"ban"}else{"unban"}}}).await?;
     let request=async {if on {bot.ban_chat_member(ChatId(chat),UserId(user)).await.map(|_|())}
         else {bot.unban_chat_member(ChatId(chat),UserId(user)).only_if_banned(true).await.map(|_|())}};
@@ -95,12 +98,12 @@ async fn group_action(bot:&Bot,state:&Arc<AppState>,user:u64,chat:i64,on:bool,to
     }
     let update=if on {doc!{"$addToSet":{"applied_chats":chat},"$unset":{"pending_chat":"","pending_action":""}}}
         else {doc!{"$pull":{"applied_chats":chat},"$unset":{"pending_chat":"","pending_action":""}}};
-    ledger(&state.db,user,token,update).await?;Ok(true)
+    ledger(&state.db,user,token,update).await?;Ok(None)
 }
-async fn change(bot:&Bot,state:&Arc<AppState>,kind:Kind,user:u64,on:bool,expected:Option<i64>,one_chat:Option<i64>,actor:u64)->Result<Report,&'static str> {
+async fn change(bot:&Bot,state:&Arc<AppState>,kind:Kind,user:u64,on:bool,expected:Option<i64>,one_chat:Option<i64>,actor:u64,reason:Option<&str>)->Result<Report,&'static str> {
     if state.is_owner_or_sudo(user)||user==0||user>i64::MAX as u64||state.bot_info.read().map(|info|info.id==0||info.id==user).unwrap_or(true){return Err("Owners, sudo users, bot and invalid IDs are protected");}
     let candidates=if kind==Kind::Ban&&on {Some(if let Some(chat)=one_chat{vec![chat]}else{served(&state.db).await?})}else{None};
-    let (token,before)=claim(&state.db,kind,user,on,expected,one_chat.is_some(),actor).await?;
+    let (token,before)=claim(&state.db,kind,user,on,expected,one_chat.is_some(),actor,reason).await?;
     let mut report=Report {remaining:applied(&before).len(),..Report::default()};
     if kind==Kind::Ban {
         let chats=candidates.unwrap_or_else(||applied(&before));
@@ -109,8 +112,8 @@ async fn change(bot:&Bot,state:&Arc<AppState>,kind:Kind,user:u64,on:bool,expecte
         for (index,chat) in chats.iter().enumerate() {
             if start.elapsed()>Duration::from_secs(45){report.left=chats.len()-index;break;}
             match group_action(bot,state,user,*chat,on,&token).await {
-                Ok(true)=>{report.ack+=1; if on {if !applied(&before).contains(chat){report.remaining+=1;}}else{report.remaining=report.remaining.saturating_sub(1);}},Ok(false)=>report.skipped+=1,
-                Err(_)=>{report.unconfirmed+=1;report.left=chats.len()-index-1;return Ok(report);}
+                Ok(None)=>{report.ack+=1; if on {if !applied(&before).contains(chat){report.remaining+=1;}}else{report.remaining=report.remaining.saturating_sub(1);}},Ok(Some(reason))=>{report.skipped+=1;if report.samples.len()<5{report.samples.push(format!("Group {chat}: {reason}"));}},
+                Err(error)=>{if report.samples.len()==5{report.samples.pop();}report.samples.push(format!("Group {chat}: {error}"));report.unconfirmed+=1;report.left=chats.len()-index-1;return Ok(report);}
             }
         }
     }
@@ -136,16 +139,41 @@ async fn target(bot:&Bot,msg:&Message,args:&str)->Option<u64> {
     let chat=tokio::time::timeout(Duration::from_secs(5),lookup).await.ok()??;
     (chat.is_private()&&chat.id.0>0&&chat.username().is_some_and(|current|current.eq_ignore_ascii_case(name))).then_some(chat.id.0 as u64)
 }
+// Separate identity from optional reason without ever reinterpreting reply text as a target.
+fn target_input(has_reply:bool,args:&str)->Result<(&str,Option<&str>),&'static str> {
+    let args=args.trim();
+    let (lookup,reason)=if has_reply {("",args)}else{
+        args.split_once(char::is_whitespace).map(|(id,reason)|(id,reason.trim())).unwrap_or((args,""))
+    };
+    if reason.chars().count()>240 || reason.chars().any(char::is_control){return Err("Keep the reason to 240 characters on one line.");}
+    Ok((lookup,if reason.is_empty(){None}else{Some(reason)}))
+}
 struct Confirmation {owner:u64,chat:i64,kind:Kind,token:String,expires:Instant,users:Vec<(u64,i64)>}
 static CONFIRM:Lazy<std::sync::Mutex<Option<Confirmation>>>=Lazy::new(||std::sync::Mutex::new(None));
 fn report_text(kind:Kind,user:u64,on:bool,r:&Report)->String {
-    format!("{} <b>Global action</b>\n\n<blockquote><b>Policy:</b> {} {}\n<b>User:</b> <code>{user}</code>\n<b>Group API acknowledgements:</b> {}\n<b>Skipped/unverified permissions:</b> {}\n<b>Unconfirmed/fenced:</b> {}\n<b>Not visited:</b> {}\n<b>Recorded bans retained:</b> {}</blockquote>\n<i>Counts describe this attempt, not an all-groups guarantee. Muting auto-deletes future messages only where permitted.</i>",pe("SHIELD_CHECK"),kind.key(),if on{"enabled"}else{"disabled"},r.ack,r.skipped,r.unconfirmed,r.left,r.remaining)
+    let title=match (kind,on){(Kind::Mute,true)=>"Global mute enabled",(Kind::Mute,false)=>"Global mute removed",(Kind::Ban,true)=>"Global ban enabled",(Kind::Ban,false)=>"Global ban removed"};
+    if kind==Kind::Mute {
+        return format!("{} <b>{title}</b>\n\n<blockquote><b>User:</b> <code>{user}</code>\n{}</blockquote>\n<i>No Telegram restrictions were changed.</i>",pe("SHIELD_CHECK"),if on{"New and edited group messages will be deleted where I have permission."}else{"The global mute no longer deletes this user's messages. Other moderation rules still apply."});
+    }
+    let summary=if r.unconfirmed>0{"⚠️ Stopped: a group action is unconfirmed. Do not retry blindly."}
+        else if r.left>0||r.skipped>0||(!on&&r.remaining>0){"⚠️ Partial coverage — review skipped or remaining groups."}
+        else{"This attempt finished. Coverage is limited to known groups."};
+    let details=if r.samples.is_empty(){String::new()}else{format!("\n\n<b>Group notes (up to 5)</b>\n{}",r.samples.iter().map(|s|escape_html(s)).collect::<Vec<_>>().join("\n"))};
+    format!("{} <b>{title}</b>\n\n<blockquote><b>User:</b> <code>{user}</code>\n<b>Acknowledged:</b> {} · <b>Skipped:</b> {}\n<b>Unconfirmed:</b> {} · <b>Not visited:</b> {}\n<b>Known recorded bans:</b> {}</blockquote>\n{summary}{details}\n\nInspect <code>/globalstatus {user}</code>. Policy state is separate from group coverage.",pe("SHIELD_CHECK"),r.ack,r.skipped,r.unconfirmed,r.left,r.remaining)
 }
 pub async fn handle(bot:&Bot,msg:&Message,state:&Arc<AppState>,cmd:&str,args:&str)->ResponseResult<bool> {
     if !matches!(cmd,"gmute"|"ungmute"|"gmuted"|"gban"|"ungban"|"gbanned"|"gbannedusers"|"ungmuteall"|"ungbanall"|"globalstatus"|"globalactions"){return Ok(false);}
     let owner=msg.from.as_ref().map(|user|user.id.0).unwrap_or(0);
     if !state.config.is_owner(owner){notice(state,msg,"🚫 Only configured bot owners may run global actions.").await;return Ok(true);}
-    if cmd=="globalactions" {notice(state,msg,HELP).await;return Ok(true);}
+    if cmd=="globalactions" || matches!(args.trim(),"help"|"-h"|"--help") {notice(state,msg,HELP).await;return Ok(true);}
+    // Read-only inspection remains available during a long fanout.
+    if cmd=="globalstatus" {
+        let Some(user)=target(bot,msg,args).await else {notice(state,msg,"Use /globalstatus ID or reply with /globalstatus.").await;return Ok(true);};
+        for kind in [Kind::Mute,Kind::Ban] {match read(&state.db,kind,user).await {
+        Ok(Some(row))=>notice(state,msg,&format!("<b>{} · user {user}</b>\nPolicy: {}\nRevision: {}\nRecorded groups: {}\nFirst recorded group IDs: {}\nFenced/running: {}\nPending group: {}\nReason: {}\nOperator review is required for stranded/unknown operations; no automatic takeover.",kind.key(),active(kind,&row),revision(&row),applied(&row).len(),applied(&row).iter().take(10).map(|id|id.to_string()).collect::<Vec<_>>().join(", "),row.contains_key("op_token"),row.get_i64("pending_chat").map(|id|id.to_string()).unwrap_or_else(|_|"None".into()),escape_html(row.get_str("reason").unwrap_or("Not provided")))).await,
+        Ok(None)=>notice(state,msg,&format!("{}: no record for {user}",kind.key())).await,Err(e)=>notice(state,msg,e).await,
+        }}return Ok(true);
+    }
     let Ok(_guard)=RUN.try_lock() else {notice(state,msg,"A global action is running. Try again after it finishes.").await;return Ok(true);};
     let kind=if cmd.contains("mute"){Kind::Mute}else{Kind::Ban};
     if matches!(cmd,"gmuted"|"gbanned"|"gbannedusers") {
@@ -153,7 +181,10 @@ pub async fn handle(bot:&Bot,msg:&Message,state:&Arc<AppState>,cmd:&str,args:&st
         match records(&state.db,kind).await {
             Ok(mut rows)=>{rows.sort_by_key(user_id);let pages=rows.len().div_ceil(30).max(1);
                 if page==0||page>pages{notice(state,msg,"Invalid page number.").await;return Ok(true);}
-                let items=rows.iter().skip((page-1)*30).take(30).filter_map(|row|Some(format!("• <code>{}</code> · policy {} · recorded groups {}{}",user_id(row)?,if active(kind,row){"on"}else{"off"},applied(row).len(),if row.contains_key("op_token"){" · fenced/running"}else{""}))).collect::<Vec<_>>().join("\n");
+                let items=rows.iter().skip((page-1)*30).take(30).filter_map(|row|{
+                    let groups=if kind==Kind::Ban{format!(" · recorded groups {}",applied(row).len())}else{String::new()};
+                    Some(format!("• <code>{}</code> · policy {}{groups}{}",user_id(row)?,if active(kind,row){"on"}else{"off"},if row.contains_key("op_token"){" · fenced/running"}else{""}))
+                }).collect::<Vec<_>>().join("\n");
                 notice(state,msg,&format!("<b>{} records · {page}/{pages}</b>\n{}",kind.key(),if items.is_empty(){"None"}else{&items})).await;},
             Err(error)=>notice(state,msg,error).await,
         }return Ok(true);
@@ -174,17 +205,18 @@ pub async fn handle(bot:&Bot,msg:&Message,state:&Arc<AppState>,cmd:&str,args:&st
         let (mut done,mut failed)=(0usize,0usize);let start=Instant::now();let total=snapshot.users.len();
         for (user,rev) in snapshot.users {
             if start.elapsed()>Duration::from_secs(50){break;}
-            match change(bot,state,kind,user,false,Some(rev),None,owner).await {Ok(r) if r.unconfirmed==0&&r.left==0&&r.remaining==0=>done+=1,_=>failed+=1}
+            match change(bot,state,kind,user,false,Some(rev),None,owner,None).await {Ok(r) if r.unconfirmed==0&&r.left==0&&r.remaining==0=>done+=1,_=>failed+=1}
         }
         notice(state,msg,&format!("<b>Bulk {} clear</b>\nCompleted policies: {done}\nFailed/changed/incomplete: {failed}\nNot visited: {}\nGroup-level skipped/permission results still require /globalstatus review. No retry or blind unban.",kind.key(),total-done-failed)).await;return Ok(true);
     }
-    let Some(user)=target(bot,msg,args).await else {notice(state,msg,"Reply to a user or provide one positive ID / resolvable private @username. Use IDs when Telegram cannot resolve a username. No reason arguments.").await;return Ok(true);};
-    if cmd=="globalstatus" {for kind in [Kind::Mute,Kind::Ban] {match read(&state.db,kind,user).await {
-        Ok(Some(row))=>notice(state,msg,&format!("<b>{} · user {user}</b>\nPolicy: {}\nRevision: {}\nRecorded groups: {}\nFenced/running: {}\nPending group: {}\nOperator review is required for stranded/unknown operations; no automatic takeover.",kind.key(),active(kind,&row),revision(&row),applied(&row).len(),row.contains_key("op_token"),row.get_i64("pending_chat").map(|id|id.to_string()).unwrap_or_else(|_|"None".into()))).await,
-        Ok(None)=>notice(state,msg,&format!("{}: no record for {user}",kind.key())).await,Err(e)=>notice(state,msg,e).await,
-    }}return Ok(true);}
-    match change(bot,state,kind,user,matches!(cmd,"gmute"|"gban"),None,None,owner).await {
-        Ok(report)=>notice(state,msg,&report_text(kind,user,matches!(cmd,"gmute"|"gban"),&report)).await,
+    let (lookup,reason)=match target_input(msg.reply_to_message().is_some(),args){Ok(input)=>input,Err(error)=>{notice(state,msg,error).await;return Ok(true);}};
+    let Some(user)=target(bot,msg,lookup).await else {notice(state,msg,&format!("<b>Choose a user</b>\nReply with <code>/{cmd} optional reason</code> or use <code>/{cmd} 123456789 optional reason</code>.\nUse a numeric ID when Telegram cannot resolve @username. See /globalactions.")).await;return Ok(true);};
+    match change(bot,state,kind,user,matches!(cmd,"gmute"|"gban"),None,None,owner,reason).await {
+        Ok(report)=>{
+            let mut text=report_text(kind,user,matches!(cmd,"gmute"|"gban"),&report);
+            if let Some(reason)=reason{text.push_str(&format!("\n<b>Reason:</b> {}",escape_html(reason)));}
+            notice(state,msg,&text).await;
+        },
         Err(error)=>notice(state,msg,&escape_html(error)).await,
     }
     Ok(true)
@@ -198,13 +230,28 @@ pub async fn enforce_message(bot:&Bot,msg:&Message,state:&Arc<AppState>)->bool {
     if !ban&&!mute{return false;}
     let Ok(_delete)=Arc::clone(&DELETE_SLOTS).try_acquire_owned() else {return true;};
     let _=tokio::time::timeout(Duration::from_secs(3),async{bot.delete_message(msg.chat.id,msg.id).await}).await;
-    if ban {if let Ok(_guard)=RUN.try_lock(){let _=change(bot,state,Kind::Ban,user.id.0,true,None,Some(msg.chat.id.0),0).await;}}
+    if ban {if let Ok(_guard)=RUN.try_lock(){let _=change(bot,state,Kind::Ban,user.id.0,true,None,Some(msg.chat.id.0),0,None).await;}}
     true
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn reason_input_rejects_controls_and_overflow() {
+        assert_eq!(target_input(false,"123 spam links").unwrap(),("123",Some("spam links")));
+        assert_eq!(target_input(true,"spam links").unwrap(),("",Some("spam links")));
+        assert_eq!(target_input(false,"@Person").unwrap(),("@Person",None));
+        assert!(target_input(true,&"a".repeat(241)).is_err());
+        assert!(target_input(true,"line one\nline two").is_err());
+        assert!(target_input(false,"123 bad\ttext").is_err());
+        let mute=report_text(Kind::Mute,42,true,&Report::default());
+        assert!(mute.contains("No Telegram restrictions were changed"));
+        assert!(!mute.contains("recorded bans"));
+        let report=Report{unconfirmed:1,samples:vec!["<unsafe>".into()],..Report::default()};
+        let text=report_text(Kind::Ban,42,true,&report);
+        assert!(text.contains("Do not retry blindly"));assert!(text.contains("&lt;unsafe&gt;"));
+    }
     #[test]
     fn legacy_bans_and_disabled_policies() {
         assert!(active(Kind::Ban,&doc!{"user_id":42i64}));

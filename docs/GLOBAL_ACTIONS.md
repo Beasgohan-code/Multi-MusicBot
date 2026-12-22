@@ -52,3 +52,19 @@ recovery. A pre-existing ban check and subsequent ban are not atomic with manual
 Telegram moderation. Later manual re-bans are indistinguishable. Mongo driver
 waits and in-flight API work can exceed scheduling budgets. Confirmation snapshots
 are memory-only and invalidated by restart. English help is not fully localized.
+
+## Usability increment
+
+Single-action reasons are optional, limited to 240 characters on one line, HTML
+escaped on display, and written inside the existing policy claim CAS (no second
+unfenced write). A reply determines identity; all argument text is its reason.
+Otherwise the first token determines identity and the remainder is the reason.
+The last explicitly supplied reason is retained across automatic enforcement and
+reason-free changes; it is not a full reason history. Never include credentials.
+
+Mute receipts no longer display irrelevant group-ban counters. Ban attempts retain
+up to five group notes, including specific permission/member/pre-existing-state
+skips. An unconfirmed group displaces an ordinary skip if necessary so its failure
+is visible. Read-only status bypasses the mutation mutex and returns current Mongo
+state, not a transactional multi-policy snapshot. It includes ten recorded IDs at
+most, not an exhaustive export. Safety/fanout/recovery limitations above still apply.

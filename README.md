@@ -648,3 +648,23 @@ it), and 50-second bulk scheduling budget. Permission skips and deadlines mean
 partial coverage, not an all-groups guarantee. Mongo driver waits can extend
 these scheduling budgets. Join-only events are not a separate ban trigger.
 See [Global Actions acceptance and limitations](docs/GLOBAL_ACTIONS.md).
+
+#### Easier quote and global-action controls
+
+- Reply with `/q -bounce` (no extra `-anim` needed), or
+  `/q -bg white -color black -size 26 -bold`. `/q -reply` aliases `/q r`.
+- Quote bodies wrap long tokens without dropping characters, auto-fit down to
+  size 16, and center short text vertically within the body area. Plain stickers
+  have transparent rounded corners; image frames keep their readable opaque panel.
+- Owner custom text can use `/qt -bg black -- Text containing -literal flags`.
+- `/gmute 123456789 repeated spam` or a reply with `/gmute repeated spam`
+  stores an optional one-line reason (240 characters). The same syntax works for
+  single unmute/ban/unban commands. The last supplied reason appears in status;
+  automatic enforcement does not replace it. Do not include sensitive information.
+- Mutes get a focused policy receipt. Ban receipts distinguish policy state from
+  coverage, flag stopped/partial attempts, and show up to five group notes.
+  `/globalstatus ID` works during fanout and includes up to ten recorded group IDs.
+- `/q help` and global command `help` show example-first usage without mutations.
+
+These are local implementation changes, not a claim of live validation or complete
+emoji/complex-script support. Deployment still requires native and integration gates.

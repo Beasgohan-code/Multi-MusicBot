@@ -1551,3 +1551,19 @@ retain fences without automatic retries. Removed unused unfenced legacy writers.
 Architecture, acceptance gates and single-process/isolated-database limitations
 are in `docs/GLOBAL_ACTIONS.md`. Native and live integration remain unverified;
 Python source contracts are not substitutes. No CI checked.
+
+## Quotly / Global Actions usability follow-up
+
+Example-first help and help aliases; consistent reply-quote styling options and
+standalone animation effects; literal custom text after `--`; long-token wrapping,
+size-16 minimum adaptive body fit, centered short text and rounded plain-sticker
+corners. Source identity, protected-content checks, contrast and bounded work remain.
+
+Global single actions accept bounded optional reasons stored within policy CAS.
+Mute receipts focus on deletion policy; ban receipts identify partial/stopped work
+and show bounded per-group notes. Status can inspect an in-progress action and
+shows a sample of recorded group IDs plus the last supplied reason. Owner checks,
+scoped bulk confirmation, pending-action fencing and no-blind-retry remain intact.
+Added source wiring checks and native behavioral test cases; the latter remain
+unexecuted without a toolchain. Python/FFmpeg and Rust syntax parsing do not establish
+native type correctness, rendered visual quality or live Mongo/Telegram behavior.

@@ -8,7 +8,7 @@ use teloxide::{prelude::*,types::InputFile};
 use crate::utils::quote_media::{self,Effect};
 pub const MAX_TEXT:usize=600;
 static SLOTS:Lazy<Arc<tokio::sync::Semaphore>>=Lazy::new(||Arc::new(tokio::sync::Semaphore::new(2)));
-pub const HELP:&str="<b>Quotly · local message quotes</b>\n\n• <code>/q</code> — reply to text/caption for a quote sticker\n• <code>/q #FF5733</code>, <code>/q blue</code>, <code>/q random</code> — background\n• <code>/q r</code> — reply preview when Telegram includes nested text\n• <code>/q -anim</code> with <code>-slide</code>, <code>-fade</code>, <code>-pop</code> or <code>-bounce</code> — 2-second video sticker\n• <code>/q -img URL</code> — image frame from a direct HTTPS image on iili.io, files.catbox.moe or raw.githubusercontent.com (no redirects/queries)\n• <code>/q @username</code> — visibly unverified requested attribution; original source stays visible\n\n<b>Configured bot owners only</b>\n<code>/qt custom text -bg black -color #FFFFFF -size 22 -bold -anim -u @user</code>\nAlso supports <code>-img URL</code> and the effect flags. Custom quotes are visibly labelled; size 16–28.\n\n<i>600 characters, two jobs, limited script/font coverage. No external quote API. Protected/cross-chat content refused. Overlong/unsupported text is rejected, not clipped. Animations require ffmpeg/libvpx-vp9. Image backgrounds use an opaque readable text panel.</i>";
+pub const HELP:&str="<b>💬 Quotly</b>\nTurn a replied-to message into a sticker.\n\n<b>Quick start</b>\n<code>/q</code> · classic quote\n<code>/q blue</code> · choose a background\n<code>/q -bounce</code> · animated quote\n<code>/q -reply</code> · include available reply context\n\n<b>Make it yours</b>\n<code>/q -bg #202638 -color white -size 26 -bold</code>\nColors: black, white, blue, red, green, purple, pink, random, #RRGGBB.\nEffects: -slide, -fade, -pop, -bounce. -anim still works.\n<code>/q -img URL</code> · image frame (direct HTTPS on iili.io, files.catbox.moe or raw.githubusercontent.com; no redirects/queries)\n<code>/q @username</code> · requested attribution, visibly unverified; source stays visible\n\n<b>Owner custom text</b>\n<code>/qt -bg black -bold -- Your text here</code>\nAlso accepts -color, -size, -img, -u @username and effects. Custom text is labelled.\n\n<i>Reply to text/captions. Up to 600 characters; font auto-fits from the selected 16–28 size down to 16. Two jobs at once. Protected/cross-chat content and unsupported scripts/emoji are refused, never silently stripped. Animations need ffmpeg/libvpx-vp9. Use /q help anytime.</i>";
 #[derive(Clone,Debug,PartialEq)]
 struct Options {bg:[u8;3],fg:Option<[u8;3]>,size:u8,bold:bool,include_reply:bool,image:Option<String>,attribution:Option<String>,animation:Option<Effect>}
 impl Default for Options {fn default()->Self{Self{bg:[24,28,40],fg:None,size:22,bold:false,include_reply:false,image:None,attribution:None,animation:None}}}
@@ -39,10 +39,16 @@ fn parse_q(args:&str)->Result<Options,&'static str> {
     if args.len()>1024 {return Err("Too many options");}
     let mut options=Options::default();let mut color=false;let mut anim=false;let mut style=None;
     let mut words=args.split_whitespace();
+    let mut seen=std::collections::HashSet::new();
     while let Some(word)=words.next() {
+        if word.starts_with('-') && !seen.insert(word){return Err("Duplicate quote option");}
         match word {
-            "r" if !options.include_reply=>options.include_reply=true,
+            "r"|"-reply" if !options.include_reply=>options.include_reply=true,
             "-anim" if !anim=>anim=true,
+            "-bg" if !color=>{options.bg=parse_color(words.next().ok_or("Missing background color")?)?;color=true;},
+            "-color"=>options.fg=Some(parse_color(words.next().ok_or("Missing text color")?)?),
+            "-size"=>options.size=parse_size(words.next().ok_or("Missing font size")?)?,
+            "-bold"=>options.bold=true,
             "-img" if options.image.is_none()=>{let url=words.next().ok_or("Missing image URL")?;quote_media::image_url(url)?;options.image=Some(url.into());},
             _ if effect(word).is_some() && style.is_none()=>style=effect(word),
             _ if word.starts_with('@') && options.attribution.is_none()=>options.attribution=Some(username(word)?),
@@ -50,8 +56,7 @@ fn parse_q(args:&str)->Result<Options,&'static str> {
             _=>return Err("Unsupported option or duplicate quote option"),
         }
     }
-    if style.is_some() && !anim {return Err("Effect flags require -anim");}
-    if anim {options.animation=Some(style.unwrap_or(Effect::Fade));}
+    if anim || style.is_some() {options.animation=Some(style.unwrap_or(Effect::Fade));}
     Ok(options)
 }
 fn parse_qt(args:&str)->Result<(Options,String),&'static str> {
@@ -59,13 +64,13 @@ fn parse_qt(args:&str)->Result<(Options,String),&'static str> {
     let mut options=Options::default();let mut text=Vec::new();let mut words=args.split_whitespace();
     let mut seen=std::collections::HashSet::new();let mut style=None;
     while let Some(word)=words.next() {
+        if word=="--" {text.extend(words);break;}
         if word.starts_with('-') {
             if !seen.insert(word) {return Err("Duplicate option");}
             match word {
                 "-bg"=>options.bg=parse_color(words.next().ok_or("Missing background color")?)?,
                 "-color"=>options.fg=Some(parse_color(words.next().ok_or("Missing text color")?)?),
-                "-size"=>{let size=words.next().ok_or("Missing font size")?.parse::<u8>().map_err(|_|"Invalid font size")?;
-                    if !(16..=28).contains(&size) {return Err("Font size must be 16–28");}options.size=size;},
+                "-size"=>options.size=parse_size(words.next().ok_or("Missing font size")?)?,
                 "-bold"=>options.bold=true,
                 "-img"=>{let url=words.next().ok_or("Missing image URL")?;quote_media::image_url(url)?;options.image=Some(url.into());},
                 "-u"=>options.attribution=Some(username(words.next().ok_or("Missing requested username")?)?),
@@ -75,9 +80,12 @@ fn parse_qt(args:&str)->Result<(Options,String),&'static str> {
             }
         } else {text.push(word);}
     }
-    if style.is_some() && options.animation.is_none() {return Err("Effect flags require -anim");}
     if let Some(style)=style {options.animation=Some(style);}
     let text=text.join(" ");validate_text(&text)?;Ok((options,text))
+}
+fn parse_size(value:&str)->Result<u8,&'static str> {
+    let size=value.parse::<u8>().map_err(|_|"Font size must be a number from 16 to 28")?;
+    if !(16..=28).contains(&size){return Err("Font size must be 16–28");}Ok(size)
 }
 fn validate_text(text:&str)->Result<(),&'static str> {
     if text.trim().is_empty() {return Err("Reply to a text or caption message");}
@@ -94,7 +102,19 @@ fn lines(font:&FontRef<'_>,size:f32,text:&str,max:usize)->Result<Vec<String>,&'s
     for paragraph in text.split('\n') {
         let mut line=String::new();
         for word in paragraph.split_whitespace() {
-            if measure_text_width(font,size,word)>440.0 {return Err("A word is too wide to render without clipping");}
+            if measure_text_width(font,size,word)>440.0 {
+                if !line.is_empty(){out.push(std::mem::take(&mut line));}
+                for ch in word.chars() {
+                    let candidate=format!("{line}{ch}");
+                    if measure_text_width(font,size,&candidate)>440.0 {
+                        if line.is_empty(){return Err("A glyph is too wide to fit");}
+                        out.push(std::mem::take(&mut line));
+                    }
+                    line.push(ch);
+                    if out.len()>max{return Err("Quote is too long to fit; please select a shorter message");}
+                }
+                continue;
+            }
             let candidate=if line.is_empty(){word.to_string()}else{format!("{line} {word}")};
             if measure_text_width(font,size,&candidate)>440.0 {out.push(line);line=word.into();}else{line=candidate;}
             if out.len()>max {return Err("Quote is too long to fit; please select a shorter message");}
@@ -103,6 +123,14 @@ fn lines(font:&FontRef<'_>,size:f32,text:&str,max:usize)->Result<Vec<String>,&'s
         if out.len()>max {return Err("Quote is too long to fit; please select a shorter message");}
     }
     Ok(out)
+}
+// Fit against the actual available vertical space, including reply/attribution rows.
+fn fit_body(font:&FontRef<'_>,preferred:u8,text:&str,height:f32)->Result<(f32,Vec<String>),&'static str> {
+    for size in (16..=preferred).rev() {
+        let step=size as f32+8.0;
+        if let Ok(body)=lines(font,size as f32,text,(height/step).floor() as usize){return Ok((size as f32,body));}
+    }
+    Err("This quote cannot fit readably, even at size 16. Choose a shorter message or omit the reply preview.")
 }
 fn short_name(font:&FontRef<'_>,name:&str)->String {
     // The stable numeric provenance is always present, even for unsupported names.
@@ -128,17 +156,24 @@ fn foreground(bg:[u8;3],fg:Option<[u8;3]>)->Result<[u8;3],&'static str> {
 struct Quote {author:String,text:String,preview:Option<(String,String)>,provenance:String,custom:bool}
 #[cfg(test)]
 fn render(quote:Quote,options:Options)->Result<Vec<u8>,&'static str> {render_with_background(quote,options,None)}
+// Rounded sticker silhouette; no remote avatar or source message data is fetched.
+fn round_corners(canvas:&mut RgbaImage) {
+    let radius=28i32;
+    for y in 0..512i32 {for x in 0..512i32 {
+        let cx=x.clamp(radius,511-radius);let cy=y.clamp(radius,511-radius);
+        if (x-cx)*(x-cx)+(y-cy)*(y-cy)>radius*radius {canvas.put_pixel(x as u32,y as u32,Rgba([0,0,0,0]));}
+    }}
+}
 fn render_with_background(quote:Quote,options:Options,background:Option<Vec<u8>>)->Result<Vec<u8>,&'static str> {
     let regular=FontRef::try_from_slice(include_bytes!("../../assets/font2.ttf")).map_err(|_|"Font unavailable")?;
     let bold=FontRef::try_from_slice(include_bytes!("../../assets/font.ttf")).map_err(|_|"Font unavailable")?;
     let font=if options.bold {&bold}else{&regular};
     validate_text(&quote.text)?;
     if !supported(font,&quote.text) {return Err("This text needs unsupported glyphs or script shaping; no text was removed. Try a simpler text message");}
-    let size=options.size as f32;let step=size+8.0;
-    let max=if quote.preview.is_some(){(270.0/step) as usize}else{(342.0/step) as usize};
-    let body=lines(font,size,&quote.text,max)?;
+
     let rgb=foreground(options.bg,options.fg)?;let ink=Rgba([rgb[0],rgb[1],rgb[2],255]);
     let panel=Rgba([options.bg[0],options.bg[1],options.bg[2],255]);
+    let image_frame=background.is_some();
     let mut canvas=if let Some(bytes)=background {
         let mut canvas=quote_media::decode_background(bytes)?;
         for y in 12..504 {for x in 20..492 {canvas.put_pixel(x,y,panel);}}
@@ -146,6 +181,7 @@ fn render_with_background(quote:Quote,options:Options,background:Option<Vec<u8>>
     }else{RgbaImage::from_pixel(512,512,panel)};
     draw_text(&mut canvas,&bold,14.0,36.0,22.0,if quote.custom{"CUSTOM QUOTE"}else{"MESSAGE QUOTE"},ink);
     draw_text(&mut canvas,&bold,24.0,36.0,52.0,&short_name(&bold,&quote.author),ink);
+    if !image_frame {round_corners(&mut canvas);}
     let mut y=102.0;
     if let Some(ref name)=options.attribution {
         let label=format!("Requested attribution: {name} (unverified)");
@@ -155,6 +191,7 @@ fn render_with_background(quote:Quote,options:Options,background:Option<Vec<u8>>
         draw_text(&mut canvas,&regular,label_size,36.0,86.0,&label,ink);
         y=112.0;
     }
+    let has_preview=quote.preview.is_some();
     if let Some((author,text))=quote.preview {
         validate_text(&text)?;
         if !supported(&regular,&text) {return Err("Reply preview has unsupported glyphs or script shaping");}
@@ -163,6 +200,9 @@ fn render_with_background(quote:Quote,options:Options,background:Option<Vec<u8>>
         for line in preview {draw_text(&mut canvas,&regular,16.0,36.0,y,&line,ink);y+=20.0;}
         y=if options.attribution.is_some(){194.0}else{184.0};
     }
+    let (size,body)=fit_body(font,options.size,&quote.text,450.0-y)?;
+    let step=size+8.0;
+    if !has_preview {y+=((450.0-y)-body.len() as f32*step).max(0.0)/2.0;}
     for line in body {draw_text(&mut canvas,font,size,36.0,y,&line,ink);y+=step;}
     draw_text(&mut canvas,&regular,12.0,36.0,464.0,&quote.provenance,ink);
     draw_text(&mut canvas,&regular,11.0,36.0,486.0,"Chisa / rendered quote / not identity verification",ink);
@@ -189,12 +229,12 @@ fn source_quote(msg:&Message,source:&Message,include_reply:bool)->Result<Quote,&
     Ok(Quote{author:name,text,preview,provenance,custom:false})
 }
 async fn notice(state:&Arc<AppState>,msg:&Message,text:&str) {
-    let text=crate::utils::premium_emoji::escape_html(text);
+    let text=format!("<b>💬 Quotly</b>\n\n{}\n\nSee /quotly for examples.",crate::utils::premium_emoji::escape_html(text));
     let _=tokio::time::timeout(Duration::from_secs(3),state.tg_rich.send_message(msg.chat.id.0,&text,None,Some(msg.id.0),true)).await;
 }
 pub async fn handle(bot:&Bot,msg:&Message,state:&Arc<AppState>,cmd:&str,args:&str)->ResponseResult<bool> {
     if !matches!(cmd,"q"|"qt"|"quotly") {return Ok(false);}
-    if cmd=="quotly" {let _=state.tg_rich.send_message(msg.chat.id.0,HELP,None,Some(msg.id.0),true).await;return Ok(true);}
+    if cmd=="quotly" || matches!(args.trim(),"help"|"-h"|"--help") {let _=state.tg_rich.send_message(msg.chat.id.0,HELP,None,Some(msg.id.0),true).await;return Ok(true);}
     let job=if cmd=="qt" {
         let uid=msg.from.as_ref().map(|user|user.id.0).unwrap_or(0);
         if uid==0 || !state.config.owner_ids.contains(&uid) {notice(state,msg,"Only configured bot owners can create custom quotes.").await;return Ok(true);}
@@ -261,10 +301,10 @@ mod tests {
         for color in ["#fff","#GG0000","https://host.invalid","@user"] {assert!(parse_color(color).is_err());}
         let options=parse_q("r blue").unwrap();assert!(options.include_reply);assert_eq!(options.bg,[20,65,140]);
         assert!(parse_q("blue red").is_err());assert!(parse_q("r r").is_err());
-        for args in ["-img https://host.invalid","@bad<user>","-slide"] {assert!(parse_q(args).is_err());}
+        for args in ["-img https://host.invalid","@bad<user>"] {assert!(parse_q(args).is_err());}
         let (options,text)=parse_qt("hello world -bg white -color black -size 28 -bold").unwrap();
         assert_eq!(text,"hello world");assert_eq!(options.size,28);assert!(options.bold);
-        for args in ["","text -u bad<user>","text -slide","text -img x","text -size 255","text -size -1","text -bg","text -bold -bold"] {
+        for args in ["","text -u bad<user>","text -img x","text -size 255","text -size -1","text -bg","text -bold -bold"] {
             assert!(parse_qt(args).is_err(),"{args}");
         }
         assert!(validate_text(&"a".repeat(MAX_TEXT+1)).is_err());
@@ -298,6 +338,28 @@ mod tests {
         assert_eq!(decoded.get_pixel(0,0).0,[230,20,30,255]);
         assert_eq!(decoded.get_pixel(25,30).0,[24,28,40,255]);
     }
+    #[test]
+    fn long_tokens_wrap_without_losing_characters() {
+        let font=FontRef::try_from_slice(include_bytes!("../../assets/font2.ttf")).unwrap();
+        let text="W".repeat(100);
+        let wrapped=lines(&font,22.0,&text,20).unwrap();
+        assert_eq!(wrapped.concat(),text);
+        assert!(wrapped.iter().all(|line|measure_text_width(&font,22.0,line)<=440.0));
+        assert!(fit_body(&font,28,&"word ".repeat(80),338.0).unwrap().0<28.0);
+        assert!(fit_body(&font,22,&"W".repeat(600),100.0).is_err());
+    }
+    #[test]
+    fn styles_are_consistent_and_literal_text_is_not_parsed_as_flags() {
+        let q=parse_q("-bg white -color black -size 26 -bold -reply -bounce").unwrap();
+        assert_eq!(q.size,26);assert!(q.bold&&q.include_reply);
+        assert_eq!(q.animation,Some(Effect::Bounce));
+        assert_eq!(parse_q("-fade").unwrap().animation,Some(Effect::Fade));
+        assert!(parse_q("blue -bg red").is_err());
+        assert!(parse_q("-size 18 -size 20").is_err());
+        assert!(parse_q("-reply r").is_err());
+        let (opts,text)=parse_qt("-bg white -- hello -not-a-flag").unwrap();
+        assert_eq!(opts.bg,[255,255,255]);assert_eq!(text,"hello -not-a-flag");
+    }
     fn quote()->Quote {Quote{author:"Alice".into(),text:"Hello from a local quote.".into(),preview:None,provenance:"User 7 / message 3".into(),custom:false}}
     #[test]
     fn renderer_produces_512px_static_png_without_clipping() {
@@ -305,11 +367,12 @@ mod tests {
         assert_eq!(&bytes[..8],b"\x89PNG\r\n\x1a\n");assert!(bytes.len()<512*1024);
         let decoded=image::load_from_memory(&bytes).unwrap().to_rgba8();
         assert_eq!(decoded.dimensions(),(512,512));
-        assert_eq!(decoded.get_pixel(0,0).0,[24,28,40,255]);
+        assert_eq!(decoded.get_pixel(0,0).0,[0,0,0,0]);
+        assert_eq!(decoded.get_pixel(256,0).0,[24,28,40,255]);
         assert!(decoded.pixels().any(|p|p.0!=[24,28,40,255]));
         let mut source=quote();source.preview=Some(("Bob".into(),"Earlier message".into()));
         assert!(render(source,parse_q("r #FFFFFF").unwrap()).is_ok());
-        let mut source=quote();source.text="W".repeat(300);assert!(render(source,Options::default()).is_err());
+        let mut source=quote();source.text="W".repeat(600);assert!(render(source,Options::default()).is_err());
         let mut source=quote();source.text="hello\u{202e}hidden".into();assert!(render(source,Options::default()).is_err());
     }
     #[test]
