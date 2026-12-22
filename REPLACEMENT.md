@@ -1327,3 +1327,25 @@ or track-correlated playback-confirmation claim; failure logs cover shared expli
 start_playback, not every internal auto-advance failure. Titles can contain arbitrary
 user data; heuristic redaction is not a general secret detector. Existing broader
 filter/greeting/promote-rights limitations remain unchanged.
+
+## Compact song-queue logging and ShizuMusic design review
+
+Replaced sparse per-field emoji rows with three compact sections matching the
+requested visual hierarchy. All three queue producers supply minimized chat,
+requester and resolved-track context, including playlist/radio shared paths.
+Source labels are allowlisted; stream mode is explicitly requested, not confirmed.
+Known usernames are validated; mismatched requester and destination-chat context
+is rejected; absent target metadata is not fabricated. No additional network calls
+or persistence changes. Generic activity rows also use single line spacing.
+
+Reviewed ShizuMusic at a439f2cd429284d82e9bf4f21a7dddfb3dbdf0b4 (MIT); no source
+imported or Python/native transport dependencies added. docs/SHIZUMUSIC_REVIEW.md
+records applied ideas and deferred prefetch/history/playlist-summary candidates.
+Reference README API-signup instructions were not followed; no external media API
+was contacted or configured. No performance or superiority claims.
+
+New layout source contracts observed RED then PASS. Added native layout/escaping,
+bounds, missing usernames, cross-chat/wrong-user context and requested-mode tests;
+native execution and live Telegram rendering remain unverified (no local cargo).
+No CI inspected or waited on. Existing bounded best-effort logger and prior
+native/live acceptance gaps remain in effect.

@@ -468,3 +468,12 @@ First-seen deduplication is Mongo-backed and respects legacy served records;
 offline/failed writes never produce a “new” event. Registration is not an audit
 outbox: a crash between Mongo acknowledgement and delivery can lose the event.
 No backfill, replicas-wide delivery guarantee, or live Telegram validation claimed.
+
+Queue cards now use compact **Chat info / Requested by / Track details** sections
+with chat name/ID/username, linked requester name/ID/username, resolved track title,
+metadata source and one-based queue slot. Missing usernames show `—`. For channel
+play, unavailable target names show `Unavailable`, never the origin group's name.
+The footer describes the **requested** media mode and configured premium setting,
+not verified playback or guaranteed premium rendering. Raw search queries remain
+excluded. See [ShizuMusic review](docs/SHIZUMUSIC_REVIEW.md) for pinned source ideas,
+license review, existing overlap and separately deferred feature candidates.

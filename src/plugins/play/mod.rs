@@ -490,7 +490,7 @@ pub async fn handle_play_command(
         }
     };
 
-    crate::utils::activity_logger::enqueue(state, crate::utils::activity_logger::ActivityEvent::QueueAccepted { chat_id: target_chat, position });
+    crate::utils::activity_logger::enqueue(state, crate::utils::activity_logger::ActivityEvent::QueueAccepted { chat_id: target_chat, position, details: crate::utils::activity_logger::SongDetails::capture(target_chat,&track,Some(&msg.chat),msg.from.as_ref(),meta.platform) });
 
     if let Some(mid) = status_msg_id {
         let _ = state.tg_rich.delete_message(chat_id, mid).await;
@@ -864,7 +864,7 @@ pub async fn handle_play_callback(
                 position_secs: 0,
             };
             if let Ok(pos) = state.queue.enqueue(msg_chat_id, track.clone(), false) {
-                crate::utils::activity_logger::enqueue(state, crate::utils::activity_logger::ActivityEvent::QueueAccepted { chat_id: msg_chat_id, position: pos });
+                crate::utils::activity_logger::enqueue(state, crate::utils::activity_logger::ActivityEvent::QueueAccepted { chat_id: msg_chat_id, position: pos, details: crate::utils::activity_logger::SongDetails::capture(msg_chat_id,&track,Some(&msg.chat),Some(&q.from),meta.platform) });
                 let autoplay = state.db.is_autoplay(msg_chat_id);
                 if pos == 0 || !state.voice.is_active(msg_chat_id) {
                     let head = state.queue.current(msg_chat_id).unwrap_or_else(|| track.clone());
@@ -898,7 +898,7 @@ pub async fn handle_play_callback(
         // Playlist buttons act on the clicker's own playlist in this chat.
         let _ = state.tg_rich.answer_callback(&q.id.0, Some(&t(state, &lang, "playlist_loading_alert")), false).await;
         let is_group = msg.chat.is_group() || msg.chat.is_supergroup();
-        play_own_playlist(bot, state, msg_chat_id, q.from.id.0, &q.from.full_name(), None, is_group, mode.trim() == "v").await;
+        play_own_playlist(bot, state, msg_chat_id, q.from.id.0, &q.from.full_name(), None, is_group, mode.trim() == "v", &msg.chat, Some(&q.from)).await;
         return Ok(true);
     }
 
@@ -972,6 +972,7 @@ async fn reply_text(state: &Arc<AppState>, chat_id: i64, reply_to: Option<i32>, 
 
 /// Enqueue one track and start playback when the VC is idle / track is head.
 /// Returns queue position. Shared by radio + playlist playback.
+#[allow(clippy::too_many_arguments)]
 async fn enqueue_and_maybe_start(
     bot: &Bot,
     state: &Arc<AppState>,
@@ -980,9 +981,12 @@ async fn enqueue_and_maybe_start(
     target_chat: i64,
     track: QueuedTrack,
     force: bool,
+    log_chat: Option<&teloxide::types::Chat>,
+    log_user: Option<&teloxide::types::User>,
+    platform: &str,
 ) -> Result<usize, String> {
     let position = state.queue.enqueue(target_chat, track.clone(), force).map_err(|e| e.to_string())?;
-    crate::utils::activity_logger::enqueue(state, crate::utils::activity_logger::ActivityEvent::QueueAccepted { chat_id: target_chat, position });
+    crate::utils::activity_logger::enqueue(state, crate::utils::activity_logger::ActivityEvent::QueueAccepted { chat_id: target_chat, position, details: crate::utils::activity_logger::SongDetails::capture(target_chat,&track,log_chat,log_user,platform) });
     if position == 0 || !state.voice.is_active(target_chat) {
         let head = state.queue.current(target_chat).unwrap_or_else(|| track.clone());
         if let Err(e) = start_playback(bot, state, target_chat, &head).await {
@@ -1079,7 +1083,7 @@ pub async fn handle_playlist_command(
         "playplaylist" | "vplayplaylist" => {
             let is_group = msg.chat.is_group() || msg.chat.is_supergroup();
             let requester = msg.from.as_ref().map(|u| u.full_name()).unwrap_or_else(|| "User".into());
-            play_own_playlist(bot, state, chat_id, uid, &requester, Some(msg.id.0), is_group, cmd.starts_with('v')).await;
+            play_own_playlist(bot, state, chat_id, uid, &requester, Some(msg.id.0), is_group, cmd.starts_with('v'), &msg.chat, msg.from.as_ref()).await;
             Ok(true)
         }
         _ => Ok(false),
@@ -1096,6 +1100,8 @@ async fn play_own_playlist(
     reply_to: Option<i32>,
     is_group: bool,
     video: bool,
+    log_chat: &teloxide::types::Chat,
+    log_user: Option<&teloxide::types::User>,
 ) {
     let lang = state.db.get_lang(chat_id).await;
     if !is_group {
@@ -1137,7 +1143,7 @@ async fn play_own_playlist(
                     requested_by_id: uid,
                     position_secs: 0,
                 };
-                match enqueue_and_maybe_start(bot, state, &lang, chat_id, chat_id, track, false).await {
+                match enqueue_and_maybe_start(bot, state, &lang, chat_id, chat_id, track, false, Some(log_chat), log_user, meta.platform).await {
                     Ok(_) => queued += 1,
                     Err(e) => {
                         failed += 1;
@@ -1233,7 +1239,7 @@ pub async fn handle_radio_command(
         requested_by_id: uid,
         position_secs: 0,
     };
-    match enqueue_and_maybe_start(bot, state, &lang, chat_id, target_chat, track, force).await {
+    match enqueue_and_maybe_start(bot, state, &lang, chat_id, target_chat, track, force, Some(&msg.chat), msg.from.as_ref(), meta.platform).await {
         Ok(0) => reply_text(state, chat_id, Some(msg.id.0), &tf(state, &lang, "radio_now_streaming", &[&pe("BROADCAST_LIVE"), &escape_html(&meta.title)])).await,
         Ok(pos) => reply_text(state, chat_id, Some(msg.id.0), &tf(state, &lang, "radio_queued", &[&pe("CHECK_CIRCLE"), &escape_html(&meta.title), &pos.to_string()])).await,
         Err(e) => reply_text(state, chat_id, Some(msg.id.0), &format!("{} {}", pe("WARNING"), escape_html(&e))).await,

@@ -20,7 +20,7 @@ pub enum ActivityEvent {
     VoiceReleased {chat_id:i64},
     VoiceAccepted {chat_id:i64,action:&'static str},
 
-    QueueAccepted { chat_id: i64, position: usize },
+    QueueAccepted { chat_id: i64, position: usize, details:SongDetails },
 }
 
 #[derive(Clone)]
@@ -30,6 +30,55 @@ impl UserDetails {
         Self{id:user.id.0,name:user.full_name(),username:user.username.clone()}
     }
 }
+/// Minimal, already minimized logging context. No raw query or source URL retained.
+#[derive(Clone)]
+pub struct SongDetails {
+    pub chat_title:Option<String>,
+    pub chat_username:Option<String>,
+    pub requester:UserDetails,
+    pub title:String,
+    pub platform:&'static str,
+    pub mode:&'static str,
+}
+impl SongDetails {
+    pub fn capture(chat_id:i64,track:&crate::core::music::QueuedTrack,chat:Option<&teloxide::types::Chat>,user:Option<&teloxide::types::User>,platform:&str)->Self {
+        // Channel-play must never label the origin group as the destination.
+        let chat=chat.filter(|chat|chat.id.0==chat_id);
+        let user=user.filter(|user|user.id.0==track.requested_by_id);
+        let requester=user.map(UserDetails::from_user).unwrap_or_else(||UserDetails {
+            id:track.requested_by_id,name:track.requested_by.clone(),username:None,
+        });
+        let platform=match platform.to_ascii_lowercase().as_str() {
+            "youtube"=>"YouTube","telegram"=>"Telegram","spotify"=>"Spotify",
+            "apple"|"apple music"=>"Apple Music","soundcloud"=>"SoundCloud",
+            "jiosaavn"=>"JioSaavn","radio"|"live"=>"Live radio",
+            "resso"=>"Resso",_=>"Unknown",
+        };
+        let mode=if track.stream_url.starts_with("downloads/") {"Local media requested"}
+            else if track.stream_url.starts_with("https://")||track.stream_url.starts_with("http://") {"Direct stream requested"}
+            else {"Transport selection pending"};
+        Self{chat_title:chat.and_then(|chat|chat.title()).map(safe_label),
+            chat_username:chat.and_then(|chat|chat.username()).map(str::to_string),
+            requester:UserDetails{id:requester.id,name:safe_label(&requester.name),username:requester.username},
+            title:safe_label(&track.title),platform,mode}
+    }
+}
+fn username_label(username:Option<&str>)->String {
+    username.filter(|name|!name.is_empty() && name.len()<=32 && name.chars().all(|c|c.is_ascii_alphanumeric()||c=='_'))
+        .map(|name|format!("@{name}")).unwrap_or_else(||"—".into())
+}
+/// Compact grouped layout: single newlines inside sections; no per-field emoji rows.
+fn song_queue_card(chat_id:i64,position:usize,details:&SongDetails)->String {
+    let name=escape_html(&safe_label(&details.requester.name));
+    let mention=if details.requester.id>0 {format!("<a href=\"tg://user?id={}\">{name}</a>",details.requester.id)}else{name};
+    let ui=if premium_enabled(){"Premium UI enabled"}else{"Standard UI"};
+    format!("{} <b>#Song_Queued</b>\n\n<blockquote expandable>{} <b>Chat info</b>\n• Chat: {}\n• Chat ID: <code>{chat_id}</code>\n• Username: {}\n\n{} <b>Requested by</b>\n• Name: {mention}\n• User ID: <code>{}</code>\n• Username: {}\n\n{} <b>Track details</b>\n• Track: {}\n• Source: {}\n• Queue: #{} · Pending playback</blockquote>\n\n{} <b>Mode:</b> {} · {ui}",
+        pe("PLAY"),pe("USERS_GROUP"),escape_html(&safe_label(details.chat_title.as_deref().unwrap_or("Unavailable"))),
+        escape_html(&username_label(details.chat_username.as_deref())),pe("USER"),details.requester.id,
+        escape_html(&username_label(details.requester.username.as_deref())),pe("DOUBLE_MUSIC_NOTES"),
+        escape_html(&safe_label(&details.title)),escape_html(details.platform),position.saturating_add(1),pe("LIGHTNING"),escape_html(details.mode))
+}
+
 fn safe_label(value:&str)->String {
     let lower=value.to_ascii_lowercase();
     if ["://","www.","token=","api_key","password","authorization","session=","?"].iter().any(|needle|lower.contains(needle)) {
@@ -155,7 +204,7 @@ fn activity_card(title:&str,rows:&[(&str,&str)])->String {
         else {"CHAT_BUBBLE"};
     let mut card=format!("{} <b>{}</b>\n\n<blockquote expandable>",pe(icon),escape_html(title));
     for (index,(label,value)) in rows.iter().enumerate() {
-        if index>0 {card.push_str("\n\n");}
+        if index>0 {card.push_str("\n");}
         card.push_str(&format!("{} <b>{}</b>  {}",pe(["GRID","USER","CHAT_BUBBLE"][index%3]),escape_html(label),escape_html(value)));
     }
     card.push_str("</blockquote>");card
@@ -185,12 +234,7 @@ fn event_card(event: ActivityEvent) -> String {
         ActivityEvent::PlaybackFailed{chat_id}=>activity_card("⚠️ #Playback_Not_Accepted",&[("Chat ID",&chat_id.to_string()),("Status","Start request failed; no playback success claimed")]),
         ActivityEvent::VoiceReleased{chat_id}=>activity_card("⏹️ #Voice_Released",&[("Chat ID",&chat_id.to_string()),("Status","Local call tracking released; remote leave not certified")]),
         ActivityEvent::VoiceAccepted{chat_id,action}=>activity_card("🔊 #Voice_Action",&[("Action",action),("Chat ID",&chat_id.to_string()),("Evidence","Transport request accepted; audible state not verified")]),
-        ActivityEvent::QueueAccepted { chat_id, position } => activity_card("🎵 #Song_Queued", &[
-            ("Chat", &chat_id.to_string()),
-            ("Queue index", &position.to_string()),
-            ("Request", "Accepted"),
-            ("Playback", "Not checked · queue acceptance is not confirmation of playback"),
-        ]),
+        ActivityEvent::QueueAccepted { chat_id, position, details } => song_queue_card(chat_id,position,&details),
     }
 }
 
@@ -257,6 +301,63 @@ pub async fn emit(state: &AppState, event: ActivityEvent) {
 mod tests {
     use super::*;
 
+    fn song_fixture()->crate::core::music::QueuedTrack {
+        crate::core::music::QueuedTrack{id:"video_id".into(),title:"Love <Live> & Friends".into(),duration_secs:10,
+            duration_label:"0:10".into(),stream_url:"https://media.invalid/private?token=secret".into(),
+            source_url:Some("https://source.invalid/private".into()),thumbnail:None,
+            kind:crate::core::music::StreamKind::Audio,requested_by:"Name <tag>".into(),requested_by_id:7,position_secs:0}
+    }
+    #[test]
+    fn song_log_has_compact_sections_and_real_metadata_without_urls() {
+        let chat:teloxide::types::Chat=serde_json::from_value(serde_json::json!({
+            "id":-1001,"type":"supergroup","title":"Gamers <Paradise>","username":"Gamers_chat"
+        })).unwrap();
+        let user:teloxide::types::User=serde_json::from_value(serde_json::json!({
+            "id":7,"is_bot":false,"first_name":"Name <tag>","username":"Player_7"
+        })).unwrap();
+        let details=SongDetails::capture(-1001,&song_fixture(),Some(&chat),Some(&user),"youtube");
+        let card=song_queue_card(-1001,1,&details);
+        for text in ["#Song_Queued","Chat info","Requested by","Track details","Gamers &lt;Paradise&gt;",
+            "@Gamers_chat","tg://user?id=7","Name &lt;tag&gt;","@Player_7","Love &lt;Live&gt; &amp; Friends",
+            "YouTube","#2 · Pending playback","Direct stream requested"] {
+            assert!(card.contains(text),"{text}");
+        }
+        assert!(!card.contains("\n\n\n"));
+        assert!(!card.contains("media.invalid"));assert!(!card.contains("source.invalid"));
+        assert!(!card.contains("token="));assert!(!card.contains("Query:"));
+        assert_eq!(card.matches("<blockquote expandable>").count(),1);
+    }
+    #[test]
+    fn song_log_rejects_cross_chat_and_wrong_user_context() {
+        let chat:teloxide::types::Chat=serde_json::from_value(serde_json::json!({
+            "id":-2,"type":"supergroup","title":"Wrong tenant","username":"wrong_chat"
+        })).unwrap();
+        let user:teloxide::types::User=serde_json::from_value(serde_json::json!({
+            "id":8,"is_bot":false,"first_name":"Wrong user","username":"wrong_user"
+        })).unwrap();
+        let details=SongDetails::capture(-1,&song_fixture(),Some(&chat),Some(&user),"secret_platform?token=x");
+        assert!(details.chat_title.is_none());assert!(details.chat_username.is_none());
+        assert!(details.requester.username.is_none());assert_eq!(details.requester.id,7);
+        let card=song_queue_card(-1,0,&details);
+        assert!(card.contains("Unavailable"));assert!(card.contains("• Username: —"));
+        assert!(card.contains("Unknown"));assert!(!card.contains("Wrong"));assert!(!card.contains("secret_platform"));
+        assert_eq!(username_label(Some("evil<name>")),"—");
+        assert_eq!(username_label(None),"—");
+    }
+    #[test]
+    fn song_log_bounds_metadata_and_reports_requested_local_mode_honestly() {
+        let mut track=song_fixture();track.stream_url="downloads/file.opus".into();
+        track.title="x".repeat(10000);
+        let details=SongDetails::capture(-1,&track,None,None,"telegram");
+        assert_eq!(details.title.len(),120);assert_eq!(details.mode,"Local media requested");
+        let card=song_queue_card(-1,usize::MAX,&details);
+        assert!(card.len()<4096);assert!(card.contains("Pending playback"));
+        track.stream_url="unknown_source".into();track.title="https://private.invalid?token=x".into();
+        let details=SongDetails::capture(-1,&track,None,None,"unknown");
+        assert_eq!(details.mode,"Transport selection pending");
+        assert!(!song_queue_card(-1,0,&details).contains("private.invalid"));
+    }
+
     #[test]
     fn identity_and_playback_cards_escape_names_and_redact_links() {
         let user=UserDetails{id:7,name:"Name <tag> & {0}".into(),username:Some("Valid_user".into())};
@@ -319,11 +420,11 @@ mod tests {
 
     #[test]
     fn fixed_cards_do_not_claim_playback_or_expose_queries() {
-        let card = event_card(ActivityEvent::QueueAccepted { chat_id: -100123, position: 2 });
+        let details=SongDetails{chat_title:None,chat_username:None,requester:UserDetails{id:7,name:"Name".into(),username:None},title:"Track".into(),platform:"Unknown",mode:"Transport selection pending"};
+        let card = event_card(ActivityEvent::QueueAccepted { chat_id: -100123, position: 2, details });
         assert!(card.contains("-100123"));
-        assert!(card.contains("<b>Queue index</b>  2"));
-        assert!(card.contains("not confirmation of playback"));
-        assert!(!card.contains("href="));
+        assert!(card.contains("• Queue: #3 · Pending playback"));
+        assert!(!card.contains("Query:"));
         assert!(event_card(ActivityEvent::Authenticated).contains("Not checked"));
         assert!(event_card(ActivityEvent::Enabled).contains("Test delivery"));
     }
