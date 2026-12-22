@@ -524,3 +524,22 @@ The concurrency guard is process-local, not a distributed lease or durable job.
 Cancellation/restart can lose the report; do not blindly repeat an uncertain
 operation. New operational reports/denials are initially English; command help is
 updated in the original seven packs. Native/API integration remains unverified.
+
+### Confirmed lock changes
+
+`/lock url photo` and `/unlock url photo` validate and deduplicate types, then
+save known types in one MongoDB document update. Only an acknowledged save updates
+the enforcement cache and produces a success reply. Unknown types are listed
+separately; invalid/oversized input is rejected before writes. Offline storage or
+unconfirmed writes preserve the previous local state and show a translated warning.
+`/locks` displays this process's last-confirmed cache, not a fresh database audit.
+The existing `all` lock remains a single lock type, not a batch expansion.
+
+Lock writes use 64 bounded local mutex stripes to serialize same-chat publication;
+this is not cross-replica coordination. Legacy lock documents remain readable and
+updatable; new documents use deterministic IDs. Imported lock counts now include
+only confirmed saves. Other imported settings/notes/rules still have their existing
+persistence limitations; this is not a transactional whole-backup import upgrade.
+After an ambiguous network failure, durable state may differ from local state;
+reconcile with storage before relying on enforcement. Native MongoDB validation
+is still required before merge.

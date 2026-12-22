@@ -1429,3 +1429,29 @@ These native tests have not been executed locally (no cargo). Real Telegram
 permission revocation, batch failure, flood-wait and timeout integration remain
 unverified; Python checks do not substitute for them. No CI inspection or wait.
 This increment upgrades /purge and /del, not every command in the bot.
+
+## Continued command upgrade: lock / unlock / locks and imported lock counts
+
+Found two false-success paths: set_lock modified the enforcement cache before
+Mongo acknowledgement (and accepted offline success), and /lock ignored save
+errors. Added a shared allowlist/bounded case-insensitive parser, stable input
+deduplication and a confirmed multi-key write. Known keys in one command update
+one document; cache publication follows ACK. The prior single-key API delegates
+to the same path. Bounded 64-stripe mutexes serialize local same-chat publication
+without growing a per-chat lock registry. No distributed ordering guarantee.
+Deterministic IDs protect fresh lock-document creation; existing legacy documents
+are updated in place. Unknown keys cannot become Mongo field paths. Import now
+counts only confirmed lock writes and warns when unconfirmed; other import sections
+are explicitly outside this increment. Seven-pack help/warning copy updated.
+
+Source contracts observed RED then PASS. Added native parser tests for duplicates,
+bounds and invalid field-like keys, offline tests preserving previous lock/cache
+state, and an isolated real-Mongo test for batching, concurrent writes, chat scope,
+invalid-batch rejection, legacy documents and restart loading. Changed the old
+in-memory set_lock success assertion to require offline failure, retaining the
+other in-memory repository assertions. Native tests were authored but not executed
+(no local cargo); Python contracts do not prove native behavior. No CI inspected
+or waited on, no live enforcement tests. A lost ACK can leave durable/local state
+uncertain. General command authorization remains the existing live Telegram admin
+check plus explicit owner/sudo exception. Distributed cache refresh and unrelated
+command families remain unfinished.

@@ -23,10 +23,7 @@ use teloxide::types::{
 static TAG_SESSIONS: once_cell::sync::Lazy<crate::utils::tag_sessions::TagSessions> =
     once_cell::sync::Lazy::new(crate::utils::tag_sessions::TagSessions::default);
 
-pub const LOCK_TYPES: &[&str] = &[
-    "all", "msg", "media", "sticker", "gif", "game", "inline", "url", "photo",
-    "video", "audio", "voice", "document", "forward", "bot", "command", "emoji",
-];
+pub use crate::utils::chat_locks::LOCK_TYPES;
 
 /// Har manage command jo ye handler claim karta hai. Iske bahar ka command
 /// `Ok(false)` se fall-through hota hai (silent), andar wala hamesha reply
@@ -1772,23 +1769,19 @@ pub async fn handle_manage_command(
             say(bot, reply_chat, trf(state, &lang, "manage_lock_types", &[&to_small_caps(&tr(state, &lang, "manage_title_lock_types")), &LOCK_TYPES.join(", ")])).await?;
         }
         "lock" | "unlock" => {
-            let types: Vec<String> = args
-                .split_whitespace()
-                .map(|t| t.to_ascii_lowercase())
-                .collect();
-            if types.is_empty() {
-                return usage(bot, reply_chat, state, &lang, &trf(state, &lang, "manage_usage_lock", &[cmd])).await;
+            let types=match crate::utils::chat_locks::parse_types(args) {
+                Ok(types)=>types,
+                Err(_)=>return usage(bot,reply_chat,state,&lang,&trf(state,&lang,"manage_usage_lock",&[cmd])).await,
+            };
+            if types.valid.is_empty() && types.unknown.is_empty() {
+                return usage(bot,reply_chat,state,&lang,&trf(state,&lang,"manage_usage_lock",&[cmd])).await;
             }
-            let locked = cmd == "lock";
-            let mut done: Vec<String> = Vec::new();
-            let mut unknown: Vec<String> = Vec::new();
-            for t in &types {
-                if LOCK_TYPES.contains(&t.as_str()) {
-                    let _ = state.db.set_lock(chat_id, t, locked).await;
-                    done.push(t.clone());
-                } else {
-                    unknown.push(t.clone());
-                }
+            let locked=cmd=="lock";
+            let unknown=types.unknown;
+            let done=types.valid;
+            if !done.is_empty() && state.db.set_locks_confirmed(chat_id,&done,locked).await.is_err() {
+                say(bot,reply_chat,tr(state,&lang,"manage_lock_save_unconfirmed")).await?;
+                return Ok(true);
             }
             let mut text = if done.is_empty() {
                 tr(state, &lang, "manage_no_valid_lock")
@@ -2897,13 +2890,13 @@ pub async fn handle_manage_command(
             if let Some(rules) = &data.rules {
                 let _ = state.db.set_rules(chat_id, rules.clone()).await;
             }
-            let mut applied_locks = 0usize;
-            for lock in &data.locks {
-                if LOCK_TYPES.contains(&lock.as_str()) {
-                    let _ = state.db.set_lock(chat_id, lock, true).await;
-                    applied_locks += 1;
+            let imported_locks=crate::utils::chat_locks::parse_types(&data.locks.join(" ")).ok().map(|types|types.valid).unwrap_or_default();
+            let applied_locks=if imported_locks.is_empty(){0}else{
+                match state.db.set_locks_confirmed(chat_id,&imported_locks,true).await {
+                    Ok(())=>imported_locks.len(),
+                    Err(_)=>{say(bot,reply_chat,tr(state,&lang,"manage_lock_save_unconfirmed")).await?;0}
                 }
-            }
+            };
             let applied_blacklist = state.db.add_blacklist_words(chat_id, &data.blacklist);
             say(
                 bot,

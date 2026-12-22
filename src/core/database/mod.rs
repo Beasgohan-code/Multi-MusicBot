@@ -101,6 +101,7 @@ pub struct Database {
     pub maintenance_mode: std::sync::Arc<std::sync::atomic::AtomicBool>,
     warn_update_locks: std::sync::Arc<DashMap<(i64,u64),std::sync::Arc<tokio::sync::Mutex<()>>>>,
     pub warns_cache: std::sync::Arc<DashMap<(i64, u64), Vec<String>>>,
+    lock_update_locks: std::sync::Arc<Vec<tokio::sync::Mutex<()>>>,
     pub locks_cache: std::sync::Arc<DashMap<i64, HashSet<String>>>,
     pub afk_cache: std::sync::Arc<DashMap<u64, crate::utils::afk::Status>>,
     pub rules_cache: std::sync::Arc<DashMap<i64, String>>,
@@ -162,6 +163,7 @@ impl Database {
             maintenance_mode: std::sync::Arc::new(std::sync::atomic::AtomicBool::new(false)),
             warns_cache: Default::default(),
             warn_update_locks: Default::default(),
+            lock_update_locks: std::sync::Arc::new((0..64).map(|_|tokio::sync::Mutex::new(())).collect()),
             locks_cache: Default::default(),
             afk_cache: Default::default(),
             rules_cache: Default::default(),
@@ -580,23 +582,24 @@ impl Database {
             .unwrap_or_default()
     }
 
-    pub async fn set_lock(&self, chat_id: i64, lock_type: &str, locked: bool) -> Result<()> {
-        let mut entry = self.locks_cache.entry(chat_id).or_default();
-        if locked {
-            entry.insert(lock_type.to_string());
-        } else {
-            entry.remove(lock_type);
+    pub async fn set_lock(&self,chat_id:i64,lock_type:&str,locked:bool)->Result<()> {
+        self.set_locks_confirmed(chat_id,&[lock_type.to_string()],locked).await
+    }
+    /// One acknowledged Mongo update for all validated keys; cache follows ACK.
+    pub async fn set_locks_confirmed(&self,chat_id:i64,kinds:&[String],locked:bool)->Result<()> {
+        if kinds.is_empty() || kinds.len()>crate::utils::chat_locks::LOCK_TYPES.len()
+            || kinds.iter().any(|kind|!crate::utils::chat_locks::LOCK_TYPES.contains(&kind.as_str())) {
+            anyhow::bail!("Invalid lock types");
         }
-        drop(entry);
-        if let Some(col) = self.collection(collections::MGMT_LOCKS) {
-            let opts = UpdateOptions::builder().upsert(true).build();
-            col.update_one(
-                doc! { "chat_id": chat_id },
-                doc! { "$set": { lock_type: locked } },
-            )
-            .with_options(opts)
-            .await?;
-        }
+        let col=self.collection(collections::MGMT_LOCKS).ok_or_else(||anyhow::anyhow!("MongoDB unavailable"))?;
+        // Bounded striped locks serialize same-chat cache publication within this process.
+        let _guard=self.lock_update_locks[(chat_id.unsigned_abs() as usize)%self.lock_update_locks.len()].lock().await;
+        let mut fields=Document::new();
+        for kind in kinds {fields.insert(kind,locked);}
+        col.update_one(doc!{"chat_id":chat_id},doc!{"$set":fields,"$setOnInsert":{"_id":format!("locks:{chat_id}")}})
+            .upsert(true).await?;
+        let mut entry=self.locks_cache.entry(chat_id).or_default();
+        for kind in kinds {if locked {entry.insert(kind.clone());}else{entry.remove(kind);}}
         Ok(())
     }
 
@@ -1254,8 +1257,43 @@ mod tests {
         db.reset_warns(-1001, 99).await.unwrap();
         assert!(db.get_warns(-1001, 99).is_empty());
 
-        db.set_lock(-1001, "url", true).await.unwrap();
-        assert!(db.is_locked(-1001, "url"));
+        assert!(db.set_lock(-1001, "url", true).await.is_err());
+        assert!(!db.is_locked(-1001, "url"));
+    }
+    #[tokio::test]
+    async fn lock_writes_fail_closed_offline_and_preserve_previous_cache() {
+        let db=Database::in_memory();
+        db.locks_cache.entry(-1).or_default().insert("url".into());
+        assert!(db.set_lock(-1,"url",false).await.is_err());
+        assert!(db.is_locked(-1,"url"));
+        assert!(db.set_locks_confirmed(-1,&["photo".into(),"$where".into()],true).await.is_err());
+        assert!(!db.is_locked(-1,"photo"));assert!(!db.is_locked(-2,"url"));
+        assert!(db.set_locks_confirmed(-1,&[],true).await.is_err());
+    }
+    #[tokio::test]
+    #[ignore = "requires isolated MongoDB via GUARDIAN_TEST_MONGO_URI"]
+    async fn real_mongo_lock_batch_scope_concurrency_legacy_and_restart() {
+        let uri=std::env::var("GUARDIAN_TEST_MONGO_URI").unwrap();
+        let name=format!("locks_test_{}",mongodb::bson::oid::ObjectId::new().to_hex());
+        let db=Database::connect(&uri,&name).await.unwrap();
+        db.set_locks_confirmed(-1,&["url".into(),"photo".into()],true).await.unwrap();
+        assert!(db.is_locked(-1,"url"));assert!(db.is_locked(-1,"photo"));
+        db.set_lock(-2,"url",true).await.unwrap();
+        let (a,b)=tokio::join!(db.set_lock(-1,"url",false),db.set_lock(-1,"url",true));
+        a.unwrap();b.unwrap();
+        let document=db.collection(collections::MGMT_LOCKS).unwrap().find_one(doc!{"chat_id":-1}).await.unwrap().unwrap();
+        assert_eq!(db.is_locked(-1,"url"),document.get_bool("url").unwrap());
+        assert!(db.set_locks_confirmed(-1,&["photo".into(),"bad".into()],false).await.is_err());
+        assert!(db.is_locked(-1,"photo"));assert!(db.is_locked(-2,"url"));
+        let col=db.collection(collections::MGMT_LOCKS).unwrap();
+        col.insert_one(doc!{"chat_id":-3,"url":true}).await.unwrap();
+        db.set_lock(-3,"url",false).await.unwrap();
+        assert_eq!(col.count_documents(doc!{"chat_id":-3}).await.unwrap(),1);
+        let restarted=Database::connect(&uri,&name).await.unwrap();restarted.load_caches().await;
+        assert_eq!(restarted.is_locked(-1,"url"),db.is_locked(-1,"url"));
+        assert!(restarted.is_locked(-1,"photo"));assert!(restarted.is_locked(-2,"url"));
+        assert!(!restarted.is_locked(-3,"url"));
+        mongodb::Client::with_uri_str(&uri).await.unwrap().database(&name).drop().await.unwrap();
     }
     #[tokio::test]
     async fn offline_registration_never_claims_new_user_or_group() {
