@@ -1203,3 +1203,11 @@ afk_status_set: "🕒 <b>{0}</b> ɪꜱ ɴᴏᴡ ᴀꜰᴋ!"
 afk_status_return: "✨ <b>ᴡᴇʟᴄᴏᴍᴇ ʙᴀᴄᴋ, {0}!</b>\n\n⏱️ ʏᴏᴜ ᴡᴇʀᴇ ᴀꜰᴋ ꜰᴏʀ <code>{1}</code>."
 afk_status_mention: "🕒 <b>{0}</b> ɪꜱ ᴀꜰᴋ.\n⏱️ ᴀᴡᴀʏ ꜰᴏʀ <code>{1}</code>."
 afk_status_reason: "<b>ʀᴇᴀꜱᴏɴ:</b> {0}"
+
+# Player metadata/status fallbacks; untranslated packs use English defaults.
+panel_paused: "sᴛʀᴇᴀᴍ ᴘᴀᴜsᴇᴅ"
+panel_source_audio: "ᴀᴜᴅɪᴏ sᴛʀᴇᴀᴍ"
+panel_source_video: "ᴠɪᴅᴇᴏ sᴛʀᴇᴀᴍ"
+panel_duration_live: "LIVE"
+panel_duration_unknown: "Unknown"
+panel_btn_replay: "ʀᴇᴘʟᴀʏ"

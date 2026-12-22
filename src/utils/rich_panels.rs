@@ -107,8 +107,8 @@ pub fn xeno_bar(pct: f64) -> &'static str {
 
 pub fn source_label(kind: StreamKind, texts: &PanelTexts) -> String {
     match kind {
-        StreamKind::Audio => texts.get("panel_source_youtube_audio", "ʏᴏᴜᴛᴜʙᴇ ᴀᴜᴅɪᴏ"),
-        StreamKind::Video => texts.get("panel_source_youtube_video", "ʏᴏᴜᴛᴜʙᴇ ᴠɪᴅᴇᴏ"),
+        StreamKind::Audio => texts.get("panel_source_audio", "ᴀᴜᴅɪᴏ sᴛʀᴇᴀᴍ"),
+        StreamKind::Video => texts.get("panel_source_video", "ᴠɪᴅᴇᴏ sᴛʀᴇᴀᴍ"),
         StreamKind::LiveRadio => texts.get("panel_source_live_stream", "ʟɪᴠᴇ sᴛʀᴇᴀᴍ"),
         StreamKind::TelegramAudio => {
             texts.get("panel_source_telegram_audio", "ᴛᴇʟᴇɢʀᴀᴍ ᴀᴜᴅɪᴏ")
@@ -144,8 +144,8 @@ pub fn next_html(tracks: &[QueuedTrack], autoplay: bool, texts: &PanelTexts) -> 
             &[
                 &pe("NEXT_TRACK"),
                 &link,
-                &escape_html(&compact_text(&next.duration_label, 16)),
-                &escape_html(&compact_text(&next.requested_by, 24)),
+                &escape_html(&duration_label(next,texts)),
+                &requester_html(next),
             ],
         )
     }
@@ -153,13 +153,14 @@ pub fn next_html(tracks: &[QueuedTrack], autoplay: bool, texts: &PanelTexts) -> 
 
 /// Bound visible metadata by Unicode scalar values before escaping Telegram HTML.
 fn compact_text(text: &str, limit: usize) -> String {
-    let mut chars = text.chars();
+    let mut chars = text.trim().chars().map(|c|if c.is_control() {' '} else {c});
     let head: String = chars.by_ref().take(limit).collect();
     if chars.next().is_some() { format!("{head}…") } else { head }
 }
 
 /// Only ordinary web links are rendered; invalid/custom-scheme URLs stay plain text.
 fn track_title_html(title: &str, source: Option<&str>) -> String {
+    let title = if title.trim().is_empty() {"Untitled track"} else {title};
     let title = escape_html(&compact_text(title, 72));
     match source.filter(|u| u.len() <= 256).and_then(|u| url::Url::parse(u).ok()) {
         Some(u) if matches!(u.scheme(), "https" | "http")
@@ -170,16 +171,31 @@ fn track_title_html(title: &str, source: Option<&str>) -> String {
     }
 }
 
+/// A missing duration is not the same as a zero-second live broadcast.
+fn duration_label(track:&QueuedTrack,texts:&PanelTexts)->String {
+    if matches!(track.kind,StreamKind::LiveRadio) {return texts.get("panel_duration_live","LIVE");}
+    if !track.duration_label.trim().is_empty() {return compact_text(&track.duration_label,16);}
+    if track.duration_secs>0 {fmt_secs(track.duration_secs)}else{texts.get("panel_duration_unknown","Unknown")}
+}
+fn requester_html(track:&QueuedTrack)->String {
+    let name=if track.requested_by.trim().is_empty() {
+        if track.requested_by_id==0 {"Autoplay"}else{"Unknown requester"}
+    } else {&track.requested_by};
+    let name=escape_html(&compact_text(name,32));
+    if track.requested_by_id>0 {format!("<a href=\"tg://user?id={}\">{name}</a>",track.requested_by_id)}else{name}
+}
+
 /// Fiona-inspired Now Playing caption with a distinct heading and bounded metadata.
-pub fn now_playing_body(
-    track: &QueuedTrack,
-    tracks: &[QueuedTrack],
-    autoplay: bool,
-    texts: &PanelTexts,
-) -> String {
+pub fn now_playing_body(track:&QueuedTrack,tracks:&[QueuedTrack],autoplay:bool,texts:&PanelTexts)->String {
+    now_playing_state_body(track,tracks,autoplay,false,texts)
+}
+
+pub fn now_playing_state_body(
+    track:&QueuedTrack,tracks:&[QueuedTrack],autoplay:bool,paused:bool,texts:&PanelTexts,
+)->String {
     let title_link = track_title_html(&track.title, track.source_url.as_deref());
-    let dur = escape_html(&compact_text(&track.duration_label, 16));
-    let user = escape_html(&compact_text(&track.requested_by, 24));
+    let dur = escape_html(&duration_label(track,texts));
+    let user = requester_html(track);
     let user = if track.requested_by_id == 0 {format!("{} {user}",pe("SPARKLES_AI"))} else {user};
     let src = source_label(track.kind, texts);
     let up_next = next_html(tracks, autoplay, texts);
@@ -190,8 +206,8 @@ pub fn now_playing_body(
          ▸ <b>{dur_lbl}</b> {dur} · {src}\n\
          ▸ <b>{req_lbl}</b> {user}</blockquote>\n\n\
          {up_next}",
-        started = texts.get("panel_started_streaming", "sᴛᴀʀᴛᴇᴅ sᴛʀᴇᴀᴍɪɴɢ"),
-        notes = pe("DOUBLE_MUSIC_NOTES"),
+        started = if paused {texts.get("panel_paused", "sᴛʀᴇᴀᴍ ᴘᴀᴜsᴇᴅ")} else {texts.get("panel_started_streaming", "sᴛᴀʀᴛᴇᴅ sᴛʀᴇᴀᴍɪɴɢ")},
+        notes = pe(if paused {"PAUSE"} else {"DOUBLE_MUSIC_NOTES"}),
         title_lbl = texts.get("panel_title_label", "ᴛɪᴛʟᴇ :"),
         dur_lbl = texts.get("panel_duration_label", "ᴅᴜʀᴀᴛɪᴏɴ :"),
         req_lbl = texts.get("panel_requested_by_label", "ʀᴇǫᴜᴇsᴛᴇᴅ ʙʏ :"),
@@ -526,7 +542,7 @@ impl PanelManager {
         let texts = self.texts_for(destination).await;
         let caption = format!("<b>{}</b>\n\n{}",
             texts.get("panel_snapshot_label", "📸 Player snapshot · not live"),
-            now_playing_body(track, &tracks, autoplay, &texts));
+            now_playing_state_body(track, &tracks, autoplay, queue.is_paused(source_chat), &texts));
         let played = fmt_secs(track.position_secs);
         // Mirrors deliberately have no transport controls: the live panel remains
         // the sole control surface and callbacks cannot cross channel/chat context.
@@ -551,7 +567,7 @@ impl PanelManager {
 
         let texts = self.texts_for(chat_id).await;
         let tracks = queue.list(chat_id);
-        let caption = now_playing_body(track, &tracks, autoplay, &texts);
+        let caption = now_playing_state_body(track, &tracks, autoplay, queue.is_paused(chat_id), &texts);
         let played = fmt_secs(track.position_secs);
         let pct = if track.duration_secs > 0 {
             (track.position_secs as f64 / track.duration_secs as f64) * 100.0
@@ -562,7 +578,7 @@ impl PanelManager {
             chat_id,
             &track.id,
             &played,
-            &track.duration_label,
+            &duration_label(track,&texts),
             pct,
             queue.is_paused(chat_id),
             autoplay,
@@ -614,7 +630,7 @@ impl PanelManager {
                     chat_id,
                     &track.id,
                     &played,
-                    &track.duration_label,
+                    &duration_label(&track,&texts),
                     pct,
                     paused,
                     autoplay,
@@ -622,7 +638,7 @@ impl PanelManager {
                 )
             }
         };
-        let caption = now_playing_body(&track, &tracks, autoplay, &texts);
+        let caption = now_playing_state_body(&track, &tracks, autoplay, paused, &texts);
         let _ = tg
             .edit_message(
                 chat_id,
@@ -668,17 +684,17 @@ impl PanelManager {
             entry.menu_page = None;
         }
         let paused = queue.is_paused(chat_id);
+        let texts = self.texts_for(chat_id).await;
         let (played, dur, pct) = if let Some(track) = queue.current(chat_id) {
             let pct = if track.duration_secs > 0 {
                 (track.position_secs as f64 / track.duration_secs as f64) * 100.0
             } else {
                 0.0
             };
-            (fmt_secs(track.position_secs), track.duration_label, pct)
+            (fmt_secs(track.position_secs), duration_label(&track,&texts), pct)
         } else {
             ("00:00".to_string(), "00:00".to_string(), 0.0)
         };
-        let texts = self.texts_for(chat_id).await;
         let kb = main_rows(chat_id, vidid, &played, &dur, pct, paused, autoplay, &texts);
         let _ = tg.edit_reply_markup(chat_id, message_id, &kb).await;
     }
@@ -719,7 +735,7 @@ impl PanelManager {
                         panel.chat_id,
                         &track.id,
                         &played,
-                        &track.duration_label,
+                        &duration_label(&track,&texts),
                         pct,
                         false,
                         autoplay_fn(panel.chat_id),
@@ -739,6 +755,32 @@ mod tests {
     use super::*;
 
     #[test]
+    fn empty_metadata_live_duration_and_paused_status_are_explicit() {
+        let texts=PanelTexts::english();
+        let mut track=QueuedTrack {
+            id:"song".into(),title:"  ".into(),duration_secs:125,duration_label:"".into(),
+            stream_url:String::new(),source_url:None,thumbnail:None,kind:StreamKind::Audio,
+            requested_by:"".into(),requested_by_id:42,position_secs:0,
+        };
+        let body=now_playing_state_body(&track,&[],false,true,&texts);
+        for text in ["sᴛʀᴇᴀᴍ ᴘᴀᴜsᴇᴅ","Untitled track","02:05","Unknown requester","tg://user?id=42"] {
+            assert!(body.contains(text),"{text}");
+        }
+        assert!(!body.contains("sᴛᴀʀᴛᴇᴅ sᴛʀᴇᴀᴍɪɴɢ"));
+        assert!(!source_label(StreamKind::Audio,&texts).contains("ʏᴏᴜᴛᴜʙᴇ"));
+        track.duration_secs=0;
+        assert_eq!(duration_label(&track,&texts),"Unknown");
+        track.kind=StreamKind::LiveRadio;track.duration_label="00:00".into();
+        assert_eq!(duration_label(&track,&texts),"LIVE");
+        track.requested_by_id=0;
+        assert_eq!(requester_html(&track),"Autoplay");
+        track.requested_by="<Admin>\nInjected".into();
+        assert_eq!(requester_html(&track),"&lt;Admin&gt; Injected");
+        assert_eq!(compact_text(" first\nsecond\tthird ",80),"first second third");
+        assert!(now_playing_body(&track,&[],true,&texts).contains("sᴛᴀʀᴛᴇᴅ sᴛʀᴇᴀᴍɪɴɢ"));
+    }
+
+    #[test]
     fn streaming_card_keeps_longer_title_and_escapes_requester() {
         let track = QueuedTrack {
             id: "song".into(), title: "Amsham ft. M.H.R, Bhumi,Circle Tone | ( no music video)".into(),
@@ -750,7 +792,7 @@ mod tests {
         assert!(body.contains(&track.title));
         assert!(body.contains("04:32 ·"));
         assert_eq!(body.matches("▸ <b>").count(),3);
-        assert!(!body.contains("</a>\n\n"));
+        assert!(!body.contains("\n\n▸"));
         assert!(body.contains("Autoplay &lt;unsafe&gt;"));
         assert!(!body.contains("<unsafe>"));
         assert!(body.find("sᴛᴀʀᴛᴇᴅ sᴛʀᴇᴀᴍɪɴɢ").unwrap() < body.find("<blockquote>").unwrap());

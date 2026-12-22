@@ -1201,3 +1201,11 @@ afk_status_set: "🕒 <b>{0}</b> এতিয়া আঁতৰত আছে!"
 afk_status_return: "✨ <b>পুনৰ স্বাগতম, {0}!</b>\n\n⏱️ আপুনি <code>{1}</code> আঁতৰত আছিল।"
 afk_status_mention: "🕒 <b>{0}</b> আঁতৰত আছে।\n⏱️ আঁতৰত থকা সময় <code>{1}</code>।"
 afk_status_reason: "<b>কাৰণ:</b> {0}"
+
+# Player status and metadata labels.
+panel_paused: "ষ্ট্ৰীম বিৰত আছে"
+panel_source_audio: "অডিঅ’ ষ্ট্ৰীম"
+panel_source_video: "ভিডিঅ’ ষ্ট্ৰীম"
+panel_duration_live: "লাইভ"
+panel_duration_unknown: "অজ্ঞাত"
+panel_btn_replay: "পুনৰ চলাওক"

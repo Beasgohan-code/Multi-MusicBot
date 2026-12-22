@@ -1200,3 +1200,11 @@ afk_status_set: "🕒 <b>{0}</b> अब AFK है!"
 afk_status_return: "✨ <b>वापसी पर स्वागत है, {0}!</b>\n\n⏱️ आप <code>{1}</code> तक AFK थे।"
 afk_status_mention: "🕒 <b>{0}</b> AFK है।\n⏱️ <code>{1}</code> से दूर है।"
 afk_status_reason: "<b>कारण:</b> {0}"
+
+# Player status and metadata labels.
+panel_paused: "स्ट्रीम रुकी हुई है"
+panel_source_audio: "ऑडियो स्ट्रीम"
+panel_source_video: "वीडियो स्ट्रीम"
+panel_duration_live: "लाइव"
+panel_duration_unknown: "अज्ञात"
+panel_btn_replay: "फिर से चलाएँ"

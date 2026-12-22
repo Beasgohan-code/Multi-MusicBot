@@ -1200,3 +1200,11 @@ afk_status_set: "🕒 <b>{0}</b> artık AFK!"
 afk_status_return: "✨ <b>Tekrar hoş geldin, {0}!</b>\n\n⏱️ <code>{1}</code> boyunca AFK kaldın."
 afk_status_mention: "🕒 <b>{0}</b> AFK.\n⏱️ <code>{1}</code> süredir uzakta."
 afk_status_reason: "<b>Neden:</b> {0}"
+
+# Player status and metadata labels.
+panel_paused: "Yayın duraklatıldı"
+panel_source_audio: "Ses yayını"
+panel_source_video: "Video yayını"
+panel_duration_live: "CANLI"
+panel_duration_unknown: "Bilinmiyor"
+panel_btn_replay: "Yeniden oynat"

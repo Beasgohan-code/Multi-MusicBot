@@ -1200,3 +1200,11 @@ afk_status_set: "🕒 <b>{0}</b> ئێستا دوورە!"
 afk_status_return: "✨ <b>بەخێربێیتەوە، {0}!</b>\n\n⏱️ بۆ ماوەی <code>{1}</code> دوور بوویت."
 afk_status_mention: "🕒 <b>{0}</b> دوورە.\n⏱️ ماوەی دووری <code>{1}</code>."
 afk_status_reason: "<b>هۆکار:</b> {0}"
+
+# Player status and metadata labels.
+panel_paused: "پەخشکردن ڕاگیراوە"
+panel_source_audio: "پەخشی دەنگ"
+panel_source_video: "پەخشی ڤیدیۆ"
+panel_duration_live: "ڕاستەوخۆ"
+panel_duration_unknown: "نەزانراو"
+panel_btn_replay: "دووبارە پەخشکردنەوە"

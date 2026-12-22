@@ -1364,3 +1364,25 @@ matrix and callback checks retained. Python checks are not native execution.
 No local cargo or live Telegram validation, and no CI inspection/wait. Actual
 button colors/custom emojis depend on Telegram support; compatible fallback
 cannot guarantee color rendering on older clients.
+
+## Focused player-quality pass (“make everything better”)
+
+Kept scope reviewable instead of rewriting all features. Added a state-aware
+caption renderer wired into initial panels, refreshes and read-only snapshots.
+Paused headings now agree with the queue's paused flag. Requesters with known IDs
+are linked, missing metadata has readable fallbacks, and metadata control chars
+are flattened while Unicode truncation/HTML escaping remain. Generic Audio/Video
+streams no longer claim YouTube provenance based solely on StreamKind. A shared
+duration label normalizes captions, next-track information and timer buttons,
+including returning from menus and ticker updates. LIVE is reserved for radio;
+unknown finite-track durations stay Unknown. Original seven locale packs have
+matching new status/type/duration/replay keys; other locales use English fallback.
+Untitled/unknown requester text currently uses built-in English.
+
+New local contracts observed RED then PASS; added native cases for paused versus
+playing, blank metadata, requester HTML/links, single-line metadata and unknown vs
+live durations. Existing transport/color/layout/permission tests retained. No
+local Rust toolchain, no native or Telegram execution and no CI inspection/wait.
+This pass does not complete the deferred rich greetings/button parser/promote
+selector or the broader distributed-playback gates. No speedup claims. Snapshot
+status is captured at send time; stale events/delivery are not newly solved here.

@@ -1201,3 +1201,11 @@ afk_status_set: "🕒 <b>{0}</b> ယခု အဝေးရောက်နေပ�
 afk_status_return: "✨ <b>ပြန်လာတာ ကြိုဆိုပါတယ်၊ {0}!</b>\n\n⏱️ သင် <code>{1}</code> ကြာ အဝေးရောက်နေခဲ့သည်။"
 afk_status_mention: "🕒 <b>{0}</b> အဝေးရောက်နေပါသည်။\n⏱️ ကြာချိန် <code>{1}</code>။"
 afk_status_reason: "<b>အကြောင်းရင်း:</b> {0}"
+
+# Player status and metadata labels.
+panel_paused: "ထုတ်လွှင့်မှု ခေတ္တရပ်ထားသည်"
+panel_source_audio: "အသံထုတ်လွှင့်မှု"
+panel_source_video: "ဗီဒီယိုထုတ်လွှင့်မှု"
+panel_duration_live: "တိုက်ရိုက်"
+panel_duration_unknown: "မသိရပါ"
+panel_btn_replay: "ပြန်ဖွင့်မည်"

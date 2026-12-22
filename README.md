@@ -485,3 +485,12 @@ pause/skip/replay/menu, green resume/playlist/progress and enabled autoplay, red
 stop/close. Telegram clients that ignore button styles still show usable labels;
 existing emoji/style rejection fallback, callback authorization, Fiona artwork,
 progress ticker and menu actions are unchanged.
+
+Player polish: paused panel refreshes and snapshots display a paused heading;
+missing titles/requesters are explicit rather than blank, requester IDs link to
+their Telegram profiles, and embedded control characters cannot split metadata
+into extra rows. Live radio displays `LIVE`; absent finite durations use known
+seconds or `Unknown`. Audio/video type labels no longer assume YouTube provenance.
+These labels are translated in the original seven language packs; other starter
+locales retain English fallback. Existing authorization and voice ownership are
+unchanged. A static snapshot remains a snapshot, not a live player.
