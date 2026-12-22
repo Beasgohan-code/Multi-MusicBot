@@ -104,6 +104,9 @@ B-list: |
   <b>✧ {8}</b> - Check the list of gban users.
 
 Dev: |
+  <b>Assistant controls (configured owners):</b>
+  <code>/assistants [page]</code> and <code>/assistant INDEX</code> in private; <code>/assistantcheck [INDEX]</code> in the current group. <code>/assistanthelp</code> for details. Read-only, no playback changes.
+
   <b><u>Add and remove sudoers:</u></b>
 
   <b>{0} [Username or reply to a user] - Add sudo in your bot</b>

@@ -7,7 +7,7 @@ CODES = 'bn gu kn ml mr or pa ta te ur ne si fa ps he id ms th vi zh ja ko es fr
 class MoreLanguages(unittest.TestCase):
     def test_forty_new_selectable_locales(self):
         self.assertEqual(len(CODES), 40)
-        self.assertEqual(len(list((R/'strings/langs').glob('*.yml'))), 47)
+        self.assertEqual(len(list((R/'strings/langs').glob('*.yml'))), 50)
         for code in CODES:
             values = {}
             for line in (R/f'strings/langs/{code}.yml').read_text().splitlines():

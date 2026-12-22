@@ -514,6 +514,9 @@ pub async fn handle_sudo_command(
     cmd: &str,
     args: &str,
 ) -> ResponseResult<bool> {
+    if crate::plugins::assistant_controls::handle(bot,msg,state,cmd,args).await? {
+        return Ok(true);
+    }
     let uid = msg.from.as_ref().map(|u| u.id.0).unwrap_or(0);
     if crate::plugins::global_actions::handle(bot,msg,state,cmd,args).await? {
         return Ok(true);

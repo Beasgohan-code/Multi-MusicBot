@@ -10,4 +10,7 @@ class StartPanelContracts(unittest.TestCase):
         panel = source[source.index('pub fn private_panel('):source.index('pub fn start_pannel(')]
         self.assertNotIn('cfg.github_repo', panel)
         self.assertNotIn('"S_B_6"', panel)
-        self.assertIn('if !row4.is_empty()', panel)
+        self.assertNotIn('cfg.owner_ids', panel)
+        self.assertNotIn('pbtn_user(', panel)
+        self.assertNotIn('S_B_7', panel)
+        self.assertNotIn('row4', panel)

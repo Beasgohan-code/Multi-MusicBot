@@ -45,7 +45,7 @@ def main():
             # Do not count unchanged English text as newly translated content.
             if value == reference:
                 continue
-            value = value.replace('Nyxa','Multi MusicBot').replace('NYXA','Multi MusicBot').replace('TeamAoi','Multi MusicBot').replace('AoiMusic','Multi MusicBot')
+            value = value.replace('Nyxa','Chisa').replace('NYXA','Chisa').replace('TeamAoi','Chisa').replace('AoiMusic','Chisa')
             current[key] = value
             added.append(key)
         header = '# Starter locale expanded with pinned Fiona translations (MIT).\n# See TRANSLATIONS.json and licenses/Fiona-AoiMusic-MIT.txt.\n# Missing messages still use English fallback; native review pending.\n'
@@ -66,7 +66,7 @@ def main():
                 continue
             if placeholders(value) != placeholders(helper_english[key]) or value == helper_english[key]:
                 continue
-            current[key] = value.replace('Nyxa','Multi MusicBot').replace('TeamAoi','Multi MusicBot').replace('AoiMusic','Multi MusicBot')
+            current[key] = value.replace('Nyxa','Chisa').replace('TeamAoi','Chisa').replace('AoiMusic','Chisa')
         target.write_text('# Translated help from pinned Fiona (MIT); see TRANSLATIONS.json.\n'+''.join(
             f'{key}: {json.dumps(value,ensure_ascii=False)}\n' for key,value in current.items()))
         report['helpers'][code] = {'source':path, 'sourceSha256':hashlib.sha256(data).hexdigest(),

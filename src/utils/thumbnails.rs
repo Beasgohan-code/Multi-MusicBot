@@ -337,7 +337,7 @@ pub fn render_now_playing_card(
     let font_reg = FontRef::try_from_slice(&reg_bytes)?;
     let white = Rgba([246, 246, 251, 255]);
     let muted = Rgba([172, 178, 194, 255]);
-    draw_text(&mut canvas, &font_bold, 20.0, 92.0, 60.0, "MULTI MUSICBOT / NOW PLAYING", white);
+    draw_text(&mut canvas, &font_bold, 20.0, 92.0, 60.0, "CHISA / NOW PLAYING", white);
     draw_text(&mut canvas, &font_bold, 16.0, 650.0, 163.0, "NOW IN THE ROOM", accent);
     // Fit two Unicode-safe title lines to the same 560px metadata column.
     let mut rest = title.chars().peekable();
@@ -374,7 +374,7 @@ pub fn render_now_playing_card(
         let x = 652 + index as i32 * 12;
         fill_rounded_rect(&mut canvas, x, 555 - level as i32 / 2, x + 7, 555 + level as i32 / 2, 3.0, accent);
     }
-    let footer = fit(&format!("MULTI MUSICBOT  /  {elapsed} / {duration}"), 12.0, 540.0);
+    let footer = fit(&format!("CHISA  /  {elapsed} / {duration}"), 12.0, 540.0);
     draw_text(&mut canvas, &font_reg, 12.0, 652.0, 616.0, &footer, muted);
     // Fiona's new sleeve layout does not use a bot-avatar circle.
     let _ = bot_avatar;
@@ -399,7 +399,7 @@ pub async fn build_now_playing_card(
     // Stable FNV-1a key (DefaultHasher is randomly keyed per instance, so
     // the cache almost never hit and a new PNG was rendered every track).
     let mut hash: u64 = 0xcbf29ce484222325;
-    for part in [title, artist, duration, requester, elapsed, song_thumb_url.unwrap_or("")] {
+    for part in ["chisa-player-v2", title, artist, duration, requester, elapsed, song_thumb_url.unwrap_or("")] {
         for b in part.as_bytes() {
             hash ^= *b as u64;
             hash = hash.wrapping_mul(0x100000001b3);
@@ -524,8 +524,8 @@ pub fn generate_now_playing_thumbnail(
     output_path: &Path,
 ) -> Result<PathBuf> {
     render_now_playing_card(
-        "Multi MusicBot Track",
-        "Multi MusicBot",
+        "Chisa Track",
+        "Chisa",
         "03:45",
         "User",
         "00:00",

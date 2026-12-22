@@ -1,15 +1,14 @@
 //! All inline keyboard builders — 1:1 port of `AoiMusic/utils/inline/*.py`.
 //!
 //! Uses Bot API 9.4+ `style` (`primary` / `success` / `danger`) and Musiciconis
-//! `icon_custom_emoji_id` via `rich_msg::{pbtn, pbtn_url, pbtn_user}`.
+//! `icon_custom_emoji_id` via `rich_msg::{pbtn, pbtn_url}`.
 
 use crate::config::AppConfig;
 use crate::utils::i18n::I18n;
-use crate::utils::rich_msg::{pbtn, pbtn_url, pbtn_user, BtnStyle, RichBtn, RichKeyboard};
+use crate::utils::rich_msg::{pbtn, pbtn_url, BtnStyle, RichBtn, RichKeyboard};
 
-/// Private welcome panel; no source-repository advertisement or empty owner row.
+/// Public-facing welcome controls; never expose an owner/developer profile or repository.
 pub fn private_panel(i18n: &I18n, lang: &str, cfg: &AppConfig, bot_username: &str) -> RichKeyboard {
-    let owner_id = cfg.owner_ids.first().copied().unwrap_or(0);
     let mut rows: RichKeyboard = vec![
         vec![pbtn_url(
             i18n.get(lang, "S_B_5"),
@@ -34,23 +33,10 @@ pub fn private_panel(i18n: &I18n, lang: &str, cfg: &AppConfig, bot_username: &st
         vec![pbtn(
             i18n.get(lang, "ST_B_6"),
             "LG",
-            None,
+            Some(BtnStyle::Primary),
             Some("GLOBE_LANG"),
         )],
     ];
-
-    let mut row4: Vec<RichBtn> = Vec::new();
-    if owner_id > 0 {
-        row4.push(pbtn_user(
-            i18n.get(lang, "S_B_7"),
-            owner_id,
-            None,
-            Some("CROWN_OWNER"),
-        ));
-    }
-    if !row4.is_empty() {
-        rows.push(row4);
-    }
 
     rows.push(vec![pbtn(
         i18n.get(lang, "S_B_8"),
@@ -492,7 +478,7 @@ mod tests {
     use super::*;
 
     #[test]
-    fn private_panel_hides_repository_and_omits_empty_owner_row() {
+    fn private_panel_hides_developer_and_repository_in_every_language() {
         let i18n = I18n::load("strings").unwrap();
         let cfg = AppConfig::from_lookup(|k| match k {
             "API_ID" => Some("12345".into()),
@@ -503,21 +489,25 @@ mod tests {
             _ => None,
         })
         .unwrap();
-        let rows = private_panel(&i18n, "en", &cfg, "AoiMusicBot");
-        assert_eq!(rows.len(), 5);
-        assert!(rows[0][0].url.as_deref().unwrap().contains("startgroup=true"));
-        assert_eq!(rows[1].len(), 2);
-        assert_eq!(rows[2][0].callback_data.as_deref(), Some("LG"));
-        assert_eq!(rows[3].len(), 1);
-        assert_eq!(rows[4][0].callback_data.as_deref(), Some("settings_back_helper"));
-        assert!(rows.iter().flatten().all(|button| button.url.as_deref() != Some(cfg.github_repo.as_str())));
-        assert_eq!(rows[3][0].url.as_deref(), Some("tg://user?id=999999"));
-        let mut without_owner = cfg.clone();
-        without_owner.owner_ids.clear();
-        let rows = private_panel(&i18n, "en", &without_owner, "MultiMusicBot");
-        assert_eq!(rows.len(), 4);
-        assert!(rows.iter().all(|row| !row.is_empty()));
-        assert_eq!(rows[3][0].callback_data.as_deref(), Some("settings_back_helper"));
+        for lang in i18n.available_languages() {
+            for owners in [vec![], vec![999999], vec![999999, 888888]] {
+                let mut configured=cfg.clone();configured.owner_ids=owners;
+                let rows=private_panel(&i18n,&lang,&configured,"ChisaBot");
+                assert_eq!(rows.len(),4,"{lang}");
+                assert_eq!(rows[0].len(),1);
+                assert!(rows[0][0].url.as_deref().unwrap().contains("startgroup=true"));
+                assert_eq!(rows[1].len(),2);
+                assert_eq!(rows[1][0].url.as_deref(),Some("https://t.me/ChisaUpdates"));
+                assert_eq!(rows[1][1].url.as_deref(),Some("https://t.me/ChisaSupport"));
+                assert_eq!(rows[2][0].callback_data.as_deref(),Some("LG"));
+                assert_eq!(rows[3][0].callback_data.as_deref(),Some("settings_back_helper"));
+                for button in rows.iter().flatten() {
+                    assert!(button.style.is_some(),"{lang}");
+                    assert_ne!(button.url.as_deref(),Some(configured.github_repo.as_str()));
+                    assert!(!button.url.as_deref().unwrap_or("").starts_with("tg://user?id="));
+                }
+            }
+        }
     }
 
     #[test]

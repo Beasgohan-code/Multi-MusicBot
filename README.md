@@ -668,3 +668,76 @@ See [Global Actions acceptance and limitations](docs/GLOBAL_ACTIONS.md).
 
 These are local implementation changes, not a claim of live validation or complete
 emoji/complex-script support. Deployment still requires native and integration gates.
+
+### Assistant control panel (configured owners)
+
+- In private: `/assistants [page]` lists eight configured slots per page;
+  `/assistant INDEX` shows local health, connection presence, approximate counters
+  and next steps. Sessions and cross-group identifiers are never displayed.
+- In a group: `/assistantcheck [INDEX]` observes the active call's assistant, falling
+  back to the existing sticky assignment. An explicit index changes only the
+  diagnostic target, never the assignment. Membership/permission reads are bounded;
+  API refusal/timeouts remain **unknown**, not assumed permission.
+- `/assistanthelp` explains the panel. English Dev help links to these commands.
+
+Read-only by design: no account joins/leaves, forced health, reconnections or playback
+changes. Healthy flags are local observations, not a successful voice/audio test.
+Fleet inspection requires a private chat even for owners. No new persistent state
+or credentials are collected. Native and live integration verification remain gates;
+see [architecture, acceptance and limitations](docs/ASSISTANT_CONTROLS.md).
+
+#### Chisa player presentation
+
+Live player captions and `/player` snapshots share a Chisa heading, bold linked
+track title, monospace duration, italic stream type and linked requester inside the
+existing compact blockquote layout. Semantic button colors and callback IDs are
+unchanged. Fiona's sleeve/vinyl artwork layout is retained, with Chisa text replacing
+the old displayed brand. A versioned artwork cache key prevents reuse of old-brand
+cards without deleting existing cache files. Existing sent Telegram messages are
+not retroactively edited; new cards/normal panel refreshes use the updated presentation.
+Remaining translated display branding and the web greeting also use Chisa; technical
+package/repository IDs, attribution and the keepalive user-agent remain unchanged.
+
+### Language improvements and new starter packs
+
+Chisa now discovers **50 language catalogues**, including new Bulgarian (`bg`),
+Slovak (`sk`) and Filipino (`fil`) starter screens. Player headings, metadata labels,
+source types, duration fallbacks and core transport controls are translated in the
+40 previously incomplete packs and the three new starters. The original seven
+player packs are retained. New translations are drafts awaiting native review.
+
+Message lookup falls back to English for blank or incompatible numbered placeholders.
+Missing translations are not padded with English copies. An executable locale audit
+checks YAML duplicates, blank/non-string messages and argument identities. See
+[coverage, audit instructions and remaining English UI](docs/LANGUAGE_COVERAGE.md).
+This is not a claim of complete translation, native rendering or complex-script
+support in locally drawn artwork/Quotly.
+
+#### Default support and updates
+
+The **Support** button defaults to **[@ChisaSupport](https://t.me/ChisaSupport)**;
+the **Updates** button defaults to **[@ChisaUpdates](https://t.me/ChisaUpdates)**.
+No setup is needed when these environment variables are absent/blank. Existing
+`SUPPORT_GROUP` (support) and `SUPPORT_CHANNEL` (updates) settings still override the
+defaults; unset old deployment values to use the new defaults. `@username`, `t.me/`
+and full URL forms retain their existing normalization behavior. Channel ownership
+and availability have not been verified.
+
+All 43 expanded/starter language packs now also include localized replay, playlist,
+menu, suggestions, autoplay states and Support/Updates labels. Existing original
+packs retain their controls and get a clearer updates-button label. Remaining
+English help/features and native-speaker-review limitations are unchanged.
+
+#### Public start-panel privacy
+
+The normal `/start` keyboard has four compact rows: Add Me; Updates + Support;
+Language; Commands. The Dev/owner-profile button is omitted for every locale and
+for all configured-owner lists. The language control now has an explicit primary
+style, like the other navigation buttons. Owner authorization, Dev help and privileged
+commands are unchanged; removing a public profile link is not an authorization change.
+Existing sent welcome messages are not bulk-edited; send `/start` again for this layout.
+
+The approved English start copy keeps “Your group. Your soundtrack.” and Chisa's
+existing identity, separates playlist and welcome/AFK details, and groups features
+inside an expandable blockquote. The greeting and Commands prompt remain outside.
+Translated start messages retain their own text; the Dev-free keyboard is shared.

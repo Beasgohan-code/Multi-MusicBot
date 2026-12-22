@@ -24,7 +24,7 @@ async fn main() -> Result<()> {
     init_logging();
     let started_at = Instant::now();
     let started_unix = chrono::Utc::now().timestamp();
-    info!("Starting Multi MusicBot...");
+    info!("Starting Chisa...");
 
     let config = AppConfig::from_env()?;
     info!("Loaded configuration: {:?}", config);

@@ -201,9 +201,9 @@ pub fn now_playing_state_body(
     let up_next = next_html(tracks, autoplay, texts);
 
     format!(
-        "{notes} <b>{started}</b>\n\n\
-         <blockquote>▸ <b>{title_lbl}</b> {title_link}\n\
-         ▸ <b>{dur_lbl}</b> {dur} · {src}\n\
+        "{notes} <b>Chisa · {started}</b>\n\n\
+         <blockquote>▸ <b>{title_lbl}</b> <b>{title_link}</b>\n\
+         ▸ <b>{dur_lbl}</b> <code>{dur}</code> · <i>{src}</i>\n\
          ▸ <b>{req_lbl}</b> {user}</blockquote>\n\n\
          {up_next}",
         started = if paused {texts.get("panel_paused", "sᴛʀᴇᴀᴍ ᴘᴀᴜsᴇᴅ")} else {texts.get("panel_started_streaming", "sᴛᴀʀᴛᴇᴅ sᴛʀᴇᴀᴍɪɴɢ")},
@@ -496,7 +496,7 @@ impl PanelManager {
     ) -> anyhow::Result<(i32, bool)> {
         let card_path = build_now_playing_card(
             &track.title,
-            "Multi MusicBot",
+            "Chisa",
             &track.duration_label,
             &track.requested_by,
             played,
@@ -790,7 +790,9 @@ mod tests {
         };
         let body = now_playing_body(&track, &[], true, &PanelTexts::english());
         assert!(body.contains(&track.title));
-        assert!(body.contains("04:32 ·"));
+        assert!(body.contains("<b>Chisa · "));
+        assert!(body.contains(&format!("<b>{}</b>",track.title)));
+        assert!(body.contains("<code>04:32</code> · <i>"));
         assert_eq!(body.matches("▸ <b>").count(),3);
         assert!(!body.contains("\n\n▸"));
         assert!(body.contains("Autoplay &lt;unsafe&gt;"));

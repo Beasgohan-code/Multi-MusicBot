@@ -16,7 +16,7 @@ class ImportContracts(unittest.TestCase):
                 self.assertEqual(hashlib.sha256((ROOT / name).read_bytes()).hexdigest(), expected)
 
     def test_visible_branding(self):
-        self.assertIn('Hello from Multi MusicBot', (ROOT / 'src/web/mod.rs').read_text())
+        self.assertIn('Hello from Chisa', (ROOT / 'src/web/mod.rs').read_text())
         for name in ['src/utils/rich_panels.rs', 'src/utils/thumbnails.rs']:
             self.assertNotIn('"AoiMusic"', (ROOT / name).read_text())
         for path in (ROOT / 'strings/langs').glob('*.yml'):

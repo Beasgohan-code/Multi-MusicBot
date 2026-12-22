@@ -11,3 +11,5 @@ pub mod stickers;
 pub mod quotes;
 
 pub mod global_actions;
+
+pub mod assistant_controls;

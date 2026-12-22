@@ -258,9 +258,9 @@ impl AppConfig {
             normalize_mins(get_u64("SONG_DOWNLOAD_DURATION_LIMIT", 90));
 
         let support_channel = get_opt("SUPPORT_CHANNEL")
-            .unwrap_or_else(|| "https://t.me/Telegram".to_string());
+            .unwrap_or_else(|| "https://t.me/ChisaUpdates".to_string());
         let support_group = get_opt("SUPPORT_GROUP")
-            .unwrap_or_else(|| "https://t.me/Telegram".to_string());
+            .unwrap_or_else(|| "https://t.me/ChisaSupport".to_string());
         let github_repo = get_opt("GITHUB_REPO")
             .unwrap_or_else(|| "https://github.com/TEAMAOI/AoiTgMuiscBot".to_string());
         let upstream_repo = get_opt("UPSTREAM_REPO").unwrap_or_else(|| github_repo.clone());
@@ -463,6 +463,8 @@ mod tests {
 
         let cfg = AppConfig::from_lookup(|k| map.get(k).map(|v| (*v).to_string())).unwrap();
         assert_eq!(cfg.api_id, 123456);
+        assert_eq!(cfg.support_channel,"https://t.me/ChisaUpdates");
+        assert_eq!(cfg.support_group,"https://t.me/ChisaSupport");
         assert_eq!(cfg.mongo_db_name, "queen");
         assert_eq!(cfg.owner_ids, vec![111, 222, 333]);
         assert_eq!(cfg.string_sessions.len(), 2);
@@ -474,9 +476,13 @@ mod tests {
         assert_eq!(cfg.help_img_url, "https://iili.io/UVmYMGJV.jpg");
         assert_eq!(cfg.stats_img_url, "https://iili.io/UVmYMGJV.jpg");
         assert_eq!(cfg.ping_img_url, "https://iili.io/Npq7fYdz.jpg");
+        map.insert("SUPPORT_CHANNEL", "@CustomUpdates");
+        map.insert("SUPPORT_GROUP", "@CustomSupport");
         map.insert("START_VIDEO_URL", "off");
         map.insert("HELP_IMG_URL", "https://example.com/help.png");
         let custom = AppConfig::from_lookup(|k| map.get(k).map(|v| (*v).to_string())).unwrap();
+        assert_eq!(custom.support_channel,"https://t.me/CustomUpdates");
+        assert_eq!(custom.support_group,"https://t.me/CustomSupport");
         assert_eq!(custom.help_img_url, "https://example.com/help.png");
         assert_eq!(custom.start_video_url,"off");
 

@@ -34,4 +34,10 @@ class CoreLocaleParity(unittest.TestCase):
             locale=load(code)
             for key,value in english.items():
                 if key!='name':
-                    self.assertEqual(emojis(value),emojis(locale[key]),(code,key))
+                    expected=emojis(value)
+                    if key=='start_1':
+                        # Approved English-only regrouping adds a welcome/AFK flower.
+                        # Older translated copy is retained, not padded with an empty icon row.
+                        self.assertEqual(expected.count('🌸'),1)
+                        expected=[glyph for glyph in expected if glyph!='🌸']
+                    self.assertEqual(expected,emojis(locale[key]),(code,key))

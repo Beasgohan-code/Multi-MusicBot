@@ -307,6 +307,19 @@ impl AssistantManager {
             .count()
     }
 
+    /// Read the existing sticky assignment without allocating, repairing or failing over.
+    /// Public assistant indices are one-based; the internal assignment map stores vector slots.
+    pub fn assigned_index(&self, chat_id: i64) -> Option<usize> {
+        let slot = *self.chat_assignments.get(&chat_id)?;
+        self.assistants.get(slot).map(|instance| instance.index)
+    }
+
+    /// Approximate process-local assignment count, not group membership or live calls.
+    pub fn assigned_chat_count(&self, index: usize) -> usize {
+        let Some(slot) = self.assistants.iter().position(|instance| instance.index == index) else {return 0;};
+        self.chat_assignments.iter().filter(|entry| *entry.value() == slot).count()
+    }
+
     /// Assign or return the sticky healthy assistant for `chat_id`, failing over if unhealthy.
     pub fn assign_for_chat(&self, chat_id: i64) -> Option<Arc<AssistantInstance>> {
         if self.assistants.is_empty() {
@@ -423,6 +436,25 @@ mod tests {
         buf.extend_from_slice(&user_id.to_be_bytes());
         buf.push(0u8); // is_bot = false
         URL_SAFE_NO_PAD.encode(&buf)
+    }
+
+    #[test]
+    fn diagnostic_assignment_lookup_is_read_only_and_one_based() {
+        let manager=AssistantManager::from_sessions(&[
+            make_fake_pyrogram_v2(2,123456,777001),make_fake_pyrogram_v2(2,123456,777002)
+        ]);
+        assert_eq!(manager.assigned_index(-1001),None);
+        assert_eq!(manager.assigned_chat_count(1),0);
+        assert_eq!(manager.assigned_chat_count(99),0);
+        manager.mark_healthy(1);
+        assert_eq!(manager.assign_for_chat(-1001).unwrap().index,1);
+        assert_eq!(manager.assigned_index(-1001),Some(1));
+        assert_eq!(manager.assigned_index(-1002),None);
+        manager.mark_unhealthy(1);
+        // Diagnostic reads must not erase or fail over a stale assignment.
+        assert_eq!(manager.assigned_index(-1001),Some(1));
+        assert_eq!(manager.assigned_chat_count(1),1);
+        assert_eq!(manager.assigned_chat_count(2),0);
     }
 
     #[test]

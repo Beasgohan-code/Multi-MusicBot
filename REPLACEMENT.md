@@ -1567,3 +1567,88 @@ scoped bulk confirmation, pending-action fencing and no-blind-retry remain intac
 Added source wiring checks and native behavioral test cases; the latter remain
 unexecuted without a toolchain. Python/FFmpeg and Rust syntax parsing do not establish
 native type correctness, rendered visual quality or live Mongo/Telegram behavior.
+
+## Assistant control panel: bounded, owner-only diagnostics
+
+Added private fleet pagination and per-slot guidance, current-group assistant
+membership/permission checks, and help routing before sudo authorization. Existing
+active call/sticky assignment reads do not allocate or fail over assistants. Unknown
+API outcomes remain unknown, with two concurrent checks and bounded requests.
+No account lifecycle, health mutation, membership change or credential commands.
+Read-only manager helpers have native cases for one-based mapping and stale
+assignment inspection; source tests exercise contracts only. This is an independently
+implemented operational UI over existing Aoi-derived facilities, not a claim of
+all-repository feature parity. Details: `docs/ASSISTANT_CONTROLS.md`.
+
+The interrupted playlist-pagination increment was deferred when the user switched
+to assistant controls. Only its newly created uncommitted RED test scaffold was
+removed; no pre-existing test or playlist implementation was changed.
+
+## Chisa branding cleanup and richer player caption
+
+Replaced old visible player-renderer heading/footer and artist fallback with Chisa,
+plus remaining display-brand strings in translations, the web greeting and startup
+text. Translation import tooling now emits Chisa rather than reintroducing the old
+brand. No source attribution, repository/package identifiers or keepalive user-agent
+were renamed. Native test fixtures and the web-brand contract reflect the requested
+identity change.
+
+The shared live/snapshot caption retains its three compact arrow rows and blockquote,
+with a Chisa status heading, bold title link, code-formatted duration and italic stream
+type. Requester links, safe escaping, premium fallback, Fiona artwork and semantic
+colored controls are preserved. Added a renderer-version cache salt to bypass stale
+old-brand cards without destructive cache cleanup. Previously sent Telegram messages
+are not bulk edited. Source tests cover brand surfaces and cache/caption wiring;
+native rendering/Telegram visual verification remains unperformed locally.
+
+## Language quality and 50-catalogue expansion
+
+Added Bulgarian, Slovak and Filipino draft starter packs with actual translated
+navigation, start, save-error and ping/resource screens. Filled the player-label,
+source-type, duration-fallback and core transport-control gap in 40 existing packs;
+the seven original player packs are preserved. No English catalogue padding or
+new external translation service/import was used. Existing Fiona attribution remains.
+
+Runtime fallback now rejects blank/incompatible numbered placeholders while allowing
+argument reordering. Added executable YAML audit and negative/positive audit cases,
+new persisted-locale contracts and native runtime fallback cases. Updated the exact
+catalogue-count assertion from 47 to 50 for the intentional additions. Coverage counts
+and honest incomplete-English/native-review limitations are in `docs/LANGUAGE_COVERAGE.md`.
+
+## Default Chisa links and remaining core player-menu labels
+
+Changed runtime/example defaults: SUPPORT_GROUP -> https://t.me/ChisaSupport and
+SUPPORT_CHANNEL -> https://t.me/ChisaUpdates. Environment overrides remain authoritative;
+no live deployment configuration or channel membership was changed. Native config
+cases assert both defaults and normalized custom overrides, with source contracts
+for correct button-field routing. Updates labels are explicit in original packs.
+
+Added independently drafted replay/playlist/menu/suggestion/autoplay state labels
+and Support/Updates labels across the 43 expanded/starter catalogues. Placeholder
+and YAML audits remain mandatory local checks; no English padding or claim of
+complete feature translation. Coverage counts refreshed in docs/LANGUAGE_COVERAGE.md.
+
+## Hide Dev from the start keyboard
+
+Removed the owner/developer-profile row and its owner-ID dependency from the shared
+private `/start` keyboard in every language. Four non-empty rows remain: Add Me,
+Updates/Support, Language and Commands. Language now uses explicit primary styling.
+The group start keyboard already contained no Dev/owner row and remains unchanged.
+Dev command permissions/help, attribution and all previous local work are preserved.
+
+Updated the prior source contract that required a conditional owner row to assert
+its requested removal. Native cases now enumerate every loaded language with zero,
+one and multiple configured owners, asserting four-row layout, support/update URLs,
+no profile/repository link and explicit button styles. Native cases are not executed
+without a Rust toolchain; Python contracts and syntax parsing are not substitutes.
+No migration/bulk-edit of previously sent start messages is attempted.
+
+## Approved start-message polish
+
+Applied the user's approved English start copy: retain the existing soundtrack
+headline and Chisa mention, separate playlists from welcome/AFK, use cleaner provider
+separators, and keep Commands as the call to action. The greeting and CTA sit outside
+the feature blockquote, which the existing renderer makes expandable. Preserved
+premium emoji IDs/plain fallbacks and dynamic identity; no Dev button was restored.
+Other locales retain their translated start copy rather than receiving English text.
+Local source contracts assert approved grouping; live Telegram layout is unverified.

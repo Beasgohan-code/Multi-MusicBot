@@ -5,6 +5,15 @@ use std::fs;
 use std::path::Path;
 use anyhow::Result;
 
+// Validate argument identities before displaying a translated message. Reordering is allowed.
+fn usable_translation(text:&str,english:Option<&String>)->bool {
+    static FIELDS:once_cell::sync::Lazy<regex::Regex>=once_cell::sync::Lazy::new(||regex::Regex::new(r"\{[0-9]+\}").expect("fixed placeholder pattern"));
+    if text.trim().is_empty(){return false;}
+    let Some(english)=english else{return true;};
+    let fields=|value:&str|FIELDS.find_iter(value).map(|m|m.as_str().to_string()).collect::<std::collections::BTreeSet<_>>();
+    fields(text)==fields(english)
+}
+
 #[derive(Debug, Clone, Default)]
 pub struct I18n {
     pub langs: HashMap<String, HashMap<String, String>>,
@@ -118,10 +127,12 @@ impl I18n {
     }
 
     pub fn get(&self, lang: &str, key: &str) -> String {
+        let english=self.langs.get("en").and_then(|map|map.get(key));
         let text = self.langs
             .get(lang)
-            .and_then(|m| m.get(key))
-            .or_else(|| self.langs.get("en").and_then(|m| m.get(key)))
+            .and_then(|map|map.get(key))
+            .filter(|text|usable_translation(text, english))
+            .or_else(||english.filter(|text|!text.trim().is_empty()))
             .map(String::as_str)
             .unwrap_or(key);
         crate::utils::premium_emoji::normalize_emoji_html(text)
@@ -149,6 +160,21 @@ impl I18n {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn blank_and_mismatched_placeholders_use_english() {
+        let mut i18n=I18n::default();
+        i18n.langs.insert("en".into(),HashMap::from([("message".into(),"Hello {0} / {1}".into())]));
+        for bad in [" ","Hello {0}","Hello {0} / {2}"] {
+            i18n.langs.insert("test".into(),HashMap::from([("message".into(),bad.into())]));
+            assert_eq!(i18n.get("test","message"),"Hello {0} / {1}");
+        }
+        i18n.langs.insert("test".into(),HashMap::from([("message".into(),"{1} — {0}".into())]));
+        assert_eq!(i18n.get("test","message"),"{1} — {0}");
+        assert_eq!(i18n.get("unknown","message"),"Hello {0} / {1}");
+        assert_eq!(i18n.get("test","missing"),"missing");
+        assert!(usable_translation("custom locale-only message",None));
+    }
 
     #[test]
     fn corrected_play_help_is_loaded_in_expanded_locales() {
@@ -188,7 +214,7 @@ mod tests {
     fn forty_starter_locales_load_and_fall_back_to_english() {
         let i18n = I18n::load("strings").unwrap();
         let codes = "bn gu kn ml mr or pa ta te ur ne si fa ps he id ms th vi zh ja ko es fr de it pt ru uk pl nl sv no da fi el ro hu cs sw";
-        assert_eq!(i18n.available_languages().len(), 47);
+        assert_eq!(i18n.available_languages().len(), 50);
         for code in codes.split_whitespace() {
             let raw = std::fs::read_to_string(format!("strings/langs/{code}.yml")).unwrap();
             let parsed: HashMap<String, String> = serde_yml::from_str(&raw).unwrap();
