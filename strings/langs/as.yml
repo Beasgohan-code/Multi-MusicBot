@@ -576,7 +576,7 @@ sudo_toggle_status : "<b>{0}</b>: <b>{1}</b>\nব্যৱহাৰ: <code>/{2} 
 sudo_unblocked : "<code>{0}</code>ক আনব্লক কৰা হৈছে।"
 sudo_ungbanned : "<code>{0}</code>ৰ গ্লোবেল বেন আঁতৰোৱা হৈছে।"
 sudo_update_check_failed : "🚫 আপডেট পৰীক্ষা বিফল হ’ল: {0}"
-sudo_update_check_failed_no_restart : "🚫 আপডেট পৰীক্ষা বিফল হ’ল ({0})। পুনৰ আৰম্ভ কৰা নহ’ল — GitHub ৰিলিজ পৰীক্ষা অবিহনে আপডেটৰ বিষয়ে জানিব পৰা নাযায়।"
+sudo_update_check_failed_no_restart: "🚫 ৰিলিজ পৰীক্ষা বিফল হ’ল ({0})। পুনৰাৰম্ভ কৰা হোৱা নাই। GitHub-ত নিজৰ ৰিপজিটৰি চাব পাৰে বা হোষ্টিং প্লেটফৰ্মৰ জৰিয়তে সোর্স ডিপ্লয় কৰিব পাৰে।"
 sudo_usage_chat_id : "ব্যৱহাৰ: <code>/{0} &lt;chat_id&gt;</code>"
 sudo_usage_maintenance : "ব্যৱহাৰ: <code>/maintenance on|off</code>"
 sudo_usage_set_var : "ব্যৱহাৰ: <code>/{0} &lt;VAR_NAME&gt; &lt;value&gt;</code>"

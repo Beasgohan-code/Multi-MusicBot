@@ -1765,3 +1765,38 @@ fixes, associated contracts, locale check-only messages and documentation.
 Release gates remain explicit: Python/source checks, YAML audit and Rust syntax parse
 are local evidence only, not native compilation, audible playback, deployment or
 Telegram/GitHub API integration. No CI checks were requested or performed.
+
+## Rich next-track preview and complete Telegram button treatment
+
+Up Next is now a distinct blockquote preview within the player caption, with its
+localized heading, a new title line, code duration and registered premium metadata
+icons. Empty queue/autoplay states use queue/sparkle registry icons. Title and
+requester escaping, localization arguments, current-player identity and ticker
+remain shared; there is no duplicate standalone next-track message or prefetch job.
+
+Added a one-tap queue control beside Close using the existing GetQueued callback;
+the six-row layout becomes 1/2/2/2/2/2 buttons without changing transport callbacks.
+Filled all previously unstyled previous/next controls-menu navigation buttons with
+explicit primary style. All existing custom emoji IDs, including the exact Stop ID,
+remain. Added native rich/plain serialization checks for every main/menu control
+and preview/escaping cases. Updated existing layout assertions for the intentional
+Queue addition, retaining all earlier transport/callback contracts.
+
+Local source, syntax and catalogue checks are not native or live Telegram validation.
+Custom emoji availability is a platform/account/client capability, not something a
+code change can force. No new Richgram dependency or production deployment is claimed.
+
+## GitHub 403 clarity and pending rich-player push
+
+Classify 429, and 403 with x-ratelimit-remaining=0, as rate-limit responses. A generic
+403 instead reports an unconfirmed access/hosting-policy refusal without guessing
+that it must be rate limiting. All error paths remain check-only with no automatic
+retry/restart and now include the validated repository releases-page link. Updated
+the seven legacy translated failure strings to remove the false claim that the API
+is the only way to know about updates. No GitHub token input or external endpoint
+fallback was introduced; existing owner gates remain.
+
+Added native status/header cases and source contracts. Source checks cannot prove
+live GitHub access, deployment version or Telegram appearance. The reported old text
+is consistent with an older running build; pushing source alone is not deployment.
+This push also includes the pending rich Up Next preview and complete menu styles.

@@ -7,7 +7,7 @@ class PlayerRoomUI(unittest.TestCase):
         s=(R/'src/utils/rich_panels.rs').read_text()
         self.assertIn('<b>Chisa</b> · <i>{started}</i>',s)
         self.assertIn('mobile_player_layout_keeps_stop_id_and_actions',s)
-        self.assertIn('vec![1,2,2,2,2,1]',s)
+        self.assertIn('vec![1,2,2,2,2,2]',s)
     def test_stop_icon_fallback_is_transport_tested(self):
         s=(R/'src/utils/rich_msg.rs').read_text()
         self.assertIn('player_stop_custom_icon_survives_rich_serialization',s)

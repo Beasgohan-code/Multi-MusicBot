@@ -574,7 +574,7 @@ sudo_toggle_status : "<b>{0}</b>: <b>{1}</b>\nउपयोग: <code>/{2} on|off
 sudo_unblocked : "<code>{0}</code> को अनब्लॉक किया गया।"
 sudo_ungbanned : "<code>{0}</code> का ग्लोबल बैन हटाया गया।"
 sudo_update_check_failed : "🚫 अपडेट जाँच विफल: {0}"
-sudo_update_check_failed_no_restart : "🚫 अपडेट जाँच विफल ({0})। रीस्टार्ट नहीं किया गया — GitHub रिलीज़ जाँच के बिना अपडेट का पता नहीं चल सकता।"
+sudo_update_check_failed_no_restart: "🚫 रिलीज़ जाँच विफल हुई ({0})। रीस्टार्ट नहीं किया गया। आप GitHub पर अपना रिपॉज़िटरी देख सकते हैं या होस्टिंग प्लेटफ़ॉर्म से सोर्स डिप्लॉय कर सकते हैं।"
 sudo_usage_chat_id : "उपयोग: <code>/{0} &lt;chat_id&gt;</code>"
 sudo_usage_maintenance : "उपयोग: <code>/maintenance on|off</code>"
 sudo_usage_set_var : "उपयोग: <code>/{0} &lt;VAR_NAME&gt; &lt;value&gt;</code>"

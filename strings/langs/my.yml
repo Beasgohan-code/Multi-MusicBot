@@ -575,7 +575,7 @@ sudo_toggle_status : "<b>{0}</b>: <b>{1}</b>\nအသုံးပြုပုံ:
 sudo_unblocked : "<code>{0}</code> ကို Block ဖြုတ်လိုက်ပါပြီ။"
 sudo_ungbanned : "<code>{0}</code> အတွက် Global ban ကို ဖယ်ရှားပြီးပါပြီ။"
 sudo_update_check_failed : "🚫 Update စစ်ဆေးခြင်း မအောင်မြင်ပါ: {0}"
-sudo_update_check_failed_no_restart : "🚫 Update စစ်ဆေးခြင်း မအောင်မြင်ပါ ({0})။ ပြန်လည်မစတင်ခဲ့ပါ — GitHub release စစ်ဆေးချက်မရှိဘဲ update ရှိမရှိ သိ၍မရပါ။"
+sudo_update_check_failed_no_restart: "🚫 Release စစ်ဆေးမှု မအောင်မြင်ပါ ({0})။ ပြန်မစထားပါ။ မိမိ repository ကို GitHub တွင် စစ်ဆေးနိုင်သလို hosting platform မှ source ကို deploy လုပ်နိုင်ပါသည်။"
 sudo_usage_chat_id : "အသုံးပြုပုံ: <code>/{0} &lt;chat_id&gt;</code>"
 sudo_usage_maintenance : "အသုံးပြုပုံ: <code>/maintenance on|off</code>"
 sudo_usage_set_var : "အသုံးပြုပုံ: <code>/{0} &lt;VAR_NAME&gt; &lt;value&gt;</code>"

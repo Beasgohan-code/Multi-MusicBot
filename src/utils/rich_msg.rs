@@ -1035,6 +1035,30 @@ mod tests {
     }
 
     #[test]
+    fn all_player_buttons_have_icons_in_rich_and_plain_modes() {
+        let texts=crate::utils::rich_panels::PanelTexts::english();
+        let mut keyboards=Vec::new();
+        for paused in [false,true] {for autoplay in [false,true] {
+            keyboards.push(crate::utils::rich_panels::main_rows(-1001,"song","00:00","04:32",0.0,paused,autoplay,&texts));
+        }}
+        for page in 0..3 {keyboards.push(crate::utils::rich_panels::menu_pages_rows(-1001,"song",page,false,&texts));}
+        for keyboard in keyboards {
+            let rich=keyboard_to_json_mode(&keyboard,true);
+            let plain=keyboard_to_json_mode(&keyboard,false);
+            for (i,row) in keyboard.iter().enumerate() {for (j,button) in row.iter().enumerate() {
+                assert!(button.style.is_some());assert!(button.icon_custom_emoji_id.is_some());
+                assert!(!button.text.trim().is_empty());
+                let premium=&rich["inline_keyboard"][i][j];let fallback=&plain["inline_keyboard"][i][j];
+                assert!(premium["icon_custom_emoji_id"].as_str().is_some_and(|s|!s.is_empty()&&s.bytes().all(|c|c.is_ascii_digit())));
+                assert!(fallback.get("icon_custom_emoji_id").is_none());
+                assert!(!fallback["text"].as_str().unwrap().trim().is_empty());
+                assert_eq!(premium["callback_data"],fallback["callback_data"]);
+                assert_eq!(premium["style"],fallback["style"]);
+            }}
+        }
+    }
+
+    #[test]
     fn player_stop_custom_icon_survives_rich_serialization() {
         let rows=crate::utils::rich_panels::main_rows(-1001,"song","00:00","04:32",0.0,false,false,&crate::utils::rich_panels::PanelTexts::english());
         let premium=keyboard_to_json_mode(&rows,true);

@@ -121,21 +121,24 @@ pub fn source_label(kind: StreamKind, texts: &PanelTexts) -> String {
     }
 }
 
+/// A second visual card inside the same Telegram caption, not another message/job.
+fn next_preview_block(content:String)->String {format!("<blockquote>{content}</blockquote>")}
+
 /// Build the Up Next block matching `rich_panels.py:_next_html`.
 pub fn next_html(tracks: &[QueuedTrack], autoplay: bool, texts: &PanelTexts) -> String {
     if tracks.len() <= 1 {
         if autoplay {
-            texts.fmt(
+            next_preview_block(texts.fmt(
                 "panel_up_next_autoplay",
                 "{0} <i>ᴜᴘ ɴᴇxᴛ : ᴀᴜᴛᴏᴘʟᴀʏ ᴡɪʟʟ ᴀᴅᴅ ᴀ sɪᴍɪʟᴀʀ sᴏɴɢ</i>",
-                &[&pe("MUSIC_SINGLE")],
-            )
+                &[&pe("SPARKLES_AI")],
+            ))
         } else {
-            texts.fmt(
+            next_preview_block(texts.fmt(
                 "panel_up_next_empty",
                 "{0} <i>ǫᴜᴇᴜᴇ ᴇᴍᴘᴛʏ · /play</i>",
-                &[&pe("MUSIC_SINGLE")],
-            )
+                &[&pe("QUEUE_LIST")],
+            ))
         }
     } else {
         let next = &tracks[1];
@@ -143,15 +146,15 @@ pub fn next_html(tracks: &[QueuedTrack], autoplay: bool, texts: &PanelTexts) -> 
         let template = texts.get("panel_up_next", "{0} <b>ᴜᴘ ɴᴇxᴛ :</b> {1}\n⏱ {2}  ·  👤 {3}");
         // Upgrade template icons before interpolation; never rewrite user track/name text.
         let template=template.replace("⏱", &pe("CLOCK_DURATION")).replace("👤", &pe("USER"));
-        format_lang(
+        next_preview_block(format_lang(
             &template,
             &[
                 &pe("NEXT_TRACK"),
-                &link,
-                &escape_html(&duration_label(next,texts)),
+                &format!("\n<b>{link}</b>"),
+                &format!("<code>{}</code>",escape_html(&duration_label(next,texts))),
                 &requester_html(next),
             ],
-        )
+        ))
     }
 }
 
@@ -291,8 +294,11 @@ pub fn main_rows(
                 Some("SPARKLES_AI"),
             ),
         ],
-        // Row 6: Close
-        vec![pbtn(texts.get("CLOSE_BUTTON", "ᴄʟᴏsᴇ"), "close", Some(BtnStyle::Danger), Some("CLOSE"))],
+        // Row 6: inspect the upcoming queue without opening a controls submenu.
+        vec![
+            pbtn(texts.get("panel_btn_queue", "ǫᴜᴇᴜᴇ"),format!("GetQueued g|{vidid}"),Some(BtnStyle::Primary),Some("QUEUE_LIST")),
+            pbtn(texts.get("CLOSE_BUTTON", "ᴄʟᴏsᴇ"), "close", Some(BtnStyle::Danger), Some("CLOSE")),
+        ],
     ]
 }
 
@@ -349,7 +355,7 @@ pub fn menu_pages_rows(
                 pbtn(
                     texts.get("panel_btn_prev", "ᴘʀᴇᴠ"),
                     format!("Pages Back|0|{vidid}|{chat_id}"),
-                    None,
+                    Some(BtnStyle::Primary),
                     Some("BACK_ARROW"),
                 ),
                 pbtn(
@@ -361,7 +367,7 @@ pub fn menu_pages_rows(
                 pbtn(
                     texts.get("panel_btn_next", "ɴᴇxᴛ"),
                     format!("Pages Forw|0|{vidid}|{chat_id}"),
-                    None,
+                    Some(BtnStyle::Primary),
                     Some("FORWARD_ARROW"),
                 ),
             ],
@@ -399,7 +405,7 @@ pub fn menu_pages_rows(
                 pbtn(
                     texts.get("panel_btn_prev", "ᴘʀᴇᴠ"),
                     format!("Pages Back|1|{vidid}|{chat_id}"),
-                    None,
+                    Some(BtnStyle::Primary),
                     Some("BACK_ARROW"),
                 ),
                 pbtn(
@@ -411,7 +417,7 @@ pub fn menu_pages_rows(
                 pbtn(
                     texts.get("panel_btn_next", "ɴᴇxᴛ"),
                     format!("Pages Forw|1|{vidid}|{chat_id}"),
-                    None,
+                    Some(BtnStyle::Primary),
                     Some("FORWARD_ARROW"),
                 ),
             ],
@@ -449,7 +455,7 @@ pub fn menu_pages_rows(
                 pbtn(
                     texts.get("panel_btn_prev", "ᴘʀᴇᴠ"),
                     format!("Pages Back|2|{vidid}|{chat_id}"),
-                    None,
+                    Some(BtnStyle::Primary),
                     Some("BACK_ARROW"),
                 ),
                 pbtn(
@@ -461,7 +467,7 @@ pub fn menu_pages_rows(
                 pbtn(
                     texts.get("panel_btn_next", "ɴᴇxᴛ"),
                     format!("Pages Forw|2|{vidid}|{chat_id}"),
-                    None,
+                    Some(BtnStyle::Primary),
                     Some("FORWARD_ARROW"),
                 ),
             ],
@@ -790,6 +796,27 @@ mod tests {
     }
 
     #[test]
+    fn next_preview_has_separate_title_and_premium_metadata() {
+        let track=QueuedTrack {
+            id:"test".into(),title:"Next <unsafe>".into(),duration_secs:120,duration_label:"02:00".into(),
+            stream_url:String::new(),source_url:None,thumbnail:None,kind:StreamKind::Audio,
+            requested_by:"Listener <unsafe>".into(),requested_by_id:42,position_secs:0,
+        };
+        let tracks=vec![track.clone(),track];
+        let preview=next_html(&tracks,false,&PanelTexts::english());
+        assert!(preview.starts_with("<blockquote>"));assert!(preview.ends_with("</blockquote>"));
+        assert!(preview.contains("\n<b>Next &lt;unsafe&gt;</b>"));
+        assert!(preview.contains("<code>02:00</code>"));
+        for key in ["NEXT_TRACK","CLOCK_DURATION","USER"] {assert!(preview.contains(&pe(key)));}
+        assert!(!preview.contains("<unsafe>"));
+        for autoplay in [false,true] {
+            let empty=next_html(&[],autoplay,&PanelTexts::english());
+            assert!(empty.starts_with("<blockquote>"));assert!(empty.ends_with("</blockquote>"));
+            assert!(!empty.contains("<unsafe>"));
+        }
+    }
+
+    #[test]
     fn premium_metadata_keeps_user_text_literal() {
         let track=QueuedTrack {
             id:"test".into(),title:"Song <unsafe> ⏱".into(),duration_secs:120,duration_label:"02:00".into(),
@@ -839,7 +866,7 @@ mod tests {
                 assert_eq!(rows[2][1].style,Some(BtnStyle::Danger));
                 assert_eq!(rows[3][1].style,Some(if autoplay {BtnStyle::Success} else {BtnStyle::Primary}));
                 assert_eq!(rows[3][1].callback_data.as_deref(),Some("AutoplayToggle|-1001"));
-                assert_eq!(rows[5][0].style,Some(BtnStyle::Danger));
+                assert_eq!(rows[5][1].style,Some(BtnStyle::Danger));
             }
         }
     }
@@ -848,15 +875,15 @@ mod tests {
     fn mobile_player_layout_keeps_stop_id_and_actions() {
         for paused in [false,true] {for autoplay in [false,true] {
             let rows=main_rows(-1001,"song","00:00","04:32",0.0,paused,autoplay,&PanelTexts::english());
-            assert_eq!(rows.iter().map(Vec::len).collect::<Vec<_>>(),vec![1,2,2,2,2,1]);
+            assert_eq!(rows.iter().map(Vec::len).collect::<Vec<_>>(),vec![1,2,2,2,2,2]);
             let stop=&rows[2][1];
             assert_eq!(stop.callback_data.as_deref(),Some("ADMIN Stop|-1001"));
             assert_eq!(stop.icon_custom_emoji_id.as_deref(),Some("6066654031588107383"));
             assert_eq!(stop.style,Some(BtnStyle::Danger));
             assert!(!stop.text.trim().is_empty());
             let callbacks=rows.iter().flatten().filter_map(|b|b.callback_data.as_deref()).collect::<std::collections::HashSet<_>>();
-            assert_eq!(callbacks.len(),10);
-            for cb in ["GetTimer","ADMIN Pp|-1001","ADMIN Skip|-1001","ADMIN Replay|-1001","add_playlist song","AutoplayToggle|-1001","PanelMarkup song|-1001","GetSuggestions|-1001","close"] {assert!(callbacks.contains(cb),"{cb}");}
+            assert_eq!(callbacks.len(),11);
+            for cb in ["GetTimer","ADMIN Pp|-1001","ADMIN Skip|-1001","ADMIN Replay|-1001","add_playlist song","AutoplayToggle|-1001","PanelMarkup song|-1001","GetSuggestions|-1001","GetQueued g|song","close"] {assert!(callbacks.contains(cb),"{cb}");}
         }}
     }
 
@@ -875,7 +902,7 @@ mod tests {
             let texts=PanelTexts{i18n:Some(Arc::clone(&i18n)),lang};
             for paused in [false,true] {for autoplay in [false,true] {
                 let rows=main_rows(-1001,"song","00:10","04:32",10.0,paused,autoplay,&texts);
-                assert_eq!(rows.iter().map(Vec::len).collect::<Vec<_>>(),vec![1,2,2,2,2,1]);
+                assert_eq!(rows.iter().map(Vec::len).collect::<Vec<_>>(),vec![1,2,2,2,2,2]);
                 assert!(rows.iter().flatten().all(|b|!b.text.trim().is_empty()&&b.style.is_some()));
                 assert_eq!(rows[2][1].icon_custom_emoji_id.as_deref(),Some("6066654031588107383"));
                 assert_eq!(rows[2][1].callback_data.as_deref(),Some("ADMIN Stop|-1001"));
@@ -914,7 +941,7 @@ mod tests {
         assert_eq!(rows[3][1].text, "ᴀᴜᴛᴏ : ᴏɴ");
         assert_eq!(rows[4][0].text, "ᴍᴇɴᴜ");
         assert_eq!(rows[4][1].text, "sᴜɢɢᴇsᴛ");
-        assert_eq!(rows[5][0].text, "ᴄʟᴏsᴇ");
+        assert_eq!(rows[5][1].text, "ᴄʟᴏsᴇ");
 
         let p0 = menu_pages_rows(-1001, "vid123", 0, false, &texts);
         assert_eq!(p0.len(), 3);
@@ -947,7 +974,7 @@ mod tests {
         assert_eq!(rows[1][1].callback_data.as_deref(), Some("ADMIN Skip|-1001"));
         assert_eq!(rows[2][0].callback_data.as_deref(), Some("ADMIN Replay|-1001"));
         assert_eq!(rows[2][1].callback_data.as_deref(), Some("ADMIN Stop|-1001"));
-        assert_eq!(rows[5][0].style, Some(BtnStyle::Danger));
+        assert_eq!(rows[5][1].style, Some(BtnStyle::Danger));
     }
 
     #[test]

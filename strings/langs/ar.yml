@@ -576,7 +576,7 @@ sudo_toggle_status : "<b>{0}</b>: <b>{1}</b>\nالاستخدام: <code>/{2} on|
 sudo_unblocked : "تم إلغاء حظر <code>{0}</code>."
 sudo_ungbanned : "تمت إزالة الحظر العالمي عن <code>{0}</code>."
 sudo_update_check_failed : "🚫 فشل التحقق من التحديث: {0}"
-sudo_update_check_failed_no_restart : "🚫 فشل التحقق من التحديث ({0}). لم تتم إعادة التشغيل — بدون التحقق من إصدار GitHub لا توجد طريقة لمعرفة وجود تحديث."
+sudo_update_check_failed_no_restart: "🚫 فشل فحص الإصدار ({0}). لم تتم إعادة التشغيل. يمكنك فحص مستودعك على GitHub أو نشر المصدر عبر منصة الاستضافة."
 sudo_usage_chat_id : "الاستخدام: <code>/{0} &lt;chat_id&gt;</code>"
 sudo_usage_maintenance : "الاستخدام: <code>/maintenance on|off</code>"
 sudo_usage_set_var : "الاستخدام: <code>/{0} &lt;VAR_NAME&gt; &lt;value&gt;</code>"

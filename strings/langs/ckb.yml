@@ -575,7 +575,7 @@ sudo_toggle_status : "<b>{0}</b>: <b>{1}</b>\nبەکارهێنان: <code>/{2} o
 sudo_unblocked : "بلۆکی <code>{0}</code> لابرا."
 sudo_ungbanned : "دەرکردنی گشتی بۆ <code>{0}</code> لابرا."
 sudo_update_check_failed : "🚫 پشکنینی نوێکردنەوە شکستی هێنا: {0}"
-sudo_update_check_failed_no_restart : "🚫 پشکنینی نوێکردنەوە شکستی هێنا ({0}). دووبارە دەستپێکردنەوە نەکرا — بەبێ پشکنینی بڵاوکراوەی GitHub هیچ ڕێگەیەک نییە بۆ زانینی نوێکردنەوە."
+sudo_update_check_failed_no_restart: "🚫 پشکنینی وەشان سەرکەوتوو نەبوو ({0}). دووبارە دەستپێنەکراوەتەوە. دەتوانیت کۆگاکەت لە GitHub بپشکنیت یان سەرچاوەکە لە میواندارییەکەت بڵاو بکەیتەوە."
 sudo_usage_chat_id : "بەکارهێنان: <code>/{0} &lt;chat_id&gt;</code>"
 sudo_usage_maintenance : "بەکارهێنان: <code>/maintenance on|off</code>"
 sudo_usage_set_var : "بەکارهێنان: <code>/{0} &lt;VAR_NAME&gt; &lt;value&gt;</code>"

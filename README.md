@@ -783,3 +783,21 @@ A missing/inaccessible release gives a clear result without falling back to some
 else's repository. Deploy the desired source branch/release through your host.
 The displayed package version is not proof of the deployed Git commit. No live
 release lookup, installation, restart or deployment is performed by these edits.
+
+#### Rich Up Next preview and complete button styling
+
+Up Next now has its own blockquote preview within the same player caption: localized
+heading, bold linked next-song title on a separate line, code duration and premium
+requester/time icons. Empty/autoplay states have distinct queue/sparkle icons.
+No second Telegram message or extra playback operation is created. A one-tap Queue
+button now sits beside Close; existing callbacks and authorization remain unchanged.
+All controls-menu navigation buttons now have explicit colors and custom emoji too.
+Native cases cover rich/plain payloads for every main/menu button, but remain
+unexecuted here; visible colors/custom emoji depend on Telegram bot/client capability.
+
+Release-check errors distinguish GitHub's explicit 429/rate-limit-exhausted 403
+responses from other 403 access refusals. No cause is invented for a generic 403;
+no automatic retry or restart occurs. Failure replies include the validated
+repository's releases-page link. A blocked API check does not prevent inspecting
+GitHub manually or deploying source through the host. Pushing code does not update
+an already-running deployment; older messages can persist until the new build runs.

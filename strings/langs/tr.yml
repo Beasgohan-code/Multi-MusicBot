@@ -575,7 +575,7 @@ sudo_toggle_status : "<b>{0}</b>: <b>{1}</b>\nKullanım: <code>/{2} on|off</code
 sudo_unblocked : "<code>{0}</code> engeli kaldırıldı."
 sudo_ungbanned : "<code>{0}</code> için küresel yasak kaldırıldı."
 sudo_update_check_failed : "🚫 Güncelleme denetimi başarısız oldu: {0}"
-sudo_update_check_failed_no_restart : "🚫 Güncelleme denetimi başarısız oldu ({0}). Yeniden başlatma yapılmadı — GitHub sürüm denetimi olmadan bir güncellemeden haberdar olmanın yolu yok."
+sudo_update_check_failed_no_restart: "🚫 Sürüm kontrolü başarısız ({0}). Yeniden başlatılmadı. Deponuzu GitHub üzerinden inceleyebilir veya kaynağı barındırma platformunuzdan dağıtabilirsiniz."
 sudo_usage_chat_id : "Kullanım: <code>/{0} &lt;chat_id&gt;</code>"
 sudo_usage_maintenance : "Kullanım: <code>/maintenance on|off</code>"
 sudo_usage_set_var : "Kullanım: <code>/{0} &lt;VAR_NAME&gt; &lt;value&gt;</code>"

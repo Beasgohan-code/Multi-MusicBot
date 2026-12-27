@@ -24,3 +24,11 @@ class UpdateRepository(unittest.TestCase):
         self.assertNotIn('value.get("html_url")',block)
         self.assertNotIn('.expect(',block)
         self.assertIn('github_release_page_keeps_tag_inside_configured_repo',(R/'src/config/mod.rs').read_text())
+
+    def test_rate_limits_do_not_trigger_retries_or_restart(self):
+        source=(R/'src/plugins/sudo/mod.rs').read_text()
+        self.assertIn('fn release_failure_message(',source)
+        self.assertIn('x-ratelimit-remaining',source)
+        self.assertIn('StatusCode::TOO_MANY_REQUESTS',source)
+        self.assertIn('release_failure_messages_distinguish_rate_limit_from_access',source)
+        self.assertNotIn('there is no way to know about an update',(R/'strings/langs/en.yml').read_text())

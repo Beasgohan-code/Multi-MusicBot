@@ -410,6 +410,17 @@ async fn do_broadcast(
 
 // ── Update (gitpull) ─────────────────────────────────────────────────────────
 
+fn release_failure_message(status:reqwest::StatusCode,remaining:Option<&str>)->&'static str {
+    if status==reqwest::StatusCode::TOO_MANY_REQUESTS ||
+        (status==reqwest::StatusCode::FORBIDDEN&&remaining==Some("0")) {
+        "GitHub API rate limit reached. Wait before checking again, or inspect your repository's releases page manually. Source deployment is independent of this check. No automatic retry or restart was performed."
+    } else if status==reqwest::StatusCode::FORBIDDEN {
+        "GitHub API returned 403 Forbidden. Repository access or hosting/IP policy may be blocking the request; the cause is not confirmed. Inspect your repository's releases page or deploy through your host. No automatic retry or restart was performed."
+    } else {
+        "GitHub refused the release check. Inspect your repository's releases page or deploy through your host. No automatic retry or restart was performed."
+    }
+}
+
 /// Check this deployment's configured repository. A release check never installs/restarts.
 async fn do_gitpull(bot: &Bot, msg: &Message, state: &Arc<AppState>, lang: &str) -> ResponseResult<()> {
     let Some(repo)=crate::config::github_release_repo(&state.config.github_repo) else {
@@ -427,7 +438,9 @@ async fn do_gitpull(bot: &Bot, msg: &Message, state: &Arc<AppState>, lang: &str)
         if response.status()==reqwest::StatusCode::NOT_FOUND {
             return Err("No accessible published release found for the configured repository. Deploy from your source branch if it has no release. No restart was performed.");
         }
-        if !response.status().is_success(){return Err("GitHub refused the release check (possibly rate-limited). No restart was performed.");}
+        if !response.status().is_success(){
+            return Err(release_failure_message(response.status(),response.headers().get("x-ratelimit-remaining").and_then(|value|value.to_str().ok())));
+        }
         let mut body=Vec::new();
         while let Some(chunk)=response.chunk().await.map_err(|_|"Release response interrupted. No restart was performed.")? {
             if body.len()+chunk.len()>256*1024{return Err("Release response exceeded the safe limit. No restart was performed.");}
@@ -450,7 +463,7 @@ async fn do_gitpull(bot: &Bot, msg: &Message, state: &Arc<AppState>, lang: &str)
             let text=trf(state,lang,"sudo_release_status",&[&escape_html(&name),&escape_html(tag),&if published.is_empty(){String::new()}else{format!(" · {}",escape_html(&published))},&escape_html(release.as_str()),env!("CARGO_PKG_VERSION")]);
             bot.send_message(msg.chat.id,format!("{} {}\n\nRepository: <code>{}</code>",pe("INFO"),text,escape_html(&repo))).parse_mode(ParseMode::Html).await?;
         }
-        Err(error)=>{bot.send_message(msg.chat.id,format!("{}\nRepository: {}",error,repo)).await?;}
+        Err(error)=>{bot.send_message(msg.chat.id,format!("{}\n\nRepository: {}\nReleases: https://github.com/{}/releases",error,repo,repo)).await?;}
     }
     Ok(())
 }
@@ -1037,6 +1050,20 @@ pub async fn handle_sudo_command(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn release_failure_messages_distinguish_rate_limit_from_access() {
+        use reqwest::StatusCode;
+        for (status,remaining) in [(StatusCode::TOO_MANY_REQUESTS,None),(StatusCode::FORBIDDEN,Some("0"))] {
+            let message=release_failure_message(status,remaining);
+            assert!(message.contains("rate limit reached"));assert!(message.contains("No automatic retry or restart"));
+        }
+        for remaining in [None,Some("10"),Some("invalid")] {
+            let message=release_failure_message(StatusCode::FORBIDDEN,remaining);
+            assert!(message.contains("cause is not confirmed"));assert!(!message.contains("rate limit reached"));
+        }
+        assert!(release_failure_message(StatusCode::INTERNAL_SERVER_ERROR,None).contains("releases page"));
+    }
 
     #[test]
     fn broadcast_no_flags_keeps_text_verbatim() {
