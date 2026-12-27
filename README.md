@@ -754,3 +754,32 @@ custom emoji `6066654031588107383` and a readable ⏹ fallback in plain mode.
 Paused progress uses a distinct primary style; invalid/non-finite progress never
 looks like a completed track. Native layout cases cover every loaded locale and
 both pause/autoplay states, but remain unexecuted without a local Rust toolchain.
+
+Automatic queue advancement/autoplay now publishes through the same rich panel
+manager/client as manual playback, rather than a separate legacy text/emoji-only
+notification. It therefore shares the card renderer, six-row controls, Stop icon,
+localization, old-panel replacement and live ticker. A UI delivery failure does not
+retry playback or send a duplicate legacy fallback. A best-effort current-track
+check suppresses already stopped/replaced tracks; this is not full playback fencing.
+
+Player metadata now uses registered premium music, duration and requester icons,
+with normal emoji fallback when premium mode is disabled/unavailable. Up Next
+metadata also uses the registry; only template icons are upgraded, never user
+names/titles. The English empty-queue footer is shortened to “Queue empty · /play”.
+Other locales retain their translated footer text and the same placeholder contract.
+
+### Release checks use Chisa's repository
+
+`/update`, `/up` and `/gitpull` now check the latest accessible published release of
+`GITHUB_REPO`, defaulting to `Beasgohan-code/Multi-MusicBot`. Both `owner/repo` and
+public GitHub HTTPS URLs are accepted; credentials, queries and foreign hosts are
+refused. `UPSTREAM_REPO` is not consulted for release checks; provenance stays intact.
+Set `GITHUB_REPO=Beasgohan-code/Multi-MusicBot` in an existing deployment if it still
+has an old explicit override. The example uses slug form for start-script compatibility.
+
+A release check **does not install a binary or restart**. The prior restart could
+merely relaunch the cached executable, so it was not a reliable update mechanism.
+A missing/inaccessible release gives a clear result without falling back to someone
+else's repository. Deploy the desired source branch/release through your host.
+The displayed package version is not proof of the deployed Git commit. No live
+release lookup, installation, restart or deployment is performed by these edits.

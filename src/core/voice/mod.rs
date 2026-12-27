@@ -13,7 +13,8 @@ use crate::core::music::{QueueManager, QueuedTrack, StreamKind};
 use crate::core::userbot::AssistantManager;
 use crate::platforms::Platforms;
 use crate::utils::i18n::I18n;
-use crate::utils::premium_emoji::{format_now_playing_card_labels, pe, to_small_caps};
+use crate::utils::premium_emoji::{pe, to_small_caps};
+use crate::utils::{rich_panels::PanelManager,rich_msg::TgRichClient};
 use crate::utils::rich_msg::format_lang;
 use anyhow::{anyhow, Result};
 use dashmap::DashMap;
@@ -24,7 +25,7 @@ use std::sync::{Arc, OnceLock};
 #[allow(unused_imports)]
 use std::time::{Duration, Instant};
 use teloxide::prelude::*;
-use teloxide::types::{LinkPreviewOptions, ParseMode};
+use teloxide::types::ParseMode;
 use tokio::process::Command;
 use tracing::{info, warn};
 
@@ -55,6 +56,7 @@ pub struct VoiceEngine {
     media_api: Arc<OnceLock<AoiMusicApi>>,
     queue: Arc<OnceLock<QueueManager>>,
     bot: Arc<OnceLock<Bot>>,
+    player_ui: Arc<OnceLock<(PanelManager,TgRichClient)>>,
     platforms: Arc<OnceLock<Platforms>>,
     autoplay_fn: Arc<OnceLock<Arc<dyn Fn(i64) -> bool + Send + Sync>>>,
     /// Wired from main (`attach_i18n`) so stream-ended notices follow
@@ -89,6 +91,27 @@ impl VoiceEngine {
 
     pub fn attach_assistants(&self, assistants: AssistantManager) {
         let _ = self.assistants.set(assistants);
+    }
+
+    /// Share the same panel registry/client used by manual playback and its ticker.
+    /// Owns no VoiceEngine/AppState reference and introduces no callback cycle.
+    pub fn attach_player_ui(&self,panels:PanelManager,tg:TgRichClient) {
+        let _=self.player_ui.set((panels,tg));
+    }
+
+    async fn publish_advanced_player(&self,chat_id:i64,track:&QueuedTrack) {
+        let (Some((panels,tg)),Some(queue))=(self.player_ui.get(),self.queue.get()) else {
+            warn!("Advanced-track player unavailable: UI runtime not attached");return;
+        };
+        // Do not knowingly publish a track replaced/stopped during resolution.
+        // This is a best-effort snapshot guard, not playback-generation fencing.
+        let Some(current)=queue.current(chat_id) else {return;};
+        if current.id!=track.id||current.stream_url!=track.stream_url{return;}
+        let autoplay=self.autoplay_fn.get().map(|setting|setting(chat_id)).unwrap_or(false);
+        if panels.spawn_now_playing(tg,queue,chat_id,track,autoplay).await.is_err() {
+            // Delivery must not retry playback or send a second legacy card.
+            warn!("Advanced-track player delivery failed; no automatic resend");
+        }
     }
 
     pub fn attach_runtime(
@@ -417,47 +440,7 @@ impl VoiceEngine {
                             Self::cleanup_local_file(prev);
                         }
                     }
-                    if let Some(bot) = self.bot.get() {
-                        let stream_type = match next_track.kind {
-                            StreamKind::Video | StreamKind::TelegramVideo => {
-                                self.tr(chat_id, "stream_type_video", "Video").await
-                            }
-                            StreamKind::LiveRadio => {
-                                self.tr(chat_id, "stream_type_radio", "Radio").await
-                            }
-                            _ => self.tr(chat_id, "stream_type_audio", "Audio").await,
-                        };
-                        let hdr = self
-                            .tr(chat_id, "panel_started_streaming", "sᴛᴀʀᴛᴇᴅ sᴛʀᴇᴀᴍɪɴɢ")
-                            .await;
-                        let t_lbl = self.tr(chat_id, "panel_title_label", "ᴛɪᴛʟᴇ :").await;
-                        let d_lbl = self
-                            .tr(chat_id, "panel_duration_label", "ᴅᴜʀᴀᴛɪᴏɴ :")
-                            .await;
-                        let r_lbl = self
-                            .tr(chat_id, "panel_requested_by_label", "ʀᴇǫᴜᴇsᴛᴇᴅ ʙʏ :")
-                            .await;
-                        let card = format_now_playing_card_labels(
-                            &next_track.title,
-                            &next_track.duration_label,
-                            &next_track.requested_by,
-                            &stream_type,
-                            next_track.source_url.as_deref(),
-                            &[&hdr, &t_lbl, &d_lbl, &r_lbl],
-                        );
-                        let _ = bot
-                            .send_message(ChatId(chat_id), card)
-                            .parse_mode(ParseMode::Html)
-                            .link_preview_options(LinkPreviewOptions {
-                                is_disabled: true,
-                                url: None,
-                                prefer_small_media: false,
-                                prefer_large_media: false,
-                                show_above_text: false,
-                            })
-                            .reply_markup(crate::plugins::play::playback_controls_markup(chat_id))
-                            .await;
-                    }
+                    self.publish_advanced_player(chat_id, &next_track).await;
                     self.advancing.remove(&chat_id);
                     return;
                 }
@@ -854,6 +837,36 @@ impl VoiceEngine {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[tokio::test]
+    async fn automatic_player_shares_registry_and_ignores_stopped_or_replaced_tracks() {
+        let engine=VoiceEngine::new();
+        let panels=PanelManager::new();
+        let original=Arc::clone(&panels.active);
+        engine.attach_player_ui(panels,TgRichClient::new("unused-no-network".into()));
+        assert!(Arc::ptr_eq(&engine.player_ui.get().unwrap().0.active,&original));
+        engine.attach_player_ui(PanelManager::new(),TgRichClient::new("unused-second".into()));
+        assert!(Arc::ptr_eq(&engine.player_ui.get().unwrap().0.active,&original));
+        let queue=QueueManager::new();
+        assert!(engine.queue.set(queue.clone()).is_ok());
+        let track=QueuedTrack {
+            id:"old".into(),title:"Old track".into(),duration_secs:120,duration_label:"02:00".into(),
+            stream_url:"unused-stream".into(),source_url:None,thumbnail:None,kind:StreamKind::Audio,
+            requested_by:"Listener".into(),requested_by_id:42,position_secs:0,
+        };
+        // A stopped queue must not trigger network/rendering or allocate a panel.
+        engine.publish_advanced_player(-1001,&track).await;
+        assert!(original.is_empty());
+        let mut newer=track.clone();newer.id="new".into();
+        queue.enqueue(-1001,newer,false).unwrap();
+        engine.publish_advanced_player(-1001,&track).await;
+        assert!(original.is_empty());
+        assert_eq!(queue.current(-1001).unwrap().id,"new");
+        // The same public ID with a replaced stream must also be ignored.
+        let mut replaced=track.clone();replaced.id="new".into();replaced.stream_url="replacement".into();
+        engine.publish_advanced_player(-1001,&replaced).await;
+        assert!(original.is_empty());
+    }
 
     #[tokio::test]
     async fn ffmpeg_real_pcm_streaming_pipeline() {

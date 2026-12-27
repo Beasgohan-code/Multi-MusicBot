@@ -410,97 +410,47 @@ async fn do_broadcast(
 
 // ── Update (gitpull) ─────────────────────────────────────────────────────────
 
-/// Check the latest GitHub release, report it, then exit so the hosting
-/// start script pulls/starts the new binary (same contract as /restart).
+/// Check this deployment's configured repository. A release check never installs/restarts.
 async fn do_gitpull(bot: &Bot, msg: &Message, state: &Arc<AppState>, lang: &str) -> ResponseResult<()> {
-    let url = "https://api.github.com/repos/MrZyro/AoiRustTgMusicBot/releases/latest";
-    let client = match reqwest::Client::builder()
-        .timeout(std::time::Duration::from_secs(15))
-        .user_agent("AoiRustTgMusicBot")
-        .build()
-    {
-        Ok(c) => c,
-        Err(e) => {
-            bot.send_message(
-                msg.chat.id,
-                trf(state, lang, "sudo_update_check_failed", &[&escape_html(&e.to_string())]),
-            )
-                .parse_mode(ParseMode::Html)
-                .await?;
-            return Ok(());
-        }
+    let Some(repo)=crate::config::github_release_repo(&state.config.github_repo) else {
+        bot.send_message(msg.chat.id,"Invalid GITHUB_REPO. Use owner/repo or a public https://github.com/owner/repo URL without credentials or query parameters. No restart was performed.").await?;
+        return Ok(());
     };
-    let resp = client
-        .get(url)
-        .header(reqwest::header::ACCEPT, "application/vnd.github+json")
-        .send()
-        .await;
-    let json: Result<serde_json::Value, String> = match resp {
-        Ok(r) if r.status().is_success() => r
-            .json::<serde_json::Value>()
-            .await
-            .map_err(|e| e.to_string()),
-        Ok(r) => Err(trf(
-            state,
-            lang,
-            "sudo_github_http_error",
-            &[&r.status().to_string()],
-        )),
-        Err(e) => Err(e.to_string()),
+    let url=format!("https://api.github.com/repos/{repo}/releases/latest");
+    let client=match reqwest::Client::builder().timeout(std::time::Duration::from_secs(15))
+        .redirect(reqwest::redirect::Policy::none()).user_agent("Chisa-ReleaseCheck/1.0").build() {
+        Ok(client)=>client,Err(_)=>{bot.send_message(msg.chat.id,"Release checker unavailable. No restart was performed.").await?;return Ok(());}
     };
-    match json {
-        Ok(v) => {
-            let tag = v.get("tag_name").and_then(|t| t.as_str()).unwrap_or("?");
-            let name = v.get("name").and_then(|t| t.as_str()).unwrap_or(tag);
-            let html_url = v.get("html_url").and_then(|t| t.as_str()).unwrap_or("");
-            let published = v
-                .get("published_at")
-                .and_then(|t| t.as_str())
-                .unwrap_or("");
-            bot.send_message(
-                msg.chat.id,
-                format!(
-                    "{} {}",
-                    pe("CHECK_CIRCLE"),
-                    trf(
-                        state,
-                        lang,
-                        "sudo_latest_release",
-                        &[
-                            &escape_html(name),
-                            &escape_html(tag),
-                            &if published.is_empty() {
-                                String::new()
-                            } else {
-                                format!(" · {}", escape_html(published))
-                            },
-                            &escape_html(html_url),
-                            env!("CARGO_PKG_VERSION"),
-                        ],
-                    )
-                ),
-            )
-            .parse_mode(ParseMode::Html)
-            .await?;
-            tokio::spawn(async {
-                tokio::time::sleep(std::time::Duration::from_secs(1)).await;
-                std::process::exit(0);
-            });
+    let result:Result<serde_json::Value,&str>=async {
+        let mut response=client.get(&url).header(reqwest::header::ACCEPT,"application/vnd.github+json")
+            .send().await.map_err(|_|"Release lookup failed or timed out. No restart was performed.")?;
+        if response.status()==reqwest::StatusCode::NOT_FOUND {
+            return Err("No accessible published release found for the configured repository. Deploy from your source branch if it has no release. No restart was performed.");
         }
-        Err(e) => {
-            // Check hi fail ho gaya to blind restart nahi karte.
-            bot.send_message(
-                msg.chat.id,
-                trf(
-                    state,
-                    lang,
-                    "sudo_update_check_failed_no_restart",
-                    &[&escape_html(&e)],
-                ),
-            )
-            .parse_mode(ParseMode::Html)
-            .await?;
+        if !response.status().is_success(){return Err("GitHub refused the release check (possibly rate-limited). No restart was performed.");}
+        let mut body=Vec::new();
+        while let Some(chunk)=response.chunk().await.map_err(|_|"Release response interrupted. No restart was performed.")? {
+            if body.len()+chunk.len()>256*1024{return Err("Release response exceeded the safe limit. No restart was performed.");}
+            body.extend_from_slice(&chunk);
         }
+        serde_json::from_slice(&body).map_err(|_|"Invalid release response. No restart was performed.")
+    }.await;
+    match result {
+        Ok(value)=>{
+            let Some(tag)=value.get("tag_name").and_then(|v|v.as_str()).filter(|v|!v.is_empty()&&v.len()<=128) else {
+                bot.send_message(msg.chat.id,"Release tag missing or invalid. No restart was performed.").await?;return Ok(());
+            };
+            // Construct the public release link from the validated repo, not response html_url.
+            let Some(release)=crate::config::github_release_page(&repo,tag) else {
+                bot.send_message(msg.chat.id,"Release link metadata is invalid. No restart was performed.").await?;
+                return Ok(());
+            };
+            let name=value.get("name").and_then(|v|v.as_str()).unwrap_or(tag).chars().take(160).collect::<String>();
+            let published=value.get("published_at").and_then(|v|v.as_str()).unwrap_or("").chars().take(40).collect::<String>();
+            let text=trf(state,lang,"sudo_release_status",&[&escape_html(&name),&escape_html(tag),&if published.is_empty(){String::new()}else{format!(" · {}",escape_html(&published))},&escape_html(release.as_str()),env!("CARGO_PKG_VERSION")]);
+            bot.send_message(msg.chat.id,format!("{} {}\n\nRepository: <code>{}</code>",pe("INFO"),text,escape_html(&repo))).parse_mode(ParseMode::Html).await?;
+        }
+        Err(error)=>{bot.send_message(msg.chat.id,format!("{}\nRepository: {}",error,repo)).await?;}
     }
     Ok(())
 }

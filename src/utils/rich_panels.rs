@@ -133,16 +133,18 @@ pub fn next_html(tracks: &[QueuedTrack], autoplay: bool, texts: &PanelTexts) -> 
         } else {
             texts.fmt(
                 "panel_up_next_empty",
-                "{0} <i>ᴜᴘ ɴᴇxᴛ : ǫᴜᴇᴜᴇ ɪs ᴇᴍᴘᴛʏ — ᴜsᴇ /play ᴏʀ ᴛᴜʀɴ ᴏɴ ᴀᴜᴛᴏᴘʟᴀʏ</i>",
+                "{0} <i>ǫᴜᴇᴜᴇ ᴇᴍᴘᴛʏ · /play</i>",
                 &[&pe("MUSIC_SINGLE")],
             )
         }
     } else {
         let next = &tracks[1];
         let link = track_title_html(&next.title, next.source_url.as_deref());
-        texts.fmt(
-            "panel_up_next",
-            "{0} <b>ᴜᴘ ɴᴇxᴛ :</b> {1}\n⏱ {2}  ·  👤 {3}",
+        let template = texts.get("panel_up_next", "{0} <b>ᴜᴘ ɴᴇxᴛ :</b> {1}\n⏱ {2}  ·  👤 {3}");
+        // Upgrade template icons before interpolation; never rewrite user track/name text.
+        let template=template.replace("⏱", &pe("CLOCK_DURATION")).replace("👤", &pe("USER"));
+        format_lang(
+            &template,
             &[
                 &pe("NEXT_TRACK"),
                 &link,
@@ -204,12 +206,15 @@ pub fn now_playing_state_body(
 
     format!(
         "{notes} <b>Chisa</b> · <i>{started}</i>\n\n\
-         <b>{title_link}</b>\n\n\
-         <blockquote>▸ <b>{dur_lbl}</b> <code>{dur}</code> · <i>{src}</i>\n\
-         ▸ <b>{req_lbl}</b> {user}</blockquote>\n\n\
+         {title_icon} <b>{title_link}</b>\n\n\
+         <blockquote>{duration_icon} <b>{dur_lbl}</b> <code>{dur}</code> · <i>{src}</i>\n\
+         {requester_icon} <b>{req_lbl}</b> {user}</blockquote>\n\n\
          {up_next}",
         started = if paused {texts.get("panel_paused", "sᴛʀᴇᴀᴍ ᴘᴀᴜsᴇᴅ")} else {texts.get("panel_started_streaming", "sᴛᴀʀᴛᴇᴅ sᴛʀᴇᴀᴍɪɴɢ")},
         notes = pe(if paused {"PAUSE"} else {"DOUBLE_MUSIC_NOTES"}),
+        title_icon = pe("MUSIC_NOTE"),
+        duration_icon = pe("CLOCK_DURATION"),
+        requester_icon = pe("USER"),
         dur_lbl = texts.get("panel_duration_label", "ᴅᴜʀᴀᴛɪᴏɴ :"),
         req_lbl = texts.get("panel_requested_by_label", "ʀᴇǫᴜᴇsᴛᴇᴅ ʙʏ :"),
     )
@@ -785,6 +790,25 @@ mod tests {
     }
 
     #[test]
+    fn premium_metadata_keeps_user_text_literal() {
+        let track=QueuedTrack {
+            id:"test".into(),title:"Song <unsafe> ⏱".into(),duration_secs:120,duration_label:"02:00".into(),
+            stream_url:String::new(),source_url:None,thumbnail:None,kind:StreamKind::Audio,
+            requested_by:"Listener 👤 <unsafe>".into(),requested_by_id:42,position_secs:0,
+        };
+        let body=now_playing_body(&track,&[],false,&PanelTexts::english());
+        for key in ["MUSIC_NOTE","CLOCK_DURATION","USER"] {assert!(body.contains(&pe(key)));}
+        assert!(body.contains("Song &lt;unsafe&gt; ⏱"));
+        assert!(body.contains("Listener 👤 &lt;unsafe&gt;"));
+        assert!(!body.contains("<unsafe>"));
+        assert!(body.contains("ǫᴜᴇᴜᴇ ᴇᴍᴘᴛʏ · /play"));
+        let tracks=vec![track.clone(),track];
+        let next=next_html(&tracks,false,&PanelTexts::english());
+        assert!(next.contains(&pe("CLOCK_DURATION")));assert!(next.contains(&pe("USER")));
+        assert!(next.contains("Listener 👤 &lt;unsafe&gt;"));
+    }
+
+    #[test]
     fn streaming_card_keeps_longer_title_and_escapes_requester() {
         let track = QueuedTrack {
             id: "song".into(), title: "Amsham ft. M.H.R, Bhumi,Circle Tone | ( no music video)".into(),
@@ -797,7 +821,8 @@ mod tests {
         assert!(body.contains("<b>Chisa</b> · <i>"));
         assert!(body.contains(&format!("<b>{}</b>",track.title)));
         assert!(body.contains("<code>04:32</code> · <i>"));
-        assert_eq!(body.matches("▸ <b>").count(),2);
+        assert!(body.contains(&pe("CLOCK_DURATION")));
+        assert!(body.contains(&pe("USER")));
         assert!(!body.contains("\n\n▸"));
         assert!(body.contains("Autoplay &lt;unsafe&gt;"));
         assert!(!body.contains("<unsafe>"));

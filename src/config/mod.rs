@@ -145,6 +145,29 @@ impl fmt::Debug for AppConfig {
     }
 }
 
+/// Accept only a public GitHub owner/repository identity, never credentials/query text.
+pub fn github_release_repo(value:&str)->Option<String> {
+    let value=value.trim();
+    let path=if value.contains("://") {
+        let url=url::Url::parse(value).ok()?;
+        if url.scheme()!="https"||url.host_str()!=Some("github.com")||!url.username().is_empty()||url.password().is_some()||url.port().is_some()||url.query().is_some()||url.fragment().is_some(){return None;}
+        url.path().trim_matches('/').to_string()
+    }else{value.trim_end_matches('/').to_string()};
+    let mut parts=path.split('/');let owner=parts.next()?;let raw_repo=parts.next()?;let repo=raw_repo.strip_suffix(".git").unwrap_or(raw_repo);
+    if parts.next().is_some()||owner.is_empty()||owner.len()>39||repo.is_empty()||repo.len()>100||matches!(repo,"."|"..") {return None;}
+    if !owner.bytes().all(|b|b.is_ascii_alphanumeric()||b==b'-')||!repo.bytes().all(|b|b.is_ascii_alphanumeric()||b"-_.".contains(&b)){return None;}
+    Some(format!("{owner}/{repo}"))
+}
+
+/// Build a release link without trusting response-provided URLs or special path segments.
+pub fn github_release_page(repo:&str,tag:&str)->Option<url::Url> {
+    let repo=github_release_repo(repo)?;
+    if tag.trim().is_empty()||tag.len()>128||matches!(tag,"."|"..")||tag.chars().any(char::is_control){return None;}
+    let mut url=url::Url::parse(&format!("https://github.com/{repo}/releases/tag/")).ok()?;
+    url.path_segments_mut().ok()?.pop_if_empty().push(tag);
+    Some(url)
+}
+
 impl AppConfig {
     /// Load configuration from `.env` (if present) and process environment variables.
     pub fn from_env() -> Result<Self, ConfigError> {
@@ -262,7 +285,7 @@ impl AppConfig {
         let support_group = get_opt("SUPPORT_GROUP")
             .unwrap_or_else(|| "https://t.me/ChisaSupport".to_string());
         let github_repo = get_opt("GITHUB_REPO")
-            .unwrap_or_else(|| "https://github.com/TEAMAOI/AoiTgMuiscBot".to_string());
+            .unwrap_or_else(|| "https://github.com/Beasgohan-code/Multi-MusicBot".to_string());
         let upstream_repo = get_opt("UPSTREAM_REPO").unwrap_or_else(|| github_repo.clone());
 
         // Cosmetic links must never kill startup: accept @name, t.me/name and
@@ -448,6 +471,26 @@ pub fn seconds_to_time(seconds: u64) -> String {
 mod tests {
     use super::*;
     use std::collections::HashMap;
+
+    #[test]
+    fn github_release_page_keeps_tag_inside_configured_repo() {
+        let url=github_release_page("Beasgohan-code/Multi-MusicBot","release/v2?x#y").unwrap();
+        assert_eq!(url.host_str(),Some("github.com"));
+        assert!(url.path().starts_with("/Beasgohan-code/Multi-MusicBot/releases/tag/"));
+        assert!(url.query().is_none()&&url.fragment().is_none());
+        assert!(url.path().contains("%2F"));
+        for tag in [""," ",".","..","v1\nInjected"] {assert!(github_release_page("owner/repo",tag).is_none());}
+        assert!(github_release_page("owner/repo",&"x".repeat(129)).is_none());
+        assert!(github_release_page("https://example.com/a/b","v1").is_none());
+    }
+
+    #[test]
+    fn github_release_repo_rejects_credentials_and_foreign_hosts() {
+        for input in ["Beasgohan-code/Multi-MusicBot","https://github.com/Beasgohan-code/Multi-MusicBot.git"] {
+            assert_eq!(github_release_repo(input).as_deref(),Some("Beasgohan-code/Multi-MusicBot"));
+        }
+        for input in ["https://example.com/a/b","https://user:secret@github.com/a/b","https://github.com/a/b?q=secret","https://github.com/a/b#tag","https://github.com:444/a/b","a/b/c","a/..","../b",""] {assert!(github_release_repo(input).is_none(),"invalid repository accepted");}
+    }
 
     #[test]
     fn loads_all_env_vars_and_redacts_secrets() {

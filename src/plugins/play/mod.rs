@@ -1364,20 +1364,6 @@ pub async fn handle_video_limit_command(
     Ok(true)
 }
 
-/// Compatibility Teloxide keyboard for `VoiceEngine` auto-advance notifications.
-pub fn playback_controls_markup(chat_id: i64) -> teloxide::types::InlineKeyboardMarkup {
-    use teloxide::types::{InlineKeyboardButton, InlineKeyboardMarkup};
-    InlineKeyboardMarkup::new(vec![
-        vec![
-            InlineKeyboardButton::callback("⏸️", format!("ADMIN Pp|{chat_id}")),
-            InlineKeyboardButton::callback("🔁", format!("ADMIN Replay|{chat_id}")),
-            InlineKeyboardButton::callback("⏭️", format!("ADMIN Skip|{chat_id}")),
-            InlineKeyboardButton::callback("⏹️", format!("ADMIN Stop|{chat_id}")),
-        ],
-        vec![InlineKeyboardButton::callback("ᴄʟᴏsᴇ", "close")],
-    ])
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;

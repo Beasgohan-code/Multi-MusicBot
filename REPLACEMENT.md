@@ -1684,3 +1684,84 @@ fast-forwarded the same branch metadata and aligned the index. SHA-256 compariso
 verified all 241 remote-tracked project files stayed byte-identical through this
 metadata operation. No working-tree reset, force push, history rewrite or branch
 switch was performed. The recovered diff contains only the intended player changes.
+
+## Screenshot-driven automatic-player path correction
+
+The screenshot's icon-only four-button player matched a second sender in VoiceEngine's
+successful automatic-advance path. That sender used Teloxide's plain keyboard and an
+older caption formatter, bypassing all shared rich-player changes. Wired the existing
+PanelManager/TgRichClient clones into VoiceEngine via a single-assignment runtime slot
+and routed successful advancement through spawn_now_playing. Manual playback and
+automatic advancement now share renderer, active-panel registry, rich controls,
+localization and ticker. Removed the unused legacy compatibility keyboard helper.
+No new messaging service/library or callback syntax was introduced.
+
+The UI publish path checks current queue identity/stream before rendering, ignores
+stopped/replaced snapshots, and logs only static failures without replay or duplicate
+legacy sends. This snapshot check does not solve concurrent lifecycle/generation
+fencing; changes during image download/delivery remain a known race. Existing panel
+replacement semantics (delete old before sending new) remain, including the risk of
+no panel after delivery failure. Playback advancement semantics were not redesigned.
+
+Source contracts verify automatic-path wiring and absence of the old sender. Native
+cases cover shared registry identity, first attachment, stopped queues and stale
+tracks without network. Those cases remain unexecuted here; real autoplay, image
+sending, fallback permissions and audible playback need Telegram/native integration
+verification. Old already-posted legacy messages are not discovered or bulk-deleted.
+
+## Premium player metadata follow-up
+
+Replaced arrow-only duration/requester bullets with CLOCK_DURATION and USER premium
+registry icons; a MUSIC_NOTE icon leads the dedicated track title. Existing status,
+Autoplay attribution and colored button icons remain. Up Next's duration/requester
+icons are upgraded in its localized template before argument interpolation, so
+user-provided emoji/name/title contents are never rewritten. Premium disabling keeps
+plain glyph fallbacks; actual custom-emoji display depends on Telegram capabilities.
+Shortened only the English/default empty queue footer; other translations retain
+their localized copy and placeholder structure.
+
+Added source contracts and native cases for metadata icons, escaped literal user
+content and Up Next. Native/runtime Telegram verification remains outstanding. This
+increment preserves the pending automatic-track shared-player wiring fix.
+
+## Correct /update repository and stop misleading restart behavior
+
+Removed the hard-coded MrZyro release endpoint from the owner update handler.
+GITHUB_REPO is now the only configured release identity, with Chisa's repository
+as the default. Added strict public-GitHub repo parsing and native invalid-host,
+credential/query/fragment/path cases. Preserve upstream/license attribution.
+
+The release API client refuses redirects, bounds time/body size, escapes and bounds
+release metadata, and constructs its public link from validated repo/tag rather than
+trusting response html_url. Raw network errors are not echoed. Missing/inaccessible
+releases never fall back to upstream. /update and aliases are check-only: no exit,
+restart or installation; /restart remains separately explicit. Seven core locale
+messages now say check-only in their language instead of claiming a downloaded
+binary/restart. Other packs retain English fallback. Errors currently use clear
+English rather than pretending full translation coverage.
+
+Existing native authorization gates remain. Source contracts check configured
+routing, no exit and repo validation; native parsing cases remain unexecuted without
+a Rust toolchain. No live GitHub release/API, restart or installation test ran.
+Earlier uncommitted autoplay/premium player changes remain in place. Local Git again
+shows only the initial commit plus project files; no index/history repair or push
+was attempted for this local correction.
+
+## Combined player/release polish push
+
+Reviewed the pending screenshot-driven automatic-player fix, premium metadata and
+configured-repository update handler together. Added panic-free release-page URL
+construction with bounded tags, rejected control/dot segments and preserved host/repo
+identity for tags containing URL delimiters; metadata cannot supply an alternate URL.
+Owner authorization, callback IDs, start copy and support/updates links are unchanged.
+
+After push authorization, fetched the same remote branch and verified the initial
+local commit was its ancestor and the index had no staged changes. Fast-forwarded
+only the current branch metadata/index; SHA-256 comparison verified every remote-
+tracked project file was unchanged by reconciliation. No forced push, history rewrite,
+branch switch or worktree reset. The combined diff contains only the pending feature
+fixes, associated contracts, locale check-only messages and documentation.
+
+Release gates remain explicit: Python/source checks, YAML audit and Rust syntax parse
+are local evidence only, not native compilation, audible playback, deployment or
+Telegram/GitHub API integration. No CI checks were requested or performed.
