@@ -1,0 +1,79 @@
+name: Offline source and configuration checks
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  contracts:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Test import integrity and preflight behavior (not native acceptance)
+        run: python3 -m unittest discover -s scripts -p 'test_*.py' -v
+      - name: Check legacy startup helper syntax without executing it
+        run: bash -n start
+
+  native-rust:
+    name: Native Rust tests and release build
+    runs-on: ubuntu-22.04
+    timeout-minutes: 35
+    services:
+      guardian-mongo:
+        image: mongo:7
+        ports:
+          - 127.0.0.1:27017:27017
+        options: >-
+          --health-cmd "mongosh --quiet --eval 'db.adminCommand({ping:1})'"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      PREMIUM_EMOJIS: 'false'
+      CARGO_TERM_COLOR: always
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install native build and test dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y pkg-config libssl-dev clang cmake ffmpeg g++ zlib1g-dev
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - name: Test real native voice feature build (no live credentials)
+        run: |
+          set -o pipefail
+          cargo test --locked --features voice-native 2>&1 | tee native-test.log
+      - name: Test rich UI with custom emojis opted in
+        env:
+          PREMIUM_EMOJIS: 'true'
+        run: |
+          set -o pipefail
+          cargo test --locked --features voice-native 2>&1 | tee native-test.log
+      - name: Test Guardian against isolated real MongoDB (not mocked)
+        env:
+          GUARDIAN_TEST_MONGO_URI: mongodb://127.0.0.1:27017
+        run: |
+          set -o pipefail
+          cargo test --locked --features voice-native real_mongo_atomic_claim_is_scoped_and_durable -- --include-ignored 2>&1 | tee native-test.log
+      - name: Test antiflood persistence against isolated real MongoDB
+        env:
+          GUARDIAN_TEST_MONGO_URI: mongodb://127.0.0.1:27017
+        run: |
+          set -o pipefail
+          cargo test --locked --features voice-native real_mongo_antiflood_settings_are_scoped_and_durable -- --include-ignored 2>&1 | tee native-test.log
+      - name: Test moderation warning removal and raid persistence on real MongoDB
+        env:
+          GUARDIAN_TEST_MONGO_URI: mongodb://127.0.0.1:27017
+        run: |
+          set -o pipefail
+          cargo test --locked --features voice-native real_mongo_moderation_unwarn_and_raid_are_scoped -- --include-ignored 2>&1 | tee native-test.log
+      - name: Build deployable native release
+        run: |
+          set -o pipefail
+          cargo build --locked --release --features voice-native 2>&1 | tee native-test.log
+      - name: Publish bounded native error diagnostic
+        if: failure()
+        run: python3 scripts/annotate_native_failure.py

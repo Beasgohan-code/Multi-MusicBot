@@ -1,0 +1,15 @@
+/target
+.env
+*.log
+*.session
+downloads/
+cache/
+.DS_Store
+
+.aoi-binary-stamp
+/aoitgmusicbot
+/aoitgmusicbot.tmp
+
+# Optional offline operator tools
+__pycache__/
+*.py[cod]
